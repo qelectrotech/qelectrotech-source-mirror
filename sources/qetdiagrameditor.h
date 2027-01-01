@@ -32,6 +32,7 @@
 #include <QPointer>
 #include <QSignalMapper>
 #include <QUndoGroup>
+#include <memory>
 
 class QToolButton;
 class QLabel;
@@ -58,6 +59,8 @@ class AutoNumberingDockWidget;
 class DeviceNavigatorDockWidget;
 class CheckPanelDockWidget;
 class CabinetLayoutDockWidget;
+class PartsPanelDockWidget;
+struct MaterialRecord;
 class TerminalNumberingDialog;
 
 class KAutoSaveFile;
@@ -130,6 +133,7 @@ class QETDiagramEditor : public QETMainWindow
 		void setUpCheckPanelDock();
 		void setUpCabinetLayoutDock();
 		void updateCabinetLayoutDock();
+		void setUpPartsPanelDock();
 		void fillLiveCheckMenu();
 		void setUpActions       ();
 		void setUpToolBar       ();
@@ -194,9 +198,11 @@ class QETDiagramEditor : public QETMainWindow
 		void slot_updateWindowsMenu();
 		void slot_updateAutoNumDock();
 		void insertElementFromCollection(const ElementsLocation &location);
+		void placePart(const MaterialRecord &part);
 		void insertLastElement();
 		void placeConnectionSymbol(int kind);
 		void rememberPlacedElement(const ElementsLocation &location);
+		void rememberPlacedPart(const MaterialRecord &part);
 		void showElementPicker();
 		void showShortcutBar();
 		void rebuildToolBars();
@@ -479,6 +485,8 @@ class QETDiagramEditor : public QETMainWindow
 		ElementsCollectionWidget *m_element_collection_widget;
 			/// Last element placed from the collection, for "insert last"
 		ElementsLocation m_last_inserted_element;
+			/// Set instead when a part of the materials lists came last
+		std::unique_ptr<MaterialRecord> m_last_inserted_part;
 			
 		DiagramPropertiesEditorDockWidget *m_selection_properties_editor;
 			/// Information of the one element on the clipboard, read when
@@ -517,6 +525,7 @@ class QETDiagramEditor : public QETMainWindow
 		DeviceNavigatorDockWidget *m_device_navigator_dock = nullptr;
 		CheckPanelDockWidget *m_check_panel_dock = nullptr;
 		CabinetLayoutDockWidget *m_cabinet_layout_dock = nullptr;
+		PartsPanelDockWidget *m_parts_panel_dock = nullptr;
 		int activeSubWindowIndex;
 		SearchAndReplaceWidget m_search_and_replace_widget;
 };

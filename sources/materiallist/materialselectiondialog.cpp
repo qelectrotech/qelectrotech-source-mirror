@@ -18,6 +18,7 @@
 #include "materialselectiondialog.h"
 
 #include "materialonlinecatalogdialog.h"
+#include "partplacement.h"
 #include "ui_materialselectiondialog.h"
 
 #include <cable/cablecreatedialog.h>
@@ -27,6 +28,7 @@
 #include <qeticons.h>
 #include <qetinformation.h>
 #include <qetmessagebox.h>
+#include <qetproject.h>
 
 #include <QAbstractItemView>
 #include <QApplication>
@@ -469,6 +471,11 @@ MaterialSelectionDialog::MaterialSelectionDialog(const QString &path,
 			this, &MaterialSelectionDialog::filterFieldChanged);
 	connect(ui->m_filter_value_combo, &QComboBox::currentIndexChanged,
 			this, &MaterialSelectionDialog::filterUpdated);
+	connect(ui->m_list_combo, &QComboBox::currentIndexChanged, this, [this]() {
+			//The filter only offers what the list holds
+		populateFilterValues(ui->m_filter_value_combo->currentData().toString());
+		filterUpdated();
+	});
 	connect(ui->m_tree_widget, &QTreeWidget::itemSelectionChanged,
 			this, &MaterialSelectionDialog::treeSelectionChanged);
 	connect(ui->m_tree_widget, &QTreeWidget::itemDoubleClicked,
@@ -540,7 +547,7 @@ void MaterialSelectionDialog::reload()
 {
 	QString error;
 	MaterialListData data;
-	if (!MaterialList::load(m_path, &data, &error))
+	if (!MaterialList::loadAll(m_path, &data, &error, &m_unread_lists))
 	{
 		QET::QetMessageBox::warning(this,
 									tr("Cannot read"),
@@ -553,6 +560,7 @@ void MaterialSelectionDialog::reload()
 	m_data = data;
 
 	updateAccessoriesFilter();
+	populateLists();
 	populateFilterFields(current_filter_field);
 	populateFilterValues(current_filter_val);
 	rebuildTree();
@@ -628,6 +636,76 @@ bool MaterialSelectionDialog::isHiddenByAccessories(const MaterialRecord &record
 	return accessoriesOnly() && !isAccessory(record);
 }
 
+/**
+	@brief MaterialSelectionDialog::populateLists
+	Offer the lists in use. Without another list than the user's own one,
+	there is nothing to choose and nothing is shown.
+*/
+void MaterialSelectionDialog::populateLists()
+{
+	const QList<MaterialList::OtherList> others = MaterialList::usedOtherLists();
+	const QVariant current = ui->m_list_combo->currentData();
+
+	const QSignalBlocker blocker(ui->m_list_combo);
+	ui->m_list_combo->clear();
+	ui->m_list_combo->addItem(tr("All lists"));
+	ui->m_list_combo->addItem(MaterialList::listName(QString()), QString());
+	ui->m_list_combo->setItemData(1, m_path, Qt::ToolTipRole);
+	for (const MaterialList::OtherList &list : others)
+	{
+		ui->m_list_combo->addItem(MaterialList::listName(list.path), list.path);
+		ui->m_list_combo->setItemData(ui->m_list_combo->count() - 1,
+									  list.path, Qt::ToolTipRole);
+	}
+	int index = 0;
+	for (int i = 1; current.isValid() && i < ui->m_list_combo->count(); ++i) {
+		if (ui->m_list_combo->itemData(i).toString() == current.toString()) {
+			index = i;
+		}
+	}
+	ui->m_list_combo->setCurrentIndex(index);
+	ui->m_list_label->setVisible(!others.isEmpty());
+	ui->m_list_combo->setVisible(!others.isEmpty());
+
+	ui->m_tree_widget->setColumnCount(others.isEmpty() ? 2 : 3);
+	QHeaderView *header = ui->m_tree_widget->header();
+	header->setStretchLastSection(others.isEmpty());
+	header->setSectionResizeMode(1, others.isEmpty() ? QHeaderView::Interactive
+													 : QHeaderView::Stretch);
+	if (!others.isEmpty())
+	{
+		ui->m_tree_widget->headerItem()->setText(2, tr("List"));
+		header->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+	}
+}
+
+/**
+	@return whether @p record is of the list chosen in the window
+*/
+bool MaterialSelectionDialog::isShown(const MaterialRecord &record) const
+{
+	const QVariant list = ui->m_list_combo->currentData();
+	return !list.isValid() || list.toString() == record.other_list;
+}
+
+/**
+	@return what the user's own list holds, the only one written to
+*/
+MaterialListData MaterialSelectionDialog::ownData() const
+{
+	MaterialListData own = m_data;
+	own.records.removeIf([](const MaterialRecord &record) {
+		return !record.other_list.isEmpty();
+	});
+	return own;
+}
+
+bool MaterialSelectionDialog::isOwnRow(int row) const
+{
+	return row >= 0 && row < m_data.records.size()
+			&& m_data.records.at(row).other_list.isEmpty();
+}
+
 void MaterialSelectionDialog::populateFilterFields(const QString &keep_field)
 {
 	const QSignalBlocker blocker(ui->m_filter_field_combo);
@@ -671,6 +749,9 @@ void MaterialSelectionDialog::populateFilterValues(const QString &keep_value)
 	bool has_empty = false;
 	for (const MaterialRecord &record : std::as_const(m_data.records))
 	{
+		if (!isShown(record)) {
+			continue;
+		}
 		const QString val = record.value(field).trimmed();
 		const QString key = filterKey(val);
 		if (key.isEmpty() ? has_empty : known.contains(key)) {
@@ -746,6 +827,21 @@ void MaterialSelectionDialog::rebuildTree()
 
 	ui->m_tree_widget->setRootIsDecorated(!group_field.isEmpty());
 
+		//The name of each list is asked once, not for every part
+	QHash<QString, QString> list_names;
+	const auto show_list = [this, &list_names](QTreeWidgetItem *item,
+											   const MaterialRecord &rec) {
+		if (ui->m_tree_widget->columnCount() < 3) {
+			return;
+		}
+		auto name = list_names.constFind(rec.other_list);
+		if (name == list_names.constEnd()) {
+			name = list_names.insert(rec.other_list,
+									 MaterialList::listName(rec.other_list));
+		}
+		item->setText(2, *name);
+	};
+
 	QMap<QString, QList<int>> grouped_rows;
 	QList<int> flat_rows;
 	int visible_count = 0;
@@ -754,6 +850,9 @@ void MaterialSelectionDialog::rebuildTree()
 	{
 		const MaterialRecord &rec = m_data.records.at(i);
 
+		if (!isShown(rec)) {
+			continue;
+		}
 		if (!filter_field.isEmpty() && !filter_val.isEmpty())
 		{
 			const QString val = rec.value(filter_field).trimmed();
@@ -788,6 +887,7 @@ void MaterialSelectionDialog::rebuildTree()
 			item->setText(1, rec.value(QStringLiteral("description")));
 			item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 			item->setData(0, SourceRowRole, row);
+			show_list(item, rec);
 		}
 		ui->m_tree_widget->setSortingEnabled(true);
 	}
@@ -818,6 +918,7 @@ void MaterialSelectionDialog::rebuildTree()
 				child->setText(1, rec.value(QStringLiteral("description")));
 				child->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
 				child->setData(0, SourceRowRole, row);
+				show_list(child, rec);
 			}
 		}
 
@@ -850,6 +951,12 @@ void MaterialSelectionDialog::updateCount(int visible_count)
 		ui->m_count_label->setText(tr("Entries: %1").arg(total));
 	} else {
 		ui->m_count_label->setText(tr("Entries: %1 of %2").arg(visible_count).arg(total));
+	}
+	if (!m_unread_lists.isEmpty()) {
+		ui->m_count_label->setText(
+			tr("%1 - cannot be read: %2", "count of entries, then names of lists")
+				.arg(ui->m_count_label->text(),
+					 m_unread_lists.join(QStringLiteral(", "))));
 	}
 }
 
@@ -1018,6 +1125,7 @@ void MaterialSelectionDialog::setEditMode(EditMode mode)
 	ui->m_search_edit->setEnabled(!editing);
 	ui->m_group_combo->setEnabled(!editing);
 	m_accessories_check->setEnabled(!editing);
+	ui->m_list_combo->setEnabled(!editing);
 	ui->m_filter_field_combo->setEnabled(!editing);
 	ui->m_filter_value_combo->setEnabled(
 		!editing && !ui->m_filter_field_combo->currentData().toString().isEmpty());
@@ -1069,19 +1177,28 @@ void MaterialSelectionDialog::updateButtons()
 {
 	const bool in_view = (m_edit_mode == EditMode::View);
 	const bool has_selection = (selectedSourceRow() >= 0);
-	const bool has_any_selection = !selectedSourceRows().isEmpty();
+	const QList<int> rows = selectedSourceRows();
+		//The other lists are only read
+	const bool all_own = std::all_of(rows.cbegin(), rows.cend(),
+									 [this](int row) {return isOwnRow(row);});
 
 	if (QPushButton *ok_btn = ui->m_button_box->button(QDialogButtonBox::Ok)) {
 		ok_btn->setEnabled(in_view && has_selection);
 	}
 	ui->m_new_entry_btn->setEnabled(in_view);
-	ui->m_edit_entry_btn->setEnabled(in_view && has_selection);
+	ui->m_edit_entry_btn->setEnabled(in_view && has_selection && all_own);
 	ui->m_duplicate_entry_btn->setEnabled(in_view && has_selection);
-	ui->m_remove_entry_btn->setEnabled(in_view && has_any_selection);
+	ui->m_duplicate_entry_btn->setToolTip(all_own
+		? tr("Duplicate — Duplicate the selected item in the list")
+		: tr("Copy to my list — Copy the selected item to my list, where it can be changed"));
+	ui->m_remove_entry_btn->setEnabled(in_view && !rows.isEmpty() && all_own);
 	ui->m_import_btn->setEnabled(in_view);
 	ui->m_online_catalog_btn->setEnabled(in_view);
 	ui->m_export_btn->setEnabled(in_view && !m_data.records.isEmpty());
 	ui->m_settings_btn->setEnabled(in_view);
+	if (m_place_btn) {
+		m_place_btn->setEnabled(in_view && has_selection && m_place_project);
+	}
 }
 
 void MaterialSelectionDialog::filterFieldChanged()
@@ -1117,6 +1234,49 @@ void MaterialSelectionDialog::setManageMode(bool manage)
 		manage ? QDialogButtonBox::Close
 			   : (QDialogButtonBox::Ok | QDialogButtonBox::Cancel));
 	updateButtons();
+}
+
+/**
+	@brief MaterialSelectionDialog::setPlacing
+	Offer to place the selected part on the drawing: a button and an entry of
+	the context menu.
+	@param project : the project of the folio on screen, null when there is
+	none: the button is then greyed
+*/
+void MaterialSelectionDialog::setPlacing(QETProject *project)
+{
+	m_place_project = project;
+	if (!m_place_btn) {
+		m_place_btn = ui->m_button_box->addButton(tr("Place on drawing"),
+												  QDialogButtonBox::ActionRole);
+		m_place_btn->setObjectName(QStringLiteral("m_place_btn"));
+		m_place_btn->setAutoDefault(false);
+		connect(m_place_btn, &QPushButton::clicked,
+				this, &MaterialSelectionDialog::placeSelected);
+	}
+	m_place_btn->setToolTip(project
+		? tr("The symbol of the part's device type follows the mouse; a click drops it, with the values of the part")
+		: tr("Open a folio to place parts on"));
+	updateButtons();
+}
+
+/**
+	@brief MaterialSelectionDialog::placeSelected
+	Close the window to place the selected part, or tell why it cannot be.
+*/
+void MaterialSelectionDialog::placeSelected()
+{
+	const MaterialRecord record = selectedRecord();
+	if (!m_place_btn || !m_place_project || record.values.isEmpty()) {
+		return;
+	}
+	const QString reason = PartPlacement::drawingOf(record, m_place_project).reason;
+	if (!reason.isEmpty()) {
+		QET::QetMessageBox::information(this, m_place_btn->text(), reason);
+		return;
+	}
+	m_to_place = record;
+	done(QDialog::Accepted);
 }
 
 void MaterialSelectionDialog::treeItemDoubleClicked(QTreeWidgetItem *item, int)
@@ -1261,6 +1421,22 @@ bool MaterialSelectionDialog::selectRecord(const MaterialRecord &record)
 	return selectSourceRow(target_row);
 }
 
+/**
+	Select the entry just written, showing all of them when the search, the
+	filter or the list chosen hides it
+*/
+void MaterialSelectionDialog::showRecord(const MaterialRecord &record)
+{
+	if (selectRecord(record)) {
+		return;
+	}
+	ui->m_search_edit->clear();
+	ui->m_filter_field_combo->setCurrentIndex(0);
+	m_accessories_check->setChecked(false);
+	ui->m_list_combo->setCurrentIndex(0);
+	selectRecord(record);
+}
+
 void MaterialSelectionDialog::accept()
 {
 	if (m_edit_mode != EditMode::View) {
@@ -1290,7 +1466,7 @@ void MaterialSelectionDialog::on_m_new_entry_btn_clicked()
 void MaterialSelectionDialog::on_m_edit_entry_btn_clicked()
 {
 	const int row = selectedSourceRow();
-	if (row < 0) {
+	if (!isOwnRow(row)) {
 		return;
 	}
 	m_editing_row = row;
@@ -1361,13 +1537,7 @@ void MaterialSelectionDialog::on_m_save_entry_btn_clicked()
 	setEditMode(EditMode::View);
 	reload();
 
-	if (!selectRecord(record))
-	{
-		ui->m_search_edit->clear();
-		ui->m_filter_field_combo->setCurrentIndex(0);
-		m_accessories_check->setChecked(false);
-		selectRecord(record);
-	}
+	showRecord(record);
 	populateDetails(selectedRecord());
 }
 
@@ -1555,7 +1725,7 @@ void MaterialSelectionDialog::on_m_import_btn_clicked()
 	}
 
 	auto policy = MaterialList::ImportConflictPolicy::SkipExisting;
-	const int conflicts = MaterialList::countImportConflicts(m_data, incoming);
+	const int conflicts = MaterialList::countImportConflicts(ownData(), incoming);
 	if (conflicts > 0)
 	{
 		QMessageBox box(
@@ -1687,10 +1857,20 @@ void MaterialSelectionDialog::on_m_duplicate_entry_btn_clicked()
 	}
 
 	MaterialRecord copy = m_data.records.at(row);
-	const QString new_designation = MaterialList::nextDuplicateDesignation(
-		m_data.records,
-		copy.value(QStringLiteral("designation")));
-	copy.setValue(QStringLiteral("designation"), new_designation);
+	if (isOwnRow(row))
+	{
+		const QString new_designation = MaterialList::nextDuplicateDesignation(
+			m_data.records,
+			copy.value(QStringLiteral("designation")));
+		copy.setValue(QStringLiteral("designation"), new_designation);
+	}
+	else
+	{
+			//The same part in the user's own list, where it can be changed.
+			//It is shown instead of the one of the other list.
+		copy.other_list.clear();
+		copy.extra.clear();
+	}
 
 	QString error;
 	if (!MaterialList::appendRecord(m_path, copy, &error)) {
@@ -1702,13 +1882,13 @@ void MaterialSelectionDialog::on_m_duplicate_entry_btn_clicked()
 	}
 
 	reload();
-	selectRecord(copy);
+	showRecord(copy);
 }
 
 void MaterialSelectionDialog::on_m_remove_entry_btn_clicked()
 {
 	const QList<int> rows = selectedSourceRows();
-	if (rows.isEmpty()) {
+	if (rows.isEmpty() || !ui->m_remove_entry_btn->isEnabled()) {
 		return;
 	}
 
@@ -1760,21 +1940,32 @@ void MaterialSelectionDialog::showTreeContextMenu(const QPoint &pos)
 	}
 
 	QMenu menu(this);
+	if (m_place_btn) {
+		QAction *place_action = menu.addAction(m_place_btn->text(),
+											   this, &MaterialSelectionDialog::placeSelected);
+		place_action->setEnabled(m_place_btn->isEnabled());
+		if (selectedSourceRow() >= 0) {
+			PartPlacement::addPinAction(&menu, selectedRecord());
+		}
+		menu.addSeparator();
+	}
 	QAction *new_action = menu.addAction(QET::Icons::Add, tr("New"),
 										 this, &MaterialSelectionDialog::on_m_new_entry_btn_clicked);
 	new_action->setEnabled(true);
 
 	QAction *edit_action = menu.addAction(QET::Icons::ElementEdit, tr("Edit"),
 										  this, &MaterialSelectionDialog::on_m_edit_entry_btn_clicked);
-	edit_action->setEnabled(selectedSourceRow() >= 0);
+	edit_action->setEnabled(ui->m_edit_entry_btn->isEnabled());
 
-	QAction *duplicate_action = menu.addAction(QET::Icons::EditCopy, tr("Duplicate"),
+	QAction *duplicate_action = menu.addAction(QET::Icons::EditCopy,
+											   selectedSourceRow() < 0 || isOwnRow(selectedSourceRow())
+												   ? tr("Duplicate") : tr("Copy to my list"),
 											   this, &MaterialSelectionDialog::on_m_duplicate_entry_btn_clicked);
 	duplicate_action->setEnabled(selectedSourceRow() >= 0);
 
 	QAction *remove_action = menu.addAction(QET::Icons::EditDelete, tr("Remove"),
 											this, &MaterialSelectionDialog::on_m_remove_entry_btn_clicked);
-	remove_action->setEnabled(!selectedSourceRows().isEmpty());
+	remove_action->setEnabled(ui->m_remove_entry_btn->isEnabled());
 
 	menu.addSeparator();
 	QAction *export_action = menu.addAction(QET::Icons::DocumentExport, tr("Export..."),

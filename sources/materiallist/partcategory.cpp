@@ -147,6 +147,9 @@ QString PartCategory::categoryOf(const MaterialRecord &record)
 {
 	const QString own = keyOf(record.value(QStringLiteral("category")));
 	if (!own.isEmpty()) return own;
+		//A word of the list's own says more than a guess
+	const QString word = record.value(QStringLiteral("category")).trimmed();
+	if (!word.isEmpty()) return word;
 	const QString text = record.value(QStringLiteral("device_type")) + QLatin1Char(' ')
 			+ record.value(QStringLiteral("description")) + QLatin1Char(' ')
 			+ record.value(QStringLiteral("designation"));

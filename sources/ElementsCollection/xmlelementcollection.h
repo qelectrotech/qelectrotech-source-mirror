@@ -57,7 +57,13 @@ class XmlElementCollection : public QObject
 		QString addElement (ElementsLocation &location);
 		bool addElementDefinition (const QString &dir_path,
 					   const QString &elmt_name,
-					   const QDomElement &xml_definition);
+					   const QDomElement &xml_definition,
+					   const QString &copy_of = QString());
+			/// The symbol the one at @p path is a copy of with the pins
+			/// of a device type, empty when it is none. On the entry of
+			/// the symbol, beside its definition: who copies the
+			/// definition to another project takes this along
+		QString copyOf(const QString &path) const;
 		bool replaceElementDefinition(const QString &path, const QDomElement &definition);
 		bool removeElement(const QString& path);
 		ElementsLocation copy (ElementsLocation &source,

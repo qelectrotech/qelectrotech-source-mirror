@@ -44,6 +44,7 @@
 
 #include <limits>
 
+#include <materiallist/partplacement.h>
 #include <qetapp.h>
 #include <qetpalette.h>
 #include <shortcutmanager.h>
@@ -268,12 +269,13 @@ ElementPickerPopup::ElementPickerPopup(ElementsCollectionWidget *source,
 		//Search as you type, after a short idle: shorter than the dock's
 		//500 ms, since the popup is opened and closed in a few seconds, but
 		//the collection is large enough that every keystroke would show.
-	auto *timer = new QTimer(this);
-	timer->setSingleShot(true);
-	timer->setInterval(300);
+	m_search_timer = new QTimer(this);
+	m_search_timer->setSingleShot(true);
+	m_search_timer->setInterval(300);
 	connect(m_search, &QLineEdit::textChanged, this,
-		[timer]() { timer->start(); });
-	connect(timer, &QTimer::timeout, this, &ElementPickerPopup::runSearch);
+		[this]() { m_search_timer->start(); });
+	connect(m_search_timer, &QTimer::timeout,
+		this, &ElementPickerPopup::runSearch);
 
 	connect(m_view, &QListView::doubleClicked, this,
 		[this](const QModelIndex &) { chooseCurrent(); });
@@ -376,7 +378,8 @@ void ElementPickerPopup::keepOnScreen(const QPoint &global_pos)
 	command such as "add a line" starts a mode on the folio, which needs the
 	focus the popup holds. A pinned element is placed, as if chosen from the
 	picker.
-	@param ids : command ids and pinned elements' collection paths
+	@param ids : command ids, pinned elements' collection paths and pinned
+	parts
 */
 void ElementPickerPopup::setCommands(const QStringList &ids)
 {
@@ -392,6 +395,36 @@ void ElementPickerPopup::setCommands(const QStringList &ids)
 
 	for (const QString &id : ids)
 	{
+		if (ShortcutBarSettings::isPart(id))
+		{
+				//A part gone from the lists stays, greyed out, to tell so
+			const MaterialRecord part = PartPlacement::recordOf(id);
+			const bool known = !part.values.isEmpty();
+			const QIcon icon = PartPlacement::icon(part);
+			auto *button = new QToolButton(m_commands);
+			button->setAutoRaise(true);
+			button->setIconSize(QSize(24, 24));
+			if (icon.isNull()) {
+				button->setText(PartPlacement::numberOf(id));
+				button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+			} else {
+				button->setIcon(elementIcon(icon, QSize(24, 24), this));
+			}
+			button->setToolTip(known
+				? PartPlacement::tip(part)
+				//: %1 is a part number
+				: tr("%1 is no longer in your materials lists")
+					  .arg(PartPlacement::numberOf(id)));
+			button->setEnabled(known);
+			button->setFocusPolicy(Qt::NoFocus);
+			connect(button, &QToolButton::clicked, this, [this, part]() {
+				hide();
+				emit partChosen(part);
+			});
+			m_tiles << button;
+			continue;
+		}
+
 		if (ShortcutBarSettings::isElement(id))
 		{
 			const ElementsLocation location(id);
@@ -561,7 +594,11 @@ QListWidgetItem *ElementPickerPopup::barItem(const QString &id, bool icon_only) 
 {
 	QString text = id;
 	QIcon icon;
-	if (ShortcutBarSettings::isElement(id)) {
+	if (ShortcutBarSettings::isPart(id)) {
+		text = PartPlacement::numberOf(id);
+		icon = elementIcon(PartPlacement::icon(PartPlacement::recordOf(id)),
+				   QSize(24, 24), this);
+	} else if (ShortcutBarSettings::isElement(id)) {
 		const ElementsLocation location(id);
 		if (location.exist()) {
 			text = location.name();
@@ -814,6 +851,12 @@ void ElementPickerPopup::keyPressEvent(QKeyEvent *event)
 			return;
 		case Qt::Key_Return:
 		case Qt::Key_Enter:
+				//Pressed before the search caught up: what is typed is
+				//what is meant, not what was found before
+			if (m_search_timer->isActive()) {
+				m_search_timer->stop();
+				runSearch();
+			}
 			if (m_customising && m_edit_symbols_search->hasFocus()) {
 					//Enter in the element search pins the best hit rather
 					//than closing the window. Searched now, not on the

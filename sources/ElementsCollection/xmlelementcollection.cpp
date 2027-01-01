@@ -23,6 +23,16 @@
 #include "elementslocation.h"
 #include "terminaluuids.h"
 
+namespace
+{
+	const QString copy_of_attribute = QStringLiteral("copy_of");
+
+	void setCopyOf(QDomElement &entry, const QString &copy_of)
+	{
+		if (!copy_of.isEmpty()) entry.setAttribute(copy_of_attribute, copy_of);
+	}
+}
+
 /**
 	@brief XmlElementCollection::XmlElementCollection
 	Build an empty collection.
@@ -481,6 +491,8 @@ QString XmlElementCollection::addElement(ElementsLocation &location)
 				if (str.endsWith(".elmt")) {
 					created_child = m_dom_document.createElement("element");
 					created_child.setAttribute("name", str);
+					setCopyOf(created_child, location.projectCollection()
+							->copyOf(location.collectionPath(false)));
 
 					created_child.appendChild(location.xml().cloneNode(true));
 				}
@@ -529,7 +541,8 @@ QString XmlElementCollection::addElement(ElementsLocation &location)
 bool XmlElementCollection::addElementDefinition(
 		const QString &dir_path,
 		const QString &elmt_name,
-		const QDomElement &xml_definition)
+		const QDomElement &xml_definition,
+		const QString &copy_of)
 {
 	QDomElement dom_dir = directory(dir_path);
 	if (dom_dir.isNull()) {
@@ -550,12 +563,18 @@ bool XmlElementCollection::addElementDefinition(
 
 	QDomElement dom_elmt = m_dom_document.createElement("element");
 	dom_elmt.setAttribute("name", name);
+	setCopyOf(dom_elmt, copy_of);
 	dom_elmt.appendChild(xml_definition.cloneNode(true));
 	dom_dir.appendChild(dom_elmt);
 
 	emit elementAdded(dir_path % "/" % name);
 
 	return true;
+}
+
+QString XmlElementCollection::copyOf(const QString &path) const
+{
+	return element(path).attribute(copy_of_attribute);
 }
 
 bool XmlElementCollection::replaceElementDefinition(
@@ -944,6 +963,8 @@ ElementsLocation XmlElementCollection::copyElement(
 		QDomElement other_collection = source.xml();
 		elmt_dom = m_dom_document.createElement("element");
 		elmt_dom.setAttribute("name", new_elmt_name);
+		setCopyOf(elmt_dom, source.projectCollection()
+				->copyOf(source.collectionPath(false)));
 		elmt_dom.appendChild(other_collection.cloneNode());
 	}
 

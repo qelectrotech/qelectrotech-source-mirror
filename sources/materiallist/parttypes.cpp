@@ -62,8 +62,10 @@ namespace PartTypes
 		QHash<QString, Usage> usage;
 		if (!project || !project->dataBase()) return usage;
 		project->dataBase()->updateDB();
+			//The head's own part: the device's articles hold those of its
+			//contact blocks as well, which the head's type is not for
 		QSqlQuery query = project->dataBase()->newQuery(
-					QStringLiteral("SELECT d.articles, i.device_type FROM qet_device_list d "
+					QStringLiteral("SELECT i.manufacturer_reference, i.device_type FROM qet_device_list d "
 								   "LEFT JOIN element_info i ON i.element_uuid = d.head_uuid"));
 		while (query.next()) {
 			const QString part = mainPart(query.value(0).toString());

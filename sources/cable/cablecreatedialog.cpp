@@ -790,7 +790,9 @@ void CableCreateDialog::selectionChanged()
 	if (m_edit_button)
 	{
 		m_edit_button->setEnabled(on_new_tab && index.isValid()
-								  && index.row() < m_types.records.size());
+								  && index.row() < m_types.records.size()
+								  && m_types.records.at(index.row())
+										.other_list.isEmpty());
 	}
 
 	if (!acceptable) return;

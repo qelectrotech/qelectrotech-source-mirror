@@ -21,8 +21,11 @@
 #include <materiallist/materiallist.h>
 
 #include <QDialog>
+#include <QPointer>
 
 class QCheckBox;
+class QETProject;
+class QPushButton;
 class QShowEvent;
 class QTreeWidgetItem;
 
@@ -55,6 +58,10 @@ class MaterialSelectionDialog : public QDialog
 		QStringList existingCategories() const;
 		void setManageMode(bool manage);
 		bool isManageMode() const { return m_manage_mode; }
+		void setPlacing(QETProject *project);
+			/// The part the user asked to place, empty if none: the dialog
+			/// is closed then, and the caller places it
+		MaterialRecord recordToPlace() const { return m_to_place; }
 		void accept() override;
 		void done(int result) override;
 
@@ -89,6 +96,10 @@ class MaterialSelectionDialog : public QDialog
 		bool accessoriesOnly() const;
 		bool isAccessory(const MaterialRecord &record) const;
 		bool isHiddenByAccessories(const MaterialRecord &record) const;
+		void populateLists();
+		bool isShown(const MaterialRecord &record) const;
+		MaterialListData ownData() const;
+		bool isOwnRow(int row) const;
 		void populateFilterFields(const QString &keep_field);
 		void populateFilterValues(const QString &keep_value);
 		void rebuildTree();
@@ -99,7 +110,9 @@ class MaterialSelectionDialog : public QDialog
 		QList<int> selectedSourceRows() const;
 		bool selectSourceRow(int target_row);
 		bool selectRecord(const MaterialRecord &record);
+		void showRecord(const MaterialRecord &record);
 		void updateButtons();
+		void placeSelected();
 		void updateCount(int visible_count);
 		QStringList effectiveColumns() const;
 		QList<MaterialRecord> selectedRecordsForExport() const;
@@ -112,8 +125,14 @@ class MaterialSelectionDialog : public QDialog
 		Ui::MaterialSelectionDialog *ui;
 		QString m_path;
 		MaterialListData m_data;
+			//The other lists which could not be read
+		QStringList m_unread_lists;
 		EditMode m_edit_mode = EditMode::View;
 		bool m_manage_mode = false;
+			//Offered by setPlacing(), null without it
+		QPushButton *m_place_btn = nullptr;
+		QPointer<QETProject> m_place_project;
+		MaterialRecord m_to_place;
 		int m_editing_row = -1;
 		MaterialRecord m_editing_original;
 		bool m_shown_once = false;

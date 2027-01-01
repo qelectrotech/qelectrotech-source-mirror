@@ -105,6 +105,10 @@ private slots:
 		QCOMPARE(ConfigProfile::partOf("diagrameditor/context_toolbar"), P::Controls);
 		QCOMPARE(ConfigProfile::partOf("diagramview/gestures"), P::Controls);
 
+		QCOMPARE(ConfigProfile::partOf("elements-collections/material-list-path"), P::Folders);
+		QCOMPARE(ConfigProfile::partOf("elements-collections/material-other-lists/1/path"), P::Folders);
+		QCOMPARE(ConfigProfile::partOf("elements-collections/material-other-lists/size"), P::Folders);
+
 		QCOMPARE(ConfigProfile::partOf("diagrameditor/defaultconductortype"), P::NewProject);
 		QCOMPARE(ConfigProfile::partOf("diagrameditor/defaultreportlabel"), P::NewProject);
 		QCOMPARE(ConfigProfile::partOf("diagrameditor/defaultxrefcoil"), P::NewProject);

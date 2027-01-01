@@ -19,8 +19,10 @@
 
 #include <qetapp.h>
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSaveFile>
 #include <QTextStream>
 
@@ -189,6 +191,28 @@ namespace DeviceTypeLibrary
 		QDomDocument doc;
 		if (!f.open(QIODevice::ReadOnly) || !doc.setContent(&f)) return DeviceType();
 		return DeviceType::fromXml(doc.documentElement());
+	}
+
+	/**
+		@return the locations of the symbols the user's types draw. Read
+		again only when the folder has changed: a search asks at each key.
+	*/
+	QSet<QString> drawnSymbols()
+	{
+		static QString read_folder;
+		static QDateTime read_at;
+		static QSet<QString> symbols;
+		const QFileInfo info(folder());
+		if (read_folder == info.filePath() && read_at == info.lastModified())
+			return symbols;
+		read_folder = info.filePath();
+		read_at = info.lastModified();
+		symbols.clear();
+		for (const QString &name : names())
+			for (const DeviceType::Part &part : load(name).parts)
+				for (const DeviceType::Symbol &symbol : part.symbols)
+					symbols << symbol.location;
+		return symbols;
 	}
 
 	bool save(const DeviceType &type, const QString &in)

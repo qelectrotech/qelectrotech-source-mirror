@@ -19,6 +19,7 @@
 #define ELEMENTPICKERPOPUP_H
 
 #include "elementslocation.h"
+#include <materiallist/materiallist.h>
 #include <shortcutbarsettings.h>
 
 #include <QFrame>
@@ -33,6 +34,7 @@ class QHBoxLayout;
 class QListWidget;
 class QListWidgetItem;
 class QSizeGrip;
+class QTimer;
 class QToolButton;
 class QVBoxLayout;
 
@@ -64,6 +66,8 @@ class ElementPickerPopup : public QFrame
 	signals:
 			/// Emitted when the user picks an element; the popup has closed
 		void elementChosen(const ElementsLocation &location);
+			/// Emitted when the user picks a pinned part; the popup has closed
+		void partChosen(const MaterialRecord &part);
 
 	protected:
 		void keyPressEvent(QKeyEvent *event) override;
@@ -90,6 +94,7 @@ class ElementPickerPopup : public QFrame
 
 		ElementsCollectionWidget *m_source = nullptr;
 		QLineEdit *m_search = nullptr;
+		QTimer *m_search_timer = nullptr;
 		QListView *m_view = nullptr;
 		QStandardItemModel *m_model = nullptr;
 		QLabel *m_hint = nullptr;

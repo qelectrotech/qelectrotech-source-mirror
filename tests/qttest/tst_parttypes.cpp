@@ -123,7 +123,14 @@ private slots:
 		QVERIFY(symbol(folio, QStringLiteral("K1"), QStringLiteral("A+B"), QStringLiteral("T1")));
 		QVERIFY(symbol(folio, QStringLiteral("K2"), QStringLiteral("A"), QStringLiteral("T1")));
 		QVERIFY(symbol(folio, QStringLiteral("K3"), QStringLiteral("C")));
+			//Only a contact block has a number: it is not the contactor's part
+		Element *block = symbol(folio, QStringLiteral("K4"), QString(), QStringLiteral("T1"));
+		QVERIFY(block);
+		DiagramContext info = block->elementInformations();
+		info.addValue(QStringLiteral("manufacturer_reference_auxiliary1"), QStringLiteral("D"));
+		block->setElementInformations(info);
 		const auto usage = PartTypes::usageIn(&project);
+		QVERIFY(!usage.contains(QStringLiteral("D")));
 		QCOMPARE(usage.value(QStringLiteral("A")).devices, 2);
 		QCOMPARE(usage.value(QStringLiteral("A")).types.value(QStringLiteral("T1")), 2);
 		QVERIFY(!usage.contains(QStringLiteral("B")));      //an accessory

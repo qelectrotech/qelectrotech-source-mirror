@@ -775,6 +775,9 @@ target_compile_definitions(tst_pasteunbuiltsource PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # Split-view materials list dialog with inline editing and creation.
 qet_add_app_test(tst_materiallistedit tst_materiallistedit.cpp)
+# Several materials lists searched together, only the user's own written to.
+qet_add_app_test(tst_materialotherlists tst_materialotherlists.cpp)
+qet_add_app_test(tst_partplacement tst_partplacement.cpp)
 # The picture of a device for a cabinet layout, on its symbol, and its
 # picker in the symbol editor.
 qet_add_app_test(tst_layoutreference tst_layoutreference.cpp)

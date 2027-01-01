@@ -891,6 +891,28 @@ QString ElementsLocation::fileName() const
 }
 
 /**
+	@brief ElementsLocation::originalPath
+	@return the path of the symbol this one is a copy of with the pins of a
+	device type (DeviceTypePlacement), such as "custom://relays/coil.elmt";
+	its own path when it is none. The project's entry of the symbol says so
+	and not its definition: a symbol edited there is still that copy, one
+	saved to another collection is a symbol of its own
+*/
+QString ElementsLocation::originalPath() const
+{
+	if (m_project && isElement())
+	{
+		const QString origin = m_project->embeddedElementCollection()
+				->copyOf(collectionPath(false));
+		if (!origin.isEmpty()) {
+			return origin;
+		}
+	}
+		//Without the number the project has in this session
+	return collectionPath();
+}
+
+/**
 	@brief ElementsLocation::elementInformations
 	@return
 	the element information of the element represented by this location.

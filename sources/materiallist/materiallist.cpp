@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
@@ -70,6 +71,9 @@ bool hasContent(const QString &path)
 	return info.exists() && info.isFile() && info.size() > 0;
 }
 
+	//The array of the preferences holding the other lists
+const QLatin1String OtherListsKey("elements-collections/material-other-lists");
+
 } // namespace
 
 /**
@@ -105,6 +109,84 @@ void MaterialList::setConfiguredPath(const QString &path)
 {
 	QSettings settings;
 	settings.setValue(settingsKey(), path.isEmpty() ? QStringLiteral("default") : path);
+}
+
+/**
+	@brief MaterialList::otherLists
+	@return the lists searched besides the user's own one, those turned off
+	included, in the order of the preferences.
+*/
+QList<MaterialList::OtherList> MaterialList::otherLists()
+{
+	QList<OtherList> lists;
+	QSettings settings;
+	const int size = settings.beginReadArray(OtherListsKey);
+	for (int i = 0; i < size; ++i)
+	{
+		settings.setArrayIndex(i);
+		OtherList list;
+		list.path = settings.value(QStringLiteral("path")).toString();
+		list.name = settings.value(QStringLiteral("name")).toString();
+		list.used = settings.value(QStringLiteral("used"), true).toBool();
+		if (!list.path.isEmpty()) {
+			lists.append(list);
+		}
+	}
+	settings.endArray();
+	return lists;
+}
+
+/**
+	@brief MaterialList::usedOtherLists
+	@return the other lists which are turned on
+*/
+QList<MaterialList::OtherList> MaterialList::usedOtherLists()
+{
+	QList<OtherList> lists = otherLists();
+	lists.removeIf([](const OtherList &list) {return !list.used;});
+	return lists;
+}
+
+/**
+	@brief MaterialList::setOtherLists
+	Store the other lists in the preferences.
+	@param lists
+*/
+void MaterialList::setOtherLists(const QList<OtherList> &lists)
+{
+	QSettings settings;
+	settings.remove(OtherListsKey);
+	if (lists.isEmpty()) {
+		return;
+	}
+	settings.beginWriteArray(OtherListsKey, int(lists.size()));
+	for (int i = 0; i < lists.size(); ++i)
+	{
+		settings.setArrayIndex(i);
+		settings.setValue(QStringLiteral("path"), lists.at(i).path);
+		settings.setValue(QStringLiteral("name"), lists.at(i).name);
+		settings.setValue(QStringLiteral("used"), lists.at(i).used);
+	}
+	settings.endArray();
+}
+
+/**
+	@brief MaterialList::listName
+	@param other_list MaterialRecord::other_list
+	@return the name to show for the list a record comes from
+*/
+QString MaterialList::listName(const QString &other_list)
+{
+	if (other_list.isEmpty()) {
+		return QCoreApplication::translate("MaterialList", "My list");
+	}
+	const QList<OtherList> lists = otherLists();
+	for (const OtherList &list : lists) {
+		if (list.path == other_list && !list.name.trimmed().isEmpty()) {
+			return list.name.trimmed();
+		}
+	}
+	return QFileInfo(other_list).completeBaseName();
 }
 
 /**
@@ -767,22 +849,40 @@ QByteArray MaterialList::serializeCsv(const QList<QStringList> &header_lines, co
 namespace {
 
 	/**
-		The last large file read by MaterialList::load(). Several windows read
-		the same catalogue, each time they open: it is parsed again only when
-		its path, date or size changes. The copies share their data.
+		A large file read by MaterialList::load(). Several windows read the
+		same catalogue, each time they open: it is parsed again only when its
+		date or size changes. The copies share their data.
 	*/
 	struct LoadedFile
 	{
-		QString path;
 		QDateTime mtime;
 		qint64 size = -1;
 		MaterialListData data;
 	};
 
-	LoadedFile &loadedFile()
+		//By path: the last file read, and the other lists in use
+	QHash<QString, LoadedFile> &loadedFiles()
 	{
-		static LoadedFile loaded;
+		static QHash<QString, LoadedFile> loaded;
 		return loaded;
+	}
+
+	/**
+		@return what tells one product from another: its maker and its order
+		number, or its article number without one. Empty when it has neither.
+	*/
+	QString productKey(const MaterialRecord &record)
+	{
+		QString number = record.value(
+					QStringLiteral("manufacturer_reference")).trimmed();
+		if (number.isEmpty()) {
+			number = record.value(QStringLiteral("designation")).trimmed();
+		}
+		if (number.isEmpty()) {
+			return QString();
+		}
+		return (record.value(QStringLiteral("manufacturer")).trimmed()
+				+ QLatin1Char('\n') + number).toCaseFolded();
 	}
 
 		//A smaller file is read fast enough not to be kept in memory
@@ -880,10 +980,11 @@ bool MaterialList::load(const QString &path, MaterialListData *data, QString *er
 	const QFileInfo info(path);
 	const QDateTime mtime = info.lastModified();
 	const qint64 size = info.size();
-	LoadedFile &loaded = loadedFile();
-	if (size >= KeptFileSize && loaded.path == path
-			&& loaded.mtime == mtime && loaded.size == size) {
-		*data = loaded.data;
+	QHash<QString, LoadedFile> &loaded = loadedFiles();
+	const auto kept = loaded.constFind(path);
+	if (size >= KeptFileSize && kept != loaded.constEnd()
+			&& kept->mtime == mtime && kept->size == size) {
+		*data = kept->data;
 		return true;
 	}
 
@@ -894,14 +995,122 @@ bool MaterialList::load(const QString &path, MaterialListData *data, QString *er
 		return false;
 	}
 	if (size >= KeptFileSize) {
-		loaded.path = path;
-		loaded.mtime = mtime;
-		loaded.size = size;
-		loaded.data = *data;
-	} else if (loaded.path == path) {
-		loaded = LoadedFile();
+		const QList<OtherList> used = usedOtherLists();
+		const QString own = configuredPath().isEmpty() ? defaultPath()
+													   : configuredPath();
+		loaded.removeIf([&](const QHash<QString, LoadedFile>::iterator &it) {
+			return it.key() != own
+					&& std::none_of(used.cbegin(), used.cend(),
+									[&it](const OtherList &list) {
+				return list.path == it.key();
+			});
+		});
+		loaded.insert(path, {mtime, size, *data});
+	} else {
+		loaded.remove(path);
 	}
 	return true;
+}
+
+/**
+	@brief MaterialList::loadAll
+	Read the user's own list, then the other lists in use. The records of
+	the own list come first, at the rows they have in their file. A product
+	already read from a list before is left out: the entry of the user wins
+	over the one of a shared list.
+	@param own_path the user's own list. It may be missing when another list
+	is in use: he may only choose parts, and never write one.
+	@param data receives the columns and the records of all the lists
+	@param error receives a message when the own list can't be read
+	@param unread receives the names of the other lists which can't be read
+	@return true when the own list was read, or is not needed
+*/
+bool MaterialList::loadAll(const QString &own_path, MaterialListData *data,
+						   QString *error, QStringList *unread)
+{
+	if (unread) {
+		unread->clear();
+	}
+	bool ok = load(own_path, data, error);
+	const QList<OtherList> others = usedOtherLists();
+	if (!data || others.isEmpty()) {
+		return ok;
+	}
+	if (!ok && !QFileInfo::exists(own_path))
+	{
+		ok = true;
+		if (error) {
+			error->clear();
+		}
+	}
+
+	QSet<QString> known;
+	const auto remember = [&known, data](qsizetype from) {
+		for (qsizetype i = from; i < data->records.size(); ++i) {
+			known.insert(productKey(data->records.at(i)));
+		}
+		known.remove(QString());
+	};
+	remember(0);
+
+	const QString own_file = QFileInfo(own_path).absoluteFilePath();
+	for (const OtherList &list : others)
+	{
+		if (QFileInfo(list.path).absoluteFilePath() == own_file) {
+			continue;
+		}
+		MaterialListData other;
+		if (!load(list.path, &other))
+		{
+			if (unread) {
+				unread->append(listName(list.path));
+			}
+			continue;
+		}
+		for (const QString &column : std::as_const(other.columns)) {
+			if (!data->columns.contains(column)) {
+				data->columns.append(column);
+			}
+		}
+		const qsizetype from = data->records.size();
+		for (const MaterialRecord &record : std::as_const(other.records))
+		{
+			if (known.contains(productKey(record))) {
+				continue;
+			}
+			data->records.append(record);
+			data->records.last().other_list = list.path;
+		}
+		remember(from);
+	}
+	return ok;
+}
+
+/**
+	@brief MaterialList::filesStamp
+	@param own_path
+	@return a text which changes with the files loadAll() reads: another
+	file, date or size.
+*/
+QString MaterialList::filesStamp(const QString &own_path)
+{
+	QStringList paths{own_path};
+	const QList<OtherList> others = usedOtherLists();
+	for (const OtherList &list : others) {
+		paths.append(list.path);
+	}
+	QString stamp;
+	for (const QString &path : std::as_const(paths))
+	{
+		const QFileInfo info(path);
+		stamp += path + QLatin1Char('\n');
+		if (info.isFile()) {
+			stamp += QString::number(info.lastModified().toMSecsSinceEpoch())
+					+ QLatin1Char(' ') + QString::number(info.size());
+		}
+		stamp += QLatin1Char('\n');
+	}
+	return stamp;
 }
 
 /**
@@ -1064,9 +1273,7 @@ bool MaterialList::writeFile(const QString &path, const MaterialListData &data, 
 	header_lines.append(data.columns);
 	const QByteArray content = serializeCsv(header_lines, rows, data.separator);
 
-	if (loadedFile().path == path) {
-		loadedFile() = LoadedFile();
-	}
+	loadedFiles().remove(path);
 
 	QSaveFile file(path);
 	if (!file.open(QIODevice::WriteOnly) || file.write(content) != content.size())
@@ -1127,6 +1334,13 @@ bool MaterialList::appendRecord(const QString &path, const MaterialRecord &recor
 	{
 		if (!data.columns.contains(col) && !record.value(col).isEmpty()) {
 			data.columns.append(col);
+		}
+	}
+		//A part copied from another list may have columns of that list
+	for (auto it = record.values.cbegin(); it != record.values.cend(); ++it)
+	{
+		if (!data.columns.contains(it.key()) && !it.value().isEmpty()) {
+			data.columns.append(it.key());
 		}
 	}
 	data.records.append(record);
@@ -1196,6 +1410,13 @@ bool MaterialList::updateRecord(const QString &path, int row,
 	{
 		if (!data.columns.contains(col) && !replacement.value(col).isEmpty()) {
 			data.columns.append(col);
+		}
+	}
+		//A column of another list, filled in for this part
+	for (auto it = replacement.values.cbegin(); it != replacement.values.cend(); ++it)
+	{
+		if (!data.columns.contains(it.key()) && !it.value().isEmpty()) {
+			data.columns.append(it.key());
 		}
 	}
 	data.records[target_row] = replacement;

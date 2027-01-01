@@ -18,6 +18,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "duplicatelabels.h"
 
+#include "devicetype/devicetypecheck.h"
 #include "devicebyid.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
@@ -588,6 +589,58 @@ namespace DuplicateLabels
 				// Negative: never equal to a device number.
 				symbol.occurrence.entity = -1 - root(symbol.potentials.first());
 				components[it.key()].append(symbol.occurrence);
+			}
+		}
+		// Symbols each drawing another part of one device type are one
+		// device: a lit button and its lamp. Two drawing the same part, or
+		// naming different part numbers, still clash. The types are looked
+		// at only when labels clash and a symbol has one.
+		QVector<DeviceTypeCheck::Device> devices;
+		bool							 devices_read = false;
+		for (auto it = components.begin(); it != components.end(); ++it)
+		{
+			QSet<int> entities;
+			bool	  typed = false;
+			for (const Occurrence& occurrence : std::as_const(it.value()))
+			{
+				entities.insert(occurrence.entity);
+				auto* symbol = qobject_cast<Element*>(occurrence.item.data());
+				typed = typed
+						|| (symbol
+							&& ! DeviceTypeCheck::typeNameOf(
+									 symbol->elementInformations())
+									 .isEmpty());
+			}
+			if (entities.size() < 2 || ! typed) continue;
+			if (! devices_read) devices = DeviceTypeCheck::checkBuilt(project);
+			devices_read = true;
+			for (const DeviceTypeCheck::Device& device :
+				 std::as_const(devices))
+			{
+				QSet<int>	  same;
+				QSet<int>	  beyond;
+				QSet<QString> parts;
+				for (const Occurrence& occurrence : std::as_const(it.value()))
+				{
+					const int i = device.symbols.indexOf(
+						qobject_cast<Element*>(occurrence.item.data()));
+					if (i < 0 || occurrence.entity < 0) continue;
+					// A second coil is a second contactor, whatever its
+					// contacts draw; an added contact block is not
+					if (device.drawn.value(i) == DeviceTypeCheck::Beyond
+						&& device.symbols.at(i)->linkType() != Element::Slave)
+						beyond.insert(occurrence.entity);
+					if (device.drawn.value(i, -1) < 0) continue;
+					same.insert(occurrence.entity);
+					if (! occurrence.part.isEmpty())
+						parts.insert(occurrence.part);
+				}
+				same.subtract(beyond);
+				if (same.size() < 2 || parts.size() > 1) continue;
+				const int first = *std::min_element(same.cbegin(), same.cend());
+				for (Occurrence& occurrence : it.value())
+					if (same.contains(occurrence.entity))
+						occurrence.entity = first;
 			}
 		}
 		// One designation, one device: the drawings nothing links agree to

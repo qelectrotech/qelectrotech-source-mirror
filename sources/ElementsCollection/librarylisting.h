@@ -68,9 +68,6 @@ class LibraryListing
 		Row symbol(const QString &file_path);
 		Row macro(const QString &file_path);
 		QString classLetter(const QString &file_path);
-
-			/// class letter per folder already looked up
-		QHash<QString, QString> m_letters;
 };
 
 #endif // LIBRARYLISTING_H

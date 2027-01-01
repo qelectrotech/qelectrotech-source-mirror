@@ -27,6 +27,8 @@
 #include <qeticons.h>
 #include <qetmessagebox.h>
 #include <qetproject.h>
+#include "../devicetype/devicetype.h"
+#include <utils/qetsettings.h>
 #include "elementcollectionitem.h"
 #include "elementpreviewdelegate.h"
 #include "elementscollectionmodel.h"
@@ -1366,10 +1368,17 @@ QVector<ElementSearchHit> ElementsCollectionWidget::rankedSearch(
 		scored.append({rankMatch(needle, hit.name, hay), hit});
 	}
 
+		//Between equal matches, "Coil" of two collections say, the symbol a
+		//device type draws goes first when its part is asked at placing:
+		//parts can be offered for that one only
+	const QSet<QString> drawn = QetSettings::askLabelAndPartPlacingSymbol()
+			? DeviceTypeLibrary::drawnSymbols() : QSet<QString>();
 	std::stable_sort(scored.begin(), scored.end(),
-			 [](const QPair<int, ElementSearchHit> &a,
-			    const QPair<int, ElementSearchHit> &b) {
-				 return a.first > b.first;
+			 [&drawn](const QPair<int, ElementSearchHit> &a,
+				  const QPair<int, ElementSearchHit> &b) {
+				 if (a.first != b.first) return a.first > b.first;
+				 return drawn.contains(a.second.path)
+					 && !drawn.contains(b.second.path);
 			 });
 	hits.reserve(scored.size());
 	for (const auto &p : std::as_const(scored)) {

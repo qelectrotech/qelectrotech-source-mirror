@@ -178,8 +178,10 @@ FindPartDialog::FindPartDialog(const MaterialListData &data, Element *symbol, co
 	m_list->setRootIsDecorated(false);
 	m_list->setAlternatingRowColors(true);
 	m_list->setSelectionMode(QAbstractItemView::SingleSelection);
-	m_list->setHeaderLabels({tr("Part number"), tr("Description"), tr("Manufacturer"),
-							 tr("Category"), tr("Rating")});
+	QStringList headers{tr("Part number"), tr("Description"), tr("Manufacturer"),
+						tr("Category"), tr("Rating")};
+	if (!MaterialList::usedOtherLists().isEmpty()) headers << tr("List");
+	m_list->setHeaderLabels(headers);
 	m_list->header()->setStretchLastSection(false);
 	m_list->header()->setSectionResizeMode(1, QHeaderView::Stretch);
 	m_list->setColumnWidth(0, 170);
@@ -285,6 +287,15 @@ void FindPartDialog::setSearchText(const QString &text)
 	m_search->setText(text);
 }
 
+/**
+	Show only the parts which suit the symbol, or all of them; without
+	effect when none does
+*/
+void FindPartDialog::setSuits(bool suits)
+{
+	m_suits->setChecked(suits && m_any_suits);
+}
+
 QString FindPartDialog::facetValue(const MaterialRecord &record, Facet facet)
 {
 	if (facet == Category) return PartCategory::categoryOf(record);
@@ -345,7 +356,7 @@ QSet<int> FindPartDialog::suitingRows(const MaterialListData &data, Element *sym
 {
 	QSet<int> rows;
 	if (!symbol) return rows;
-	const QString location = symbol->location().toString();
+	const QString location = symbol->location().originalPath();
 	if (location.isEmpty()) return rows;
 	const QString file = QFileInfo(location).fileName();
 	QETProject *project = symbol->diagram() ? symbol->diagram()->project() : nullptr;
@@ -467,6 +478,8 @@ void FindPartDialog::fillList()
 {
 	m_list->setUpdatesEnabled(false);
 	m_list->clear();
+	const bool with_list = m_list->columnCount() > 5;
+	QHash<QString, QString> list_names;
 	for (int row : std::as_const(m_results)) {
 		const MaterialRecord &record = m_data.records.at(row);
 		const QString number = PartSearch::partNumber(record);
@@ -477,6 +490,11 @@ void FindPartDialog::fillList()
 		item->setText(2, record.value(QStringLiteral("manufacturer")).trimmed());
 		item->setText(3, PartCategory::translated(PartCategory::categoryOf(record)));
 		item->setText(4, ratingOf(record));
+		if (with_list) {
+			QString &name = list_names[record.other_list];
+			if (name.isEmpty()) name = MaterialList::listName(record.other_list);
+			item->setText(5, name);
+		}
 		item->setData(0, Qt::UserRole, row);
 		if (used) item->setToolTip(0, tr("Already used in this project"));
 	}

@@ -36,7 +36,8 @@ class QGraphicsItem;
 
 	A row can also hold elements the user pinned, by collection path
 	("common://…", "custom://…", "company://…"), mixed in with the commands.
-	Clicking one places that element.
+	Clicking one places that element. A part of the materials lists is pinned
+	the same way, by its manufacturer and number ("part://…").
 */
 class ShortcutBarSettings
 {
@@ -55,6 +56,9 @@ class ShortcutBarSettings
 		static void setIds(Context context, const QStringList &ids);
 		static QStringList availableIds();
 		static bool isElement(const QString &id);
+		static bool isPart(const QString &id);
+		static bool isPinned(const QString &id);
+		static void setPinned(const QString &id, bool pinned);
 		static bool hasElements(Context context);
 		static int barWidth();
 		static void setBarWidth(int width);

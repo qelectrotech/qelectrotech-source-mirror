@@ -122,6 +122,25 @@ class tst_companyprefixes : public QObject
 		QVERIFY(QetLabelsFile::prefixForFolder(QDir(dir.path()).filePath("none.xml"), {"fuses"}).isNull());
 	}
 
+	void symbolHasAPrefixOfItsOwn()
+	{
+		QTemporaryDir dir;
+		const QString file = QDir(dir.path()).filePath("qet_labels.xml");
+		writeFile(file,
+				  "<labels><category name=\"operators\">"
+				  "<category name=\"lamp.elmt\"><prefix>P</prefix></category>"
+				  "<category name=\"bare.elmt\"/>"
+				  "<prefix>S</prefix></category></labels>");
+
+		QCOMPARE(QetLabelsFile::prefixForPath(file, {"lamp.elmt", "operators"}, 1), QString("P"));
+		QCOMPARE(QetLabelsFile::prefixForPath(file, {"button.elmt", "operators"}, 1), QString("S"));
+		QCOMPARE(QetLabelsFile::prefixForPath(file, {"bare.elmt", "operators"}, 1), QString("S"));
+			//of another folder
+		QVERIFY(QetLabelsFile::prefixForPath(file, {"lamp.elmt", "power"}, 1).isNull());
+			//the dialog asks for folders
+		QCOMPARE(QetLabelsFile::prefixForFolder(file, {"operators"}), QString("S"));
+	}
+
 	void companyDialogShowsUserPrefixes()
 	{
 		QTemporaryDir user_dir;
@@ -432,6 +451,18 @@ class tst_companyprefixes : public QObject
 		QCOMPARE(labels.prefix({"other", "Actoren"}), QString("KF"));
 		const auto folders = QetLabelsFile::scanFolders(collection.path());
 		QCOMPARE(labels.orphanPaths(folders), QStringList {"Gone"});
+			//The prefix of one symbol is not a folder's left behind
+		QTemporaryDir own;
+		QVERIFY(QDir(own.path()).mkpath("lights"));
+		const QString own_file = QDir(own.path()).filePath("qet_labels.xml");
+		writeFile(own_file,
+				  "<labels><category name=\"lights\"><prefix>S</prefix>"
+				  "<category name=\"lamp.elmt\"><prefix>P</prefix></category>"
+				  "</category><category name=\"Gone\"/></labels>");
+		QetLabelsFile own_labels;
+		QVERIFY(own_labels.load(own.path()));
+		QCOMPARE(own_labels.orphanPaths(QetLabelsFile::scanFolders(own.path())),
+				 QStringList {"Gone"});
 
 			//Nothing changed: nothing is written, no copy is made
 		QVERIFY(labels.save());

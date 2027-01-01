@@ -81,8 +81,8 @@ void QetLabelsFile::scanRec(const QString &path, const QStringList &relative_pat
 /**
 	@brief QetLabelsFile::prefixForPath
 	Look up a prefix for @a path (path[dirLevel] outermost, path[1] the
-	deepest directory; path[0], the element's own file name, is never
-	matched) in the qet_labels.xml at @a filepath.
+	deepest directory; path[0] the element's own file name) in the
+	qet_labels.xml at @a filepath.
 
 	@return the prefix that applies, or a null QString if the file
 		cannot be read, is not well-formed, or does not describe this
@@ -133,8 +133,7 @@ QString QetLabelsFile::prefixForPath(const QString &filepath, const QStringList 
 /**
 	@brief QetLabelsFile::prefixInDocument
 	Look up a prefix for @a path (path[dirLevel] outermost, path[1] the
-	deepest directory; path[0], the element's own file name, is never
-	matched) in @a document.
+	deepest directory; path[0] the element's own file name) in @a document.
 
 	Descends through nested \<category name="..."\> elements matching
 	path[dirLevel], path[dirLevel-1], ..., path[1] in turn, considering
@@ -151,6 +150,10 @@ QString QetLabelsFile::prefixForPath(const QString &filepath, const QStringList 
 	prefix of its own comes to inherit its parent's, as the file's own
 	header comment documents.
 
+	A symbol may have a category of its own in its folder's, named after
+	its file ("lamp.elmt"): lamps and push buttons in one folder then get
+	different prefixes.
+
 	@return the prefix that applies, or a null QString if the document
 		does not describe this path at all (as opposed to describing it
 		with no prefix anywhere along it, which is a non-null empty
@@ -164,14 +167,15 @@ QString QetLabelsFile::prefixInDocument(const QDomDocument &document, const QStr
 	}
 
 	QString prefix;
-	for (int i = dirLevel ; i >= 1 ; --i) {
+	for (int i = dirLevel ; i >= 0 ; --i) {
 		QDomElement child = node.firstChildElement(QStringLiteral("category"));
 		while (!child.isNull()
 			   && child.attribute(QStringLiteral("name")) != path[i]) {
 			child = child.nextSiblingElement(QStringLiteral("category"));
 		}
 		if (child.isNull()) {
-			return QString();
+				//Most symbols have the prefix of their folder
+			return i ? QString() : prefix;
 		}
 		node = child;
 
@@ -813,6 +817,10 @@ void QetLabelsFile::collectOrphans(const QDomElement &parent, const QString &rel
 				: relative_path + QLatin1Char('/') + child.attribute(QStringLiteral("name"));
 		if (folders_key.contains(path)) {
 			collectOrphans(child, path, folders_key, orphans);
+		} else if (path.endsWith(QLatin1String(".elmt"), Qt::CaseInsensitive)) {
+				//The prefix of one symbol (prefixInDocument()), in a
+				//folder which is there
+			continue;
 		} else {
 			orphans.append(child);
 		}

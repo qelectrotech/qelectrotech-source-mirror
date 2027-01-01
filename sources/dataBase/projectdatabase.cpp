@@ -6427,15 +6427,26 @@ QStringList projectDataBase::publicViewStatements()
 				"CASE WHEN s.kind = 'master' THEN 0 WHEN s.master_uuid IS NULL THEN 1 ELSE 2 END AS rank "
 				"FROM symbol s LEFT JOIN qet_devices m ON m.device_uuid = s.master_uuid "
 				"WHERE COALESCE(NULLIF(m.label, ''), s.label, '') <> ''), "
-			"totals AS (SELECT device, COUNT(*) AS symbols, COUNT(DISTINCT folio_uuid) AS folios, "
-				"GROUP_CONCAT(DISTINCT NULLIF(article, '')) AS articles FROM member GROUP BY device), "
+			"totals AS (SELECT device, COUNT(*) AS symbols, COUNT(DISTINCT folio_uuid) AS folios "
+				"FROM member GROUP BY device), "
+				//The main parts, then the auxiliary ones
+			"part AS (SELECT device, article FROM member "
+				"UNION ALL SELECT s.device, CASE a.n WHEN 1 THEN ei.manufacturer_reference_auxiliary1 "
+				"WHEN 2 THEN ei.manufacturer_reference_auxiliary2 "
+				"WHEN 3 THEN ei.manufacturer_reference_auxiliary3 "
+				"ELSE ei.manufacturer_reference_auxiliary4 END "
+				"FROM (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) a "
+				"CROSS JOIN member s JOIN element_info ei ON ei.element_uuid = s.device_uuid), "
+			"parts AS (SELECT device, GROUP_CONCAT(DISTINCT article) AS articles FROM part "
+				"WHERE COALESCE(article, '') <> '' GROUP BY device), "
 			"head AS (SELECT device, plant, location, label, folio_number, folio, position, "
 				"designation, description, model, device_uuid, ROW_NUMBER() OVER (PARTITION BY device "
 				"ORDER BY rank, folio_number, position, device_uuid) AS n FROM member) "
 			"SELECT h.device AS structure_id, h.plant, h.location, h.label, t.symbols, t.folios, "
-			"h.folio_number, h.folio, h.position, t.articles, h.designation, h.description, "
+			"h.folio_number, h.folio, h.position, p.articles, h.designation, h.description, "
 			"h.device_uuid AS head_uuid, h.model AS model "
-			"FROM head h JOIN totals t ON t.device = h.device WHERE h.n = 1 ORDER BY h.device"),
+			"FROM head h JOIN totals t ON t.device = h.device "
+			"LEFT JOIN parts p ON p.device = h.device WHERE h.n = 1 ORDER BY h.device"),
 			//After qet_devices, which it reads
 		QStringLiteral(
 			"CREATE VIEW qet_terminals AS "

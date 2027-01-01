@@ -162,12 +162,47 @@ QStringList ShortcutBarSettings::availableIds()
 }
 
 /**
-	@return true if @a id is a pinned element's collection path rather than
-	a command id. Command ids never contain "://".
+	@return true if @a id is a pinned element's collection path, or a pinned
+	part (isPart()), rather than a command id. Command ids never contain "://".
 */
 bool ShortcutBarSettings::isElement(const QString &id)
 {
 	return id.contains(QLatin1String("://"));
+}
+
+/**
+	@return true if @a id is a pinned part of the materials lists
+	(PartPlacement::idOf())
+*/
+bool ShortcutBarSettings::isPart(const QString &id)
+{
+	return id.startsWith(QLatin1String("part://"));
+}
+
+/**
+	@return true if @a id is on the bar shown with nothing selected, the one
+	elements and parts are pinned to
+*/
+bool ShortcutBarSettings::isPinned(const QString &id)
+{
+	return ids(Canvas).contains(id, Qt::CaseInsensitive);
+}
+
+/**
+	@brief ShortcutBarSettings::setPinned
+	Put @a id at the end of the bar shown with nothing selected, or take it
+	off.
+*/
+void ShortcutBarSettings::setPinned(const QString &id, bool pinned)
+{
+	QStringList list = ids(Canvas);
+	list.removeIf([&id](const QString &other) {
+		return other.compare(id, Qt::CaseInsensitive) == 0;
+	});
+	if (pinned) {
+		list << id;
+	}
+	setIds(Canvas, list);
 }
 
 /**

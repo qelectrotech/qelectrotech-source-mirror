@@ -93,6 +93,8 @@ namespace {
 			false, false, true, true},
 		{"cable/cores_by_role",
 			false, false, true, true},
+		{"cable-management/use-material-list",
+			false, false, false, true},
 		{"diagrameditor/conductor_properties_panel",
 			false, false, true, true},
 		{"diagrameditor/auto_break_conductor",

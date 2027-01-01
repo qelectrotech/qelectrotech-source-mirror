@@ -46,6 +46,7 @@ class QMenu;
 */
 class Element;
 class Terminal;
+struct MaterialRecord;
 class DiagramView : public PaletteGraphicsView
 {
 	Q_OBJECT
@@ -204,6 +205,8 @@ class DiagramView : public PaletteGraphicsView
 	
 		bool startElementPlacement(const ElementsLocation &location,
 					   const QPointF &scene_pos);
+		bool startPartPlacement(const MaterialRecord &part,
+					const QPointF &scene_pos);
 		QPointF defaultPlacementPos() const;
 		void setCellRulersShown(bool shown);
 		void setCellLinesShown(bool shown);
@@ -293,6 +296,7 @@ class DiagramView : public PaletteGraphicsView
 		void setPointedDescription(const QString &description);
 		bool textIsBeingEdited() const;
 		void handleElementDrop(QDropEvent *);
+		void handlePartDrop(QDropEvent *);
 		void updateFolioReportMenu();
 			/**
 				The menu of one single core: the right button coming down
@@ -345,6 +349,8 @@ class DiagramView : public PaletteGraphicsView
 			/// Signal emitted when the placement mode is entered for an
 			/// element (not a macro), whether from a drop or not.
 		void elementPlacementStarted(const ElementsLocation &);
+			/// The same, for a part of the materials lists
+		void partPlacementStarted(const MaterialRecord &);
 			/// The view's scale changed: 1 is 100 %
 		void zoomChanged(qreal factor);
 			/// The mouse came over another item, or left it

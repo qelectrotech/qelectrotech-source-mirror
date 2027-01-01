@@ -39,8 +39,9 @@ namespace PartCategory
 		/// name, case ignored; empty when it is none of them
 	QString keyOf(const QString &text);
 		/// The category of @p record: its "category" column when that
-		/// names a known one, else the one its device type and description
-		/// suggest, else "other"
+		/// names a known one, that column as it is written when it names
+		/// another, else the one its device type and description suggest,
+		/// else "other"
 	QString categoryOf(const MaterialRecord &record);
 }
 
