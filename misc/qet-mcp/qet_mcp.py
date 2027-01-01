@@ -3177,13 +3177,18 @@ def _collection_prefix(root: Path) -> str:
     """What goes before a path relative to root to make it a collection path.
 
     "custom://" for the user collection and "company://" for the company
-    one, as qet-assistant.json names them, with the folder's own place in
-    the collection when root is a folder inside one. Any other directory is
+    one, as qet-assistant.json names them, and "common://" for the installed
+    one, with the folder's own place in the collection when root is a folder
+    inside one. Any other directory is
     taken to be a common collection: that is what qet_edit's elements_dir
     makes of it, so common:// is what places a symbol found there.
     """
     resolved = root.resolve()
-    for scheme, folder in _user_collections().items():
+    known = _user_collections()
+    installed = default_elements_dir()
+    if installed is not None:
+        known["common"] = installed
+    for scheme, folder in known.items():
         try:
             rel = resolved.relative_to(folder.resolve()).as_posix()
         except ValueError:
@@ -8278,8 +8283,6 @@ _OVERWRITE_OWN_FILE = {"qet_script_install"}
 # no "overwrite" in their schema, and the flag is ignored if sent anyway.
 _NEVER_OVERWRITE = {"qet_live_new_project", "qet_live_save_project", "qet_live_print"}
 
-# qet_edit operations that name a file of their own.
-_DATA_PATH_OPS = {"add_image": "file", "add_pdf_page": "file"}
 
 
 def workspace_roots() -> list:
@@ -8479,14 +8482,13 @@ def _check_path(raw, arg: str, mode: str, roots: list) -> Path:
     return resolved
 
 
-def _check_symbol(symbol: str, arg: str, elements_dir, roots: list) -> None:
+def _check_symbol(symbol: str, arg: str, elements_dir, roots: list) -> str:
     """A symbol is named by its collection, or by a file: both can lead out."""
     if not roots or re.match(r"(project\d+\+)?embed://", symbol):
-        return
+        return symbol
     scheme = re.match(r"(common|company|custom|macros)://", symbol)
     if not scheme:
-        _check_path(symbol, arg, "read", roots + _collection_roots())
-        return
+        return str(_check_path(symbol, arg, "read", roots + _collection_roots()))
     # QElectroTech takes the name out wherever it is
     rest = symbol.replace(scheme[0], "")
     out = ".." in re.split(r"[/\\]", rest)
@@ -8496,6 +8498,7 @@ def _check_symbol(symbol: str, arg: str, elements_dir, roots: list) -> None:
             out = _leads_out(folder / rest.lstrip("/"), folder, roots)
     if out:
         raise ValueError(f"{arg!r} leads out of its collection: {symbol}")
+    return symbol
 
 
 def enforce_path_policy(tool_name: str, arguments: dict) -> None:
@@ -8540,12 +8543,17 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
         for i, op in enumerate(arguments.get("operations") or []):
             if not isinstance(op, dict):
                 continue
-            if op.get("op") == "add_element" and isinstance(op.get("path"), str):
-                _check_symbol(op["path"], f"operations[{i}].path",
-                              arguments.get("elements_dir"), roots)
-            key = _DATA_PATH_OPS.get(op.get("op"))
-            if key and key in op:
-                _check_path(op[key], f"operations[{i}].{key}", "read", roots)
+            for key in ("path", "file"):
+                if key not in op:
+                    continue
+                arg = f"operations[{i}].{key}"
+                # What an earlier operation gave is not known yet
+                if roots and isinstance(op[key], str) and op[key].startswith("$"):
+                    raise ValueError(f"{arg!r} must be a path, not a reference: {op[key]}")
+                if key == "file":
+                    op[key] = str(_check_path(op[key], arg, "read", roots))
+                elif isinstance(op[key], str):
+                    op[key] = _check_symbol(op[key], arg, arguments.get("elements_dir"), roots)
 
 
 # --------------------------------------------------------------------------

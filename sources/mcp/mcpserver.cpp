@@ -546,16 +546,16 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 	};
 
 	// A symbol is named by its collection, or by a file: both can lead out
-	auto checkSymbol = [&](const QString &argument, const QString &symbol) {
+	auto checkSymbol = [&](const QString &argument,
+							   const QString &symbol) -> QString {
 		static const QRegularExpression drawn(
 				QStringLiteral("^(project\\d+\\+)?embed://"));
 		static const QRegularExpression in_collection(
 				QStringLiteral("^(common|company|custom|macros)://"));
-		if (unlimited || symbol.contains(drawn)) return;
+		if (unlimited || symbol.contains(drawn)) return symbol;
 		const QRegularExpressionMatch match = in_collection.match(symbol);
 		if (!match.hasMatch()) {
-			check(argument, symbol, collections);
-			return;
+			return check(argument, symbol, collections);
 		}
 		// QElectroTech takes the name out wherever it is
 		const QString rest = QString(symbol).remove(match.captured());
@@ -566,9 +566,10 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 						!folder.isEmpty() &&
 						!McpWorkspace::isWithin(
 								McpWorkspace::resolve(folder), collections) &&
-						leadsOut(folder + '/' + rest)))
+						leadsOut(folder + '/' + rest, roots)))
 			throw Failure{QStringLiteral("'%1' leads out of its collection: %2")
 							.arg(argument, symbol)};
+		return symbol;
 	};
 
 	const PathArguments paths = pathArguments().value(name);
@@ -577,14 +578,24 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		QJsonArray operations = arguments["operations"].toArray();
 		for (int i = 0; i < operations.size(); ++i) {
 			Json operation = operations[i].toObject();
-			if (operation["op"] == QLatin1String("add_element") &&
-					operation["path"].isString())
-				checkSymbol(QStringLiteral("operations[%1].path").arg(i),
-						operation["path"].toString());
-			if (!operation.contains("file")) continue;
-			operation["file"] =
-					check(QStringLiteral("operations[%1].file").arg(i),
-							operation["file"].toString());
+			for (const char *key : {"path", "file"}) {
+				const QJsonValue named = operation.value(QLatin1String(key));
+				// A symbol of another kind is refused with the operation
+				if (named.isUndefined() || (key[0] == 'p' && !named.isString()))
+					continue;
+				const QString given = named.toString();
+				const QString argument = QStringLiteral("operations[%1].%2")
+												 .arg(i)
+												 .arg(QLatin1String(key));
+				// What an earlier operation gave is not known yet
+				if (!unlimited && given.startsWith(QLatin1Char('$')))
+					throw Failure{QStringLiteral(
+							"'%1' must be a path, not a reference: %2")
+									.arg(argument, given)};
+				operation[QLatin1String(key)] =
+						key[0] == 'p' ? checkSymbol(argument, given)
+									  : check(argument, given);
+			}
 			operations[i] = operation;
 		}
 		if (arguments.contains("operations"))

@@ -820,6 +820,14 @@ JSON.parse(cases).map(function (c, i) {
 			};
 			QCOMPARE(answer(search(collection))["total_matches"].toInt(), 1);
 			QVERIFY(text(search(m_ws + "-other")).contains("outside"));
+			// Named from the collection's own folder, wherever it was searched
+			QVERIFY(QDir().mkpath(collection + "/sub"));
+			write(collection + "/sub/relay_c.elmt",
+					"<definition><names><name lang='en'>Relay c</name></names>"
+					"</definition>");
+			QVERIFY(text(search(collection + "/sub"))
+							.contains("common://sub/relay_c.elmt"));
+			QVERIFY(QFile::remove(collection + "/sub/relay_c.elmt"));
 			QVERIFY(text(call(s, "qet_scan", {{"directory", collection}}))
 							.contains("outside"));
 			// Renamed: as many files as before, and none newer
@@ -935,6 +943,7 @@ JSON.parse(cases).map(function (c, i) {
 												{"x", 0}, {"y", 0}}}}}));
 			};
 			QVERIFY(edit(m_ws + "-other/secret.qet").contains("outside"));
+			QVERIFY(edit("$t").contains("not a reference"));
 			QVERIFY(!edit(m_ws + "/good.qet").contains("outside"));
 			QVERIFY(text(
 					call(s, "qet_edit",
@@ -951,6 +960,7 @@ JSON.parse(cases).map(function (c, i) {
 		{
 			QVERIFY(QDir().mkpath(m_ws + "/lib"));
 			McpServer s = server();
+			QString op = "add_element";
 			auto edit = [&](const QString &symbol) {
 				return text(call(s, "qet_edit",
 						{{"project", m_ws + "/good.qet"},
@@ -958,12 +968,16 @@ JSON.parse(cases).map(function (c, i) {
 								{"overwrite", true},
 								{"elements_dir", m_ws + "/lib"},
 								{"operations",
-										QJsonArray{QJsonObject{
-												{"op", "add_element"},
+										QJsonArray{QJsonObject{{"op", op},
 												{"folio", 0}, {"path", symbol},
 												{"x", 0}, {"y", 0}}}}}));
 			};
 			QVERIFY(edit(m_ws + "-other/a.elmt").contains("outside"));
+			QVERIFY(edit("$t").contains("not a reference"));
+			op = "place_element";
+			QVERIFY(edit(m_ws + "-other/a.elmt").contains("outside"));
+			QVERIFY(edit("common://../a.elmt").contains("leads out"));
+			op = "add_element";
 			QVERIFY(edit("../ws-other/a.elmt").contains("outside"));
 			for (const char *out : {"common://../../ws-other/a.elmt",
 						 "custom://x/../../a.elmt", "common://..\\a.elmt",

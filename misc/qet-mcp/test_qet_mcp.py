@@ -2116,6 +2116,9 @@ class ElementSearch(unittest.TestCase):
             self.assertEqual(path("mine/SOLION", "inverter"), "custom://SOLION/inverter.elmt")
             self.assertEqual(path("firm", "pump"), "company://pump.elmt")
             self.assertEqual(path("other", "lamp"), "common://lamp.elmt")
+        with mock.patch.object(m, "default_elements_dir", lambda: (self.root / "other").resolve()):
+            self.put("other/sub/motor.elmt", {"en": "Motor"})
+            self.assertEqual(path("other/sub", "motor"), "common://sub/motor.elmt")
         # the same folder, no longer the user collection: re-indexed
         with mock.patch.dict(os.environ, {"QET_MCP_INFO_FILE": str(self.root / "none.json")}):
             self.assertEqual(path("mine", "inverter"), "common://SOLION/inverter.elmt")
@@ -3214,12 +3217,16 @@ class PathPolicy(unittest.TestCase):
         lib.mkdir()
         (self.outside / "a.elmt").write_text("<definition/>")
 
-        def edit(path):
+        def edit(path, op="add_element", key="path"):
             m.enforce_path_policy("qet_edit", {
                 "project": str(self.root / "ok.qet"), "output": str(self.root / "new.qet"),
-                "elements_dir": str(lib), "operations": [{"op": "add_element", "path": path}]})
-        with self.assertRaisesRegex(ValueError, "outside the workspace"):
-            edit(str(self.outside / "a.elmt"))
+                "elements_dir": str(lib), "operations": [{"op": op, key: path}]})
+        for op in ("add_element", "place_element"):
+            with self.subTest(op=op), self.assertRaisesRegex(ValueError, "outside the workspace"):
+                edit(str(self.outside / "a.elmt"), op)
+        for args in (("$t",), ("$t", "place_element"), ("$t", "add_image", "file")):
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError, "not a reference"):
+                edit(*args)
         for path in ("common://../../outside/a.elmt", "custom://x/../../a.elmt",
                      "common://..\\a.elmt", "common://.common://./a.elmt"):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "leads out"):

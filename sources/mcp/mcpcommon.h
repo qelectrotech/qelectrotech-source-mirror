@@ -37,8 +37,9 @@ QString recordingsFolder(const QJsonObject &info);
 /// The seconds a call may take
 int timeoutOf(const QJsonObject &arguments, int fallback = kAnswerTimeoutS);
 
-/// True if @p file is a link, or in one, that leads out of the workspace
-bool leadsOut(const QString &file);
+/// True if @p file is a link, or in one, that leads out of the workspace,
+/// which is @p roots: read once where many files are asked about
+bool leadsOut(const QString &file, const QStringList &roots);
 
 /// True if both are the same file, by another name or a hard link too
 bool sameFile(const QString &a, const QString &b);

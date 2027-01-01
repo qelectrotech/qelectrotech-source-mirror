@@ -39,11 +39,10 @@ constexpr int kLogLinesKept = 60;
 
 } // namespace
 
-bool McpCommon::leadsOut(const QString &file)
+bool McpCommon::leadsOut(const QString &file, const QStringList &roots)
 {
 	return !McpWorkspace::isUnlimited() &&
-		   !McpWorkspace::isWithin(
-				   McpWorkspace::resolve(file), McpWorkspace::roots());
+		   !McpWorkspace::isWithin(McpWorkspace::resolve(file), roots);
 }
 
 bool McpCommon::sameFile(const QString &a, const QString &b)
@@ -57,10 +56,11 @@ bool McpCommon::sameFile(const QString &a, const QString &b)
 QString McpCommon::linkOutIn(const QString &folder, const QString &suffix)
 {
 	const QDir dir(folder);
+	const QStringList roots = McpWorkspace::roots();
 	const QStringList files = dir.entryList({QStringLiteral("*.") + suffix},
 			QDir::AllEntries | QDir::Hidden | QDir::System);
 	for (const QString &file : files)
-		if (leadsOut(dir.filePath(file))) return dir.filePath(file);
+		if (leadsOut(dir.filePath(file), roots)) return dir.filePath(file);
 	return {};
 }
 
@@ -404,14 +404,22 @@ QJsonObject McpServer::otherTool(const QString &name, const Json &arguments)
 		const bool installed = McpWorkspace::isWithin(
 				McpWorkspace::resolve(arguments["directory"].toString()),
 				collectionRoots());
-		return m_symbols.search(arguments, collections(QString()),
-				installed ? nullptr : leadsOut);
+		Collections known = collections(QString());
+		if (!m_options.collection.isEmpty())
+			known["common"] = m_options.collection;
+		if (installed) return m_symbols.search(arguments, known, nullptr);
+		return m_symbols.search(arguments, known,
+				[roots = McpWorkspace::roots()](
+						const QString &file) { return leadsOut(file, roots); });
 	}
 	if (name == QLatin1String("qet_diff"))
 		return difference(document(arguments["before"].toString()),
 				document(arguments["after"].toString()));
 	if (name == QLatin1String("qet_scan"))
-		return McpProject::scan(arguments, leadsOut,
+		return McpProject::scan(
+				arguments,
+				[roots = McpWorkspace::roots()](
+						const QString &file) { return leadsOut(file, roots); },
 				[this](const QString &file) { return document(file); });
 	if (name == QLatin1String("qet_edit")) return edit(arguments);
 	if (name == QLatin1String("qet_project_new")) return newProject(arguments);
