@@ -64,6 +64,8 @@ namespace
 	const int SuggestionCount = 15;
 		/// The role of a suggestion holding its part number
 	const int PartNumberRole = Qt::UserRole + 1;
+		/// The role of a suggestion holding its line of the parts lists
+	const int RecordRole = Qt::UserRole + 2;
 
 		/// The strip of the last terminal placed in @p project, and the
 		/// numbers placed in each strip of each place, the last one at the
@@ -456,6 +458,7 @@ void PlaceLabelPartDialog::suggest(const QString &text)
 			columns[0] = QString(QChar(0x2605)) + QLatin1Char(' ') + number;
 		auto *item = new QStandardItem(columns.join(QStringLiteral(" \u2014 ")));
 		item->setData(number, PartNumberRole);
+		item->setData(index, RecordRole);
 		m_suggestions->appendRow(item);
 	}
 	if (m_suggestions->rowCount() == 0) {
@@ -474,14 +477,16 @@ void PlaceLabelPartDialog::suggest(const QString &text)
 }
 
 /**
-	A part of the popup is chosen: its number is the field's text
+	A part of the popup is chosen: its number is the field's text, and the
+	part that very line, not the first one with its number
 */
 void PlaceLabelPartDialog::suggestionChosen(const QModelIndex &index)
 {
 	const QString number = index.data(PartNumberRole).toString();
 	if (number.isEmpty()) return;
 	m_part->setText(number);
-	partEdited(number);
+	m_record = m_data.records.value(index.data(RecordRole).toInt());
+	showPart();
 }
 
 /**

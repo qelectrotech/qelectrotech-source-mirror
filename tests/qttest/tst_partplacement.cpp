@@ -37,6 +37,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCompleter>
 #include <QDropEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QLabel>
@@ -85,6 +86,7 @@ class tst_partplacement : public QObject
 		void secondSymbolJoinsTheDevice();
 		void lampOfAPlacedPart();
 		void severalPartsForOneDevice();
+		void suggestionIsTheLineChosen();
 		void shortcutBar();
 		void panelFindsParts();
 		void panelFollowsTheLists();
@@ -837,6 +839,36 @@ void tst_partplacement::severalPartsForOneDevice()
 	while (query.next()) lines << query.value(QStringLiteral("part_number")).toString();
 	for (const char *number : {"CON-9", "NOTYPE", "MISSING"})
 		QCOMPARE(lines.count(QLatin1String(number)), 1);
+}
+
+	/// Two lists have one number: the line clicked is taken
+void tst_partplacement::suggestionIsTheLineChosen()
+{
+	QFile file(MaterialList::configuredPath());
+	QVERIFY(file.open(QIODevice::ReadOnly));
+	const QByteArray before = file.readAll();
+	file.close();
+	QVERIFY(file.open(QIODevice::WriteOnly));
+	file.write("manufacturer;manufacturer_reference;description;device_type\n"
+			   ";CON-9;No maker;\nAcme;CON-9;Contactor 9 A;PP-CONTACTOR\n");
+	file.close();
+	Diagram *folio = QetAppTest::diagram();
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_coil.elmt")), QPointF(100, 100));
+	click(folio, QPointF(200, 200));
+	folio->clearEventInterface();
+	PlaceLabelPartDialog dialog(placed(folio).first());
+	QVERIFY(file.open(QIODevice::WriteOnly));
+	file.write(before);
+	file.close();
+	dialog.show();
+	auto *field = dialog.findChild<QLineEdit *>(QStringLiteral("placePart"));
+	QTest::keyClicks(field, QStringLiteral("CON"));
+	auto *completer = dialog.findChild<QCompleter *>();
+	QVERIFY(completer);
+	QCOMPARE(completer->completionModel()->rowCount(), 1);
+	emit completer->activated(completer->completionModel()->index(0, 0));
+	QCOMPARE(dialog.record().value(QStringLiteral("device_type")), QStringLiteral("PP-CONTACTOR"));
 }
 
 void tst_partplacement::shortcutBar()
