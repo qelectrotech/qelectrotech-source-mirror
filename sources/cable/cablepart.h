@@ -450,6 +450,8 @@ class CablePart : public QetGraphicsItem
 		int m_dragged_core = -1;
 			///Whether the colours stand under the line, see updateCoreSide()
 		mutable bool m_cores_below = false;
+			///The setting as the scene knows it: boundingRect() is larger
+		bool m_cores_may_change = false;
 			///Core waiting to be put down by the next click, -1 when none
 		int m_pending_core = -1;
 			///True while the mouse stands close enough to this line for

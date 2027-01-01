@@ -317,6 +317,11 @@ class tst_cableorphan : public QObject
 			return QStringLiteral("%1/%2").arg(above).arg(under);
 		};
 		QCOMPARE(side(), QStringLiteral("2/0"));
+			//Off, a long colour takes no place under the line
+		const qreal bottom = part->boundingRect().bottom();
+		cable->setCoreColors({QStringLiteral("green-yellow-long"), QStringLiteral("RD")});
+		QCOMPARE(part->boundingRect().bottom(), bottom);
+		cable->setCoreColors({QStringLiteral("BU"), QStringLiteral("RD")});
 		auto *number = new IndependentTextItem(QStringLiteral("X1:1"));
 		m_diagram->addItem(number);
 		number->setPos(85, 180);

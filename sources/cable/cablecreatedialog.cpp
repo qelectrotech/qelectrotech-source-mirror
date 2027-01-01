@@ -530,6 +530,7 @@ void CableCreateDialog::loadTypeFile()
 	int current_row = -1;
 	int current_fit = 0;
 	int legacy_row = -1;
+	int legacy_fit = 0;
 	for (int row = 0; row < m_types.records.size(); ++row)
 	{
 		const CableTypeRecord &record = m_types.records.at(row);
@@ -544,10 +545,10 @@ void CableCreateDialog::loadTypeFile()
 		const bool unsuitable = fewer && !changeMode();
 		if (changeMode() && !m_change->type().isEmpty())
 		{
-			if (CableTypeList::typeName(record, unified) == m_change->type()) {
-					//Several lines may have one name: the line is the one
-					//with most of its numbers and its maker, then the one
-					//with its cores
+				//Several lines may have one name: the line is the one
+				//with most of its numbers and its maker, then the one
+				//with its cores
+			const auto fitOf = [&]() {
 				const CableProperties has = m_change->properties();
 				CableProperties bought;
 				CableTypeList::fillPart(record, unified, &bought);
@@ -561,19 +562,27 @@ void CableCreateDialog::loadTypeFile()
 					 has.machine_manufacturer_reference);
 				same(bought.ean, has.ean);
 				same(bought.manufacturer, has.manufacturer);
+				return fit;
+			};
+			if (CableTypeList::typeName(record, unified) == m_change->type()) {
+				const int fit = fitOf();
 				if (fit > current_fit) {
 					current_fit = fit;
 					current_row = row;
 				}
 			}
-			else if (unified && legacy_row < 0
+			else if (unified
 				&& (CableTypeList::designation(record).trimmed() == m_change->type()
 						//Named the other way (typeIsPartNumber())
 					|| record.value(QStringLiteral("description")).trimmed() == m_change->type()
 					|| CableTypeList::manufacturerReference(record).trimmed() == m_change->type())) {
 				// Cables placed before switching to unified mode may still hold
 				// the old designation (article number) as their type text.
-				legacy_row = row;
+				const int fit = fitOf();
+				if (fit > legacy_fit) {
+					legacy_fit = fit;
+					legacy_row = row;
+				}
 			}
 		}
 

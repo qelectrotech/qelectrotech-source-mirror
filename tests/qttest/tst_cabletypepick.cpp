@@ -337,6 +337,22 @@ class tst_cabletypepick : public QObject
 		}
 		folio->undoStack().undo();
 		QCOMPARE(bought(), QStringLiteral("FLEX 110|5|A1|R1|M1|Shop"));
+
+			//Named by its description, with the types now named by part
+			//number: still its own line, not the first of that description
+		properties = cable->properties();
+		properties.article_number = QStringLiteral("A2");
+		properties.manufacturer_reference = QStringLiteral("R2");
+		cable->setProperties(properties);
+		cable->setCoreCount(3);
+		CableTypeList::setTypeIsPartNumber(true);
+		{
+			CableCreateDialog dialog(folio, cable);
+			dialog.accept();
+		}
+		CableTypeList::setTypeIsPartNumber(false);
+		QCOMPARE(cable->properties().article_number, QStringLiteral("A2"));
+		QCOMPARE(cable->coreCount(), 3);
 	}
 
 		//Two lines which only the EAN tells apart: the window opens on the

@@ -111,7 +111,8 @@ CablePart::CablePart(const CablePartData &data, QGraphicsItem *parent) :
 	@param parent
 */
 CablePart::CablePart(QGraphicsItem *parent) :
-	QetGraphicsItem(parent)
+	QetGraphicsItem(parent),
+	m_cores_may_change(QetSettings::cableCoresClearOfTexts())
 {
 		//ItemSendsGeometryChanges is what makes itemChange() hear about
 		//position changes at all -- without it Qt silently never calls
@@ -901,6 +902,7 @@ QRectF CablePart::boundingRect() const
 
 	if (m_cable)
 	{
+		const bool may_change = m_cores_below || m_cores_may_change;
 			//Nothing written: the rectangle is empty and stands at the
 			//origin of the folio, no place of this cable
 		const auto unite = [&rect](const QRectF &core_label) {
@@ -912,9 +914,10 @@ QRectF CablePart::boundingRect() const
 		{
 			if (core.part != m_part_uuid || !coreDrawn(core)) continue;
 			const QPointF at = (core.core == m_dragged_core) ? m_drag_scene : coreDrawPosition(core);
-				//Both sides of the line: the colours may change over
+				//Both sides of the line when the colours may change over
 			unite(coreLabelRect(at, m_cable->colorOfCore(core.core), false));
-			unite(coreLabelRect(at, m_cable->colorOfCore(core.core), true));
+			if (may_change)
+				unite(coreLabelRect(at, m_cable->colorOfCore(core.core), true));
 				//It may reach out further than the line: see shape()
 			rect = rect.united(slashGrabRect(at));
 		}
@@ -924,9 +927,9 @@ QRectF CablePart::boundingRect() const
 			//already stands at the line or still has to come there
 		if (m_pending_core >= 0)
 		{
-			for (const bool below : {false, true})
-				unite(coreLabelRect(m_drag_scene,
-									m_cable->colorOfCore(m_pending_core), below));
+			const QString color = m_cable->colorOfCore(m_pending_core);
+			unite(coreLabelRect(m_drag_scene, color, false));
+			if (may_change) unite(coreLabelRect(m_drag_scene, color, true));
 		}
 	}
 	return rect;
@@ -1533,6 +1536,12 @@ void CablePart::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
 	Q_UNUSED(option)
 
 		//Only a part of this line may be asked for now: the rest follows
+	if (QetSettings::cableCoresClearOfTexts() != m_cores_may_change)
+		QTimer::singleShot(0, this, [this]() {
+			prepareGeometryChange();
+			m_cores_may_change = QetSettings::cableCoresClearOfTexts();
+			update();
+		});
 	if (updateCoreSide())
 		QTimer::singleShot(0, this, [this]() {update();});
 
