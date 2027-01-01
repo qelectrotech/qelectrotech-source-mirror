@@ -648,6 +648,17 @@ void tst_partplacement::contactsComeWithThePart()
 	const QSet<QUuid> listed = give(QStringLiteral("CON-9"), QStringLiteral("PP-CONTACTOR"));
 	QVERIFY(!listed.contains(contact->uuid()));
 	QVERIFY(!listed.contains(coil->uuid()));
+		//One more than the type has: a contact block, ordered apart
+	Element *block = place(QStringLiteral("pp_contact.elmt"), 400);
+	QVERIFY(block);
+	block->linkToElement(coil);
+	folio->project()->setDeviceType(DeviceTypeLibrary::load(QStringLiteral("PP-CONTACTOR")));
+	DiagramContext infos = coil->elementInformations();
+	infos.addValue(QETInformation::ELMT_LABEL, QStringLiteral("K1"));
+	coil->setElementInformations(infos);
+	const QSet<QUuid> with_block = give(QStringLiteral("CON-9"), QStringLiteral("PP-CONTACTOR"));
+	QCOMPARE(int(with_block.contains(contact->uuid())) + int(with_block.contains(block->uuid())), 1);
+	block->unlinkAllElements();
 	contact->unlinkAllElements();
 }
 

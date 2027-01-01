@@ -44,6 +44,7 @@
 #include "panel/paneldata.h"
 #include "panel/panellayout.h"
 #include "qetproject.h"
+#include "qetinformation.h"
 #include "qetunits.h"
 #include "projectcheck/contactdirection.h"
 #include "projectcheck/designationside.h"
@@ -975,8 +976,8 @@ ProjectCheck::Result ProjectCheck::wireInTwoCables(QETProject *project)
 	symbols set to be excluded from the bill of materials (#785). A terminal
 	strip has no part number of its own, so its terminals are each checked.
 	A contact is left out when its device has a part number and a device
-	type: the type draws it, so it comes with that part. Without a type it
-	may be a contact block ordered apart (discussion #847). So is another
+	type which draws it: it comes with that part. Without a type, or beyond
+	it, it may be a contact block ordered apart (discussion #847). So is another
 	symbol of such a device: the lamp of a lit button.
 
 	One finding for the symbols of one label and one kind in one plant and
@@ -998,7 +999,9 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 		skipped += QStringLiteral("AND TRIM(COALESCE(ei.designation, '')) = '' ");
 	QSqlQuery query = project->dataBase()->newQuery(QStringLiteral(
 		"SELECT e.uuid, e.diagram_uuid, e.pos, e.definition, ei.label, e.type, "
-		"m.definition, mi.label, m.uuid, ei.device_type "
+		"m.definition, mi.label, m.uuid, ei.device_type, "
+		"TRIM(COALESCE(mi.device_type, '')) <> '' "
+		"AND TRIM(COALESCE(mi.manufacturer_reference, '')) <> '' "
 		"FROM element e JOIN element_info ei ON ei.element_uuid = e.uuid "
 		//The device of a contact, one row even for an odd second link
 		"LEFT JOIN element m ON e.type = 'slave' AND m.uuid = ("
@@ -1012,14 +1015,7 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 		//label, designation, manufacturer or EAN is a dot where wires branch
 		"AND NOT (e.type = 'terminal' AND IFNULL(ei.label, '') = '' "
 		"AND IFNULL(ei.designation, '') = '' AND IFNULL(ei.manufacturer, '') = '' "
-		"AND IFNULL(ei.ean, '') = '') "
-		"AND NOT (e.type = 'slave' AND EXISTS (SELECT 1 FROM link l "
-		"JOIN element d ON d.uuid = l.linked_uuid AND d.type = 'master' "
-		"JOIN element_info di ON di.element_uuid = d.uuid "
-		"WHERE l.element_uuid = e.uuid "
-		"AND TRIM(COALESCE(di.manufacturer_reference, '')) <> '' "
-		"AND TRIM(COALESCE(di.device_type, '')) <> '')) "
-		"%1"
+		"AND IFNULL(ei.ean, '') = '') %1"
 		"ORDER BY (SELECT pos FROM diagram WHERE uuid = e.diagram_uuid), e.pos").arg(skipped));
 	QHash<QString, QString> names;
 	FolioTexts folios(project);
@@ -1043,29 +1039,41 @@ ProjectCheck::Result ProjectCheck::noPartNumber(QETProject *project)
 		// The places of one label and kind, and the texts with the place
 	QHash<QString, QSet<QString>> places_of;
 	QVector<std::pair<QString, QString>> placed;
-		//The device of each symbol with a type, and the devices with a
-		//part: read when a symbol of a type is met, most projects have none
-	QHash<QString, QString> device_of;
-	QSet<QString> supplied;
+		//The symbols which come with the part of their device: read when a
+		//symbol of a typed device is met, most projects have none
+	QSet<QUuid> supplied, beyond;
 	bool read = false;
-	while (query.next()) {
-		const QString own = query.value(4).toString().trimmed();
-		if (!own.isEmpty() && !query.value(9).toString().trimmed().isEmpty()) {
-			if (!read) {
-				read = true;
-				QSqlQuery typed = project->dataBase()->newQuery(QStringLiteral(
-					"SELECT d.device_uuid, d.structure_id || char(31) || TRIM(ei.device_type), "
-					"TRIM(COALESCE(ei.manufacturer_reference, '')) <> '' "
-					"FROM qet_devices d JOIN element_info ei ON ei.element_uuid = d.device_uuid "
-					"WHERE TRIM(COALESCE(ei.device_type, '')) <> '' AND TRIM(COALESCE(d.label, '')) <> ''"));
-				while (typed.next()) {
-					const QString device = typed.value(1).toString();
-					device_of.insert(typed.value(0).toString(), device);
-					if (typed.value(2).toBool()) supplied << device;
+	const auto comes_with_part = [&](const QUuid &symbol, bool contact_of_part) {
+		if (!read) {
+			read = true;
+			for (const auto &device : DeviceTypeCheck::check(project)) {
+				bool part = false;
+				for (const auto &drawing : device.symbols)
+					part = part || (drawing && drawing->linkType() != Element::Slave
+							&& !drawing->elementInformations()
+								.value(QETInformation::ELMT_MANUFACTURER_REF)
+								.toString().trimmed().isEmpty());
+				if (!device.known()) continue;
+				for (int i = 0 ; i < device.symbols.size() ; ++i) {
+					if (!device.symbols.at(i)) continue;
+					if (device.drawn.value(i) == DeviceTypeCheck::Beyond)
+						beyond << device.symbols.at(i)->uuid();
+					else if (part)
+						supplied << device.symbols.at(i)->uuid();
 				}
 			}
-			if (supplied.contains(device_of.value(query.value(0).toString()))) continue;
 		}
+			//Of a contactor without a label nothing tells which are beyond
+		return contact_of_part ? !beyond.contains(symbol) : supplied.contains(symbol);
+	};
+	while (query.next()) {
+		const QString own = query.value(4).toString().trimmed();
+		const bool typed = !query.value(9).toString().trimmed().isEmpty()
+				|| query.value(10).toBool();
+			//The terminals of a strip are each checked
+		if (typed && query.value(5).toString() != QLatin1String("terminal")
+				&& comes_with_part(QUuid(query.value(0).toString()), query.value(10).toBool()))
+			continue;
 			// The contacts of a device go under it
 		const bool contact = !query.value(6).toString().isEmpty();
 		const QString definition = query.value(contact ? 6 : 3).toString();
