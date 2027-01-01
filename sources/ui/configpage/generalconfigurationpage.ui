@@ -1039,6 +1039,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_ask_label_part_row_cb">
+            <property name="text">
+             <string>Ask them once for the symbols placed along a drag</string>
+            </property>
+            <property name="toolTip">
+             <string>The first symbol gets the label typed, the others the next free ones, and all the same part. Unchecked, symbols placed along a drag are not asked about.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_ask_label_in_use_cb">
             <property name="text">
              <string>Ask before a symbol takes the label of another device</string>
@@ -2954,6 +2964,7 @@
   <tabstop>m_folios_by_group_cb</tabstop>
   <tabstop>m_macro_ask_labels_cb</tabstop>
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
+  <tabstop>m_ask_label_part_row_cb</tabstop>
   <tabstop>m_ask_label_in_use_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

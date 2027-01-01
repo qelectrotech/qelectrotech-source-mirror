@@ -21,6 +21,7 @@
 #include "../devicetype/devicetypeplacement.h"
 #include "../ui/devicetypechooser.h"
 #include "../ui/placelabelpartdialog.h"
+#include "../utils/qetsettings.h"
 #include <qetproject.h>
 #include <conductorautonumerotation.h>
 #include <diagram.h>
@@ -670,7 +671,7 @@ void DiagramEventAddElement::addElements(const QList<QPointF> &positions)
 		element->freezeNewAddedElement();
 
 		//As addElement(): the label and the part, asked once for the row
-	if (PlaceLabelPartDialog::asksFor(added.first()))
+	if (QetSettings::askLabelAndPartForRow() && PlaceLabelPartDialog::asksFor(added.first()))
 	{
 		const QList<QPointer<Element>> placed(added.cbegin(), added.cend());
 		QWidget *view = m_diagram->views().value(0);

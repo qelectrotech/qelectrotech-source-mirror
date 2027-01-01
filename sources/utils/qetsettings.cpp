@@ -359,6 +359,18 @@ namespace QetSettings
 		settings.setValue("diagrameditor/ask_labels_placing_macro", ask);
 	}
 
+	bool askLabelAndPartForRow()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/ask_label_and_part_for_row", false).toBool();
+	}
+
+	void setAskLabelAndPartForRow(bool ask)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/ask_label_and_part_for_row", ask);
+	}
+
 	bool askLabelInUse()
 	{
 		QSettings settings;

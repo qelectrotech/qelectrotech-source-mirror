@@ -256,6 +256,10 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
 	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
 	ui->m_symbol_ask_label_part_cb->setChecked(QetSettings::askLabelAndPartPlacingSymbol());
+	ui->m_ask_label_part_row_cb->setChecked(QetSettings::askLabelAndPartForRow());
+	ui->m_ask_label_part_row_cb->setEnabled(ui->m_symbol_ask_label_part_cb->isChecked());
+	connect(ui->m_symbol_ask_label_part_cb, &QCheckBox::toggled,
+			ui->m_ask_label_part_row_cb, &QWidget::setEnabled);
 	ui->m_ask_label_in_use_cb->setChecked(QetSettings::askLabelInUse());
 	ui->m_ask_unknown_part_cb->setChecked(QetSettings::askUnknownPart());
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
@@ -743,6 +747,7 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setFoliosListedByGroup(ui->m_folios_by_group_cb->isChecked());
 	QetSettings::setAskLabelsPlacingMacro(ui->m_macro_ask_labels_cb->isChecked());
 	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
+	QetSettings::setAskLabelAndPartForRow(ui->m_ask_label_part_row_cb->isChecked());
 	QetSettings::setAskLabelInUse(ui->m_ask_label_in_use_cb->isChecked());
 	QetSettings::setAskUnknownPart(ui->m_ask_unknown_part_cb->isChecked());
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());

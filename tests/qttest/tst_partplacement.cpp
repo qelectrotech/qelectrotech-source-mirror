@@ -1253,8 +1253,10 @@ void tst_partplacement::aRowIsAskedOnce()
 
 	AutoConnect::setDragPlacesWithAutoConductor(true);
 	QetSettings::setAskLabelAndPartPlacingSymbol(true);
+	QetSettings::setAskLabelAndPartForRow(true);
 	const auto off = qScopeGuard([]() {
 		AutoConnect::setDragPlacesWithAutoConductor(false);
+		QetSettings::setAskLabelAndPartForRow(false);
 		QetSettings::setAskLabelAndPartPlacingSymbol(false);
 	});
 	int asked = 0;

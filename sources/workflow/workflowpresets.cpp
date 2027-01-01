@@ -77,6 +77,8 @@ namespace {
 			true, false, true, true},
 		{"diagrameditor/ask_label_and_part_placing_symbol",
 			false, false, false, true},
+		{"diagrameditor/ask_label_and_part_for_row",
+			false, false, false, true},
 		{"diagrameditor/ask_label_in_use",
 			false, false, false, true},
 		{"diagrameditor/ask_unknown_part",

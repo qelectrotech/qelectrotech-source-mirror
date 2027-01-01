@@ -103,6 +103,10 @@ namespace QetSettings
 		// Whether placing a master, simple or terminal symbol asks its
 		// label and its part number. Off by default.
 	bool askLabelAndPartPlacingSymbol();
+		// Whether the Label and part window opens once for the symbols
+		// placed along a drag as well. Off by default.
+	bool askLabelAndPartForRow();
+	void setAskLabelAndPartForRow(bool ask);
 		// Whether the Label and part window asks before a symbol takes the
 		// label of another device. Off by default.
 	bool askLabelInUse();
