@@ -414,11 +414,16 @@ void McpServer::checkTypes(const Json &tool, Json &arguments) const
 	The limits on what a call may touch. The assistant chooses the files, so
 	they are held to the workspace; which QElectroTech runs is not its
 	choice, and nothing is overwritten unless it says so.
+
+	The paths in @p arguments are replaced by what they were judged as: the
+	tools and QElectroTech must use those, since another reading of the text
+	given ("..", links, spaces) could lead to another file.
 */
-void McpServer::checkPaths(const QString &name, const Json &arguments) const
+void McpServer::checkPaths(const QString &name, Json &arguments) const
 {
 	const QStringList roots = McpWorkspace::roots();
 	const bool unlimited = McpWorkspace::isUnlimited();
+	const bool live = name.startsWith(QLatin1String("qet_live_"));
 
 	if (arguments.contains("binary") &&
 			McpWorkspace::resolve(arguments["binary"].toString()) !=
@@ -429,18 +434,23 @@ void McpServer::checkPaths(const QString &name, const Json &arguments) const
 						.arg(m_options.program)};
 
 	const QString elements = arguments["elements_dir"].toString();
-	if (!elements.isEmpty() && !unlimited) {
+	if (!elements.isEmpty()) {
 		const QString folder = McpWorkspace::resolve(elements);
+		if (folder.isEmpty())
+			throw Failure{
+					QStringLiteral("'elements_dir' cannot be followed: ") +
+					elements};
 		QStringList allowed = roots + McpWorkspace::foldersFromEnvironment(
 											  "QET_MCP_ELEMENTS");
 		if (!m_options.collection.isEmpty())
 			allowed << McpWorkspace::resolve(m_options.collection);
-		if (!McpWorkspace::isWithin(folder, allowed))
+		if (!unlimited && !McpWorkspace::isWithin(folder, allowed))
 			throw Failure{QStringLiteral(
 					"'elements_dir' is outside the workspace: %1. Leave it "
 					"out to use the installed collection, or list the "
 					"directory in QET_MCP_ELEMENTS.")
 							.arg(folder)};
+		arguments["elements_dir"] = folder;
 	}
 
 	auto check = [&](const QString &argument) {
@@ -449,7 +459,8 @@ void McpServer::checkPaths(const QString &name, const Json &arguments) const
 			throw Failure{QStringLiteral("'%1' must be a non-empty path")
 							.arg(argument)};
 		const QString path = McpWorkspace::resolve(given);
-		if (path.isEmpty())
+		// The open window trims what it is sent
+		if (path.isEmpty() || (live && path != path.trimmed()))
 			throw Failure{QStringLiteral("'%1' cannot be followed: %2")
 							.arg(argument, given)};
 		if (!unlimited && !McpWorkspace::isWithin(path, roots))
@@ -461,6 +472,11 @@ void McpServer::checkPaths(const QString &name, const Json &arguments) const
 					"filesystem access).")
 							.arg(argument, path,
 									roots.join(QDir::listSeparator()))};
+		if (live && !QDir::isAbsolutePath(McpWorkspace::expandUser(given)))
+			throw Failure{QStringLiteral(
+					"'%1' must be absolute, e.g. /home/me/projects/pump.qet")
+							.arg(argument)};
+		arguments[argument] = path;
 		return path;
 	};
 
@@ -471,7 +487,7 @@ void McpServer::checkPaths(const QString &name, const Json &arguments) const
 		if (!arguments.contains(argument)) continue;
 		const QString path = check(argument);
 		if (!QFileInfo::exists(path)) continue;
-		if (name.startsWith(QLatin1String("qet_live_")))
+		if (live)
 			throw Failure{QStringLiteral(
 					"'%1' already exists: %2. This tool only creates new "
 					"files; choose another name.")
@@ -663,12 +679,10 @@ Json McpServer::exportProject(const Json &arguments)
 	if ((no_slaves || no_junctions) && format != QLatin1String("bom"))
 		throw Failure{QStringLiteral(
 				"no_slaves and no_junctions only apply to format \"bom\"")};
-	const QString project =
-			McpWorkspace::expandUser(arguments["project"].toString());
+	const QString project = arguments["project"].toString();
 	if (!QFileInfo(project).isFile())
 		throw Failure{QStringLiteral("no such project: ") + project};
-	const QString output =
-			McpWorkspace::expandUser(arguments["output"].toString());
+	const QString output = arguments["output"].toString();
 
 	QTemporaryDir home;
 	if (!prepareHome(home.path(), QString()))
@@ -768,8 +782,6 @@ Json McpServer::askWorker(const Json &question, const QString &elements_dir,
 		m_worker = std::make_unique<QProcess>();
 		m_worker->setProcessEnvironment(
 				childEnvironment(m_worker_home->path()));
-		// Its messages come back in the answer as well
-		m_worker->setProcessChannelMode(QProcess::ForwardedErrorChannel);
 		QStringList args;
 		for (const QString &option : std::as_const(m_options.arguments))
 			// it would come before the collection this call names
@@ -790,7 +802,12 @@ Json McpServer::askWorker(const Json &question, const QString &elements_dir,
 	timer.start();
 	m_worker->write(compact(question) + '\n');
 	bool received = false;
+	QByteArray errors;
 	for (;;) {
+		// Also for the log of the client
+		const QByteArray more = m_worker->readAllStandardError();
+		fwrite(more.constData(), 1, size_t(more.size()), stderr);
+		errors = (errors + more).right(kMessagesKept);
 		while (m_worker->canReadLine()) {
 			const QByteArray line = m_worker->readLine();
 			if (!line.startsWith(McpWorker::marker)) continue;
@@ -806,10 +823,9 @@ Json McpServer::askWorker(const Json &question, const QString &elements_dir,
 			if (!received && may_retry)
 				return askWorker(question, elements_dir, timeout_s, false);
 			return {{"ok", false}, {"exit_code", code}, {"stdout", ""},
-					{"stderr", ""},
+					{"stderr", QString::fromUtf8(errors)},
 					{"hint", "QElectroTech stopped unexpectedly while working "
-							 "on this project; "
-							 "other calls still work"}};
+							 "on this project; other calls still work"}};
 		}
 		if (timer.elapsed() > qint64(timeout_s) * 1000) {
 			m_worker->kill();
@@ -822,14 +838,12 @@ Json McpServer::askWorker(const Json &question, const QString &elements_dir,
 
 Json McpServer::query(const Json &arguments)
 {
-	const QString project =
-			McpWorkspace::expandUser(arguments["project"].toString());
+	const QString project = arguments["project"].toString();
 	if (!QFileInfo(project).isFile())
 		throw Failure{QStringLiteral("no such project: ") + project};
 
 	// A folder that is not there would be passed over for the default one
-	const QString elements =
-			McpWorkspace::expandUser(arguments["elements_dir"].toString());
+	const QString elements = arguments["elements_dir"].toString();
 	if (!elements.isEmpty() && !QFileInfo(elements).isDir())
 		throw Failure{
 				QStringLiteral("no such elements directory: ") + elements};
@@ -909,15 +923,6 @@ Json McpServer::liveTool(const QString &name, const Json &arguments) const
 					"server is started in. A stored script runs with the "
 					"user's rights when they click it.")};
 	};
-	auto path = [&arguments](const char *key) {
-		const QString given = McpWorkspace::expandUser(
-				arguments[QLatin1String(key)].toString());
-		if (!QDir::isAbsolutePath(given))
-			throw Failure{QStringLiteral(
-					"'%1' must be absolute, e.g. /home/me/projects/pump.qet")
-							.arg(QLatin1String(key))};
-		return given;
-	};
 	auto index = [&arguments] {
 		if (arguments["index"].toInteger() < 0)
 			throw Failure{QStringLiteral(
@@ -936,7 +941,7 @@ Json McpServer::liveTool(const QString &name, const Json &arguments) const
 		return liveCall(request);
 	}
 	if (command == QLatin1String("open_project")) {
-		request["path"] = path("path");
+		request["path"] = arguments["path"];
 		return liveCall(request);
 	}
 	if (command == QLatin1String("switch_project")) {
@@ -946,7 +951,7 @@ Json McpServer::liveTool(const QString &name, const Json &arguments) const
 					"\"projects\") or 'path'")};
 		if (arguments.contains("index")) request["index"] = index();
 		else
-			request["path"] = path("path");
+			request["path"] = arguments["path"];
 		return liveCall(request);
 	}
 	if (command == QLatin1String("changes")) {
@@ -997,11 +1002,11 @@ Json McpServer::liveTool(const QString &name, const Json &arguments) const
 		request["folios"] = folios;
 		if (!arguments["title"].toString().isEmpty())
 			request["title"] = arguments["title"];
-		if (arguments.contains("path")) request["path"] = path("path");
+		if (arguments.contains("path")) request["path"] = arguments["path"];
 		return liveCall(request);
 	}
 	if (command == QLatin1String("save_project")) {
-		if (arguments.contains("path")) request["path"] = path("path");
+		if (arguments.contains("path")) request["path"] = arguments["path"];
 		return liveCall(request);
 	}
 	if (command == QLatin1String("close_project")) {
@@ -1033,7 +1038,7 @@ Json McpServer::liveTool(const QString &name, const Json &arguments) const
 		request["folios"] = folios;
 		if (!printer.isEmpty()) request["printer"] = printer;
 		if (arguments.contains("output_file"))
-			request["output_file"] = path("output_file");
+			request["output_file"] = arguments["output_file"];
 		// The user answers QElectroTech's question before anything prints
 		return liveCall(request, 300);
 	}

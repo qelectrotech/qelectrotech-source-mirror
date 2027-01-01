@@ -250,8 +250,8 @@ int main(int argc, char **argv)
 		// SingleApplication: it never talks to an open window by accident.
 		if (raw_args.contains(QStringLiteral("--mcp"))) {
 #ifndef QET_HAS_MCP
-			fprintf(stderr, "This QElectroTech was built without the Qt "
-					"Qml module, which --mcp needs.\n");
+			fprintf(stderr, "--mcp needs a QElectroTech built with the "
+					"Qt Qml module and with QProcess.\n");
 			return 1;
 #else
 			installHeadlessMessageHandler();

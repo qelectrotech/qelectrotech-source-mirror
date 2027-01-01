@@ -15,6 +15,7 @@
 #include <QJsonObject>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <QProcess>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QThread>
@@ -214,6 +215,9 @@ class tst_mcpserver : public QObject
 			QTest::newRow("not there yet") << "/sub/new.qet" << true;
 			QTest::newRow("up and back") << "/sub/../good.qet" << true;
 			QTest::newRow("up and out") << "/../ws-other/secret.qet" << false;
+			QTest::newRow("cut short")
+					<< "-other/new.qet" + QString(QChar(0)) + "/../../ws/a.qet"
+					<< false;
 			QTest::newRow("name begins the same")
 					<< "-other/secret.qet" << false;
 #ifndef Q_OS_WIN
@@ -227,6 +231,13 @@ class tst_mcpserver : public QObject
 			QTest::newRow("link of a link") << "/twice.qet" << false;
 			QTest::newRow("link inside") << "/link_in.qet" << true;
 			QTest::newRow("circle") << "/circle" << false;
+#else
+			QTest::newRow("junction out") << "/junction/secret.qet" << false;
+			QTest::newRow("new, behind a junction")
+					<< "/junction/new.qet" << false;
+			QTest::newRow("junction to nothing") << "/gone/new.qet" << false;
+			QTest::newRow("dots at the end")
+					<< "/sub/.. /../ws-other/new.qet" << false;
 #endif
 		}
 		void paths()
@@ -238,6 +249,19 @@ class tst_mcpserver : public QObject
 			QFile::link("link_out.qet", m_ws + "/twice.qet");
 			QFile::link("good.qet", m_ws + "/link_in.qet");
 			QFile::link("circle", m_ws + "/circle");
+#else
+			for (const auto &[link, target] :
+					{std::pair(m_ws + "/junction", m_ws + "-other"),
+							std::pair(m_ws + "/gone", m_ws + "-gone")}) {
+				if (QFileInfo(link).isJunction()) continue;
+				QDir().mkdir(target);
+				QCOMPARE(QProcess::execute("cmd",
+								 {"/c", "mklink", "/J",
+										 QDir::toNativeSeparators(link),
+										 QDir::toNativeSeparators(target)}),
+						0);
+			}
+			QDir().rmdir(m_ws + "-gone");
 #endif
 			QFETCH(QString, path);
 			QFETCH(bool, allowed);
@@ -264,6 +288,23 @@ class tst_mcpserver : public QObject
 										.canonicalFilePath()});
 			}
 		}
+
+#ifndef Q_OS_WIN
+		/// What is used is what was judged, not the text given
+		void checkedPathIsUsed()
+		{
+			QVERIFY(QDir().mkpath(m_ws + "/a/b"));
+			QFile::link("a/b", m_ws + "/deep");
+			QFile::remove(m_ws + "/a/x.qet");
+			McpServer s = server();
+			const QJsonObject a = answer(call(s, "qet_export",
+					{{"project", m_ws + "/good.qet"}, {"format", "info"},
+							{"output", m_ws + "/deep/../x.qet"}}));
+			QCOMPARE(a["output"].toString(), m_ws + "/a/x.qet");
+			QVERIFY(QFile::exists(m_ws + "/a/x.qet"));
+			QVERIFY(!QFile::exists(m_ws + "/x.qet"));
+		}
+#endif
 
 		void existingFileIsKept()
 		{
@@ -360,6 +401,7 @@ class tst_mcpserver : public QObject
 			QJsonObject a = answer(
 					call(s, "qet_query", {{"project", m_ws + "/crash.qet"}}));
 			QCOMPARE(QFileInfo(m_ws + "/asked.txt").size(), 1);
+			QVERIFY(a["stderr"].toString().contains("the reason"));
 			QCOMPARE(a["ok"].toBool(true), false);
 			QVERIFY(a["hint"].toString().contains("stopped unexpectedly"));
 			a = answer(call(s, "qet_query", {{"project", m_ws + "/good.qet"}}));
@@ -528,7 +570,10 @@ namespace
 {
 void behave(const QString &project)
 {
-	if (project.endsWith("crash.qet")) abort();
+	if (project.endsWith("crash.qet")) {
+		fprintf(stderr, "the reason\n");
+		abort();
+	}
 	if (project.endsWith("hang.qet"))
 		for (;;) QThread::sleep(1);
 }
@@ -541,8 +586,8 @@ int fakeWorker()
 				QJsonDocument::fromJson(QByteArray::fromStdString(line))
 						.object();
 		if (q["project"].toString().endsWith("noise.qet"))
-			printf("{\"ok\":false}\n");
-		printf("%s\n", McpWorker::marker);
+			printf("half a line");
+		printf("\n%s\n", McpWorker::marker);
 		fflush(stdout);
 		QFile asked(QFileInfo(q["project"].toString()).path() + "/asked.txt");
 		if (asked.open(QIODevice::Append)) asked.write("x");

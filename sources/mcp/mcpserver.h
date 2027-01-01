@@ -60,8 +60,7 @@ class McpServer
 		QJsonObject run(const QString &name, const QJsonObject &arguments);
 
 		void checkTypes(const QJsonObject &tool, QJsonObject &arguments) const;
-		void checkPaths(
-				const QString &name, const QJsonObject &arguments) const;
+		void checkPaths(const QString &name, QJsonObject &arguments) const;
 
 		QJsonObject about() const;
 		QJsonObject drawingGuide(const QJsonValue &section) const;

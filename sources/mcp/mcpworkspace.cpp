@@ -9,16 +9,46 @@
 #include <QDir>
 #include <QFileInfo>
 
-#ifndef Q_OS_WIN
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+
+#include <string>
+#else
 #include <deque>
 #include <filesystem>
 
 namespace fs = std::filesystem;
 #endif
 
-#ifndef Q_OS_WIN
 namespace
 {
+#ifdef Q_OS_WIN
+const wchar_t *native(const QString &path)
+{
+	return reinterpret_cast<const wchar_t *>(path.utf16());
+}
+
+/// Where @p path really is, links and junctions followed, in the long names
+/// and the letter case of the disk; empty if it cannot be opened
+QString finalPath(const QString &path)
+{
+	const HANDLE file = CreateFileW(native(path), 0,
+			FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+			OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+	if (file == INVALID_HANDLE_VALUE) return QString();
+	std::wstring name(32768, L'\0');
+	const DWORD length = GetFinalPathNameByHandleW(
+			file, name.data(), DWORD(name.size()), FILE_NAME_NORMALIZED);
+	CloseHandle(file);
+	if (!length || length >= name.size()) return QString();
+	QString result = QString::fromWCharArray(name.data(), int(length));
+	if (result.startsWith(QLatin1String("\\\\?\\UNC\\")))
+		result = QLatin1String("\\\\") + result.mid(8);
+	else if (result.startsWith(QLatin1String("\\\\?\\")))
+		result = result.mid(4);
+	return QDir::fromNativeSeparators(result);
+}
+#else
 fs::path toPath(const QString &s)
 {
 	return fs::path(QFile::encodeName(s).toStdString());
@@ -30,8 +60,8 @@ QString toString(const fs::path &p)
 }
 
 constexpr int kMaxLinks = 40; // as Linux
-} // namespace
 #endif
+} // namespace
 
 namespace McpWorkspace
 {
@@ -51,6 +81,9 @@ QString expandUser(const QString &path)
 
 QString resolve(const QString &path)
 {
+	// Programs are started and files opened with C strings: they would use
+	// only what comes before it
+	if (path.contains(QChar(0))) return QString();
 #ifdef Q_OS_WIN
 	// Windows takes ".." off the text before it looks at any link, and drops
 	// dots and spaces at the end of a name
@@ -61,18 +94,18 @@ QString resolve(const QString &path)
 	for (const QString &name : names)
 		if (name.endsWith(QLatin1Char('.')) || name.endsWith(QLatin1Char(' ')))
 			return QString();
-	// The system follows links and junctions, and knows the long names and
-	// the letter case, for as much of the path as exists
+	// As much of the path as exists, as the system itself opens it
 	QString tail;
 	for (QString head = plain;;) {
-		const QFileInfo info(head);
-		const QString real = info.canonicalFilePath();
+		const QString real = finalPath(head);
 		if (!real.isEmpty()) return QDir::cleanPath(real + tail);
-		// A link to what does not exist: writing would create it there
-		if (info.isSymbolicLink() || info.isJunction()) return QString();
-		const QString parent = info.path();
+		// There, but it cannot be opened: a link to what does not exist,
+		// where writing would create it, or no permission to look
+		if (GetFileAttributesW(native(head)) != INVALID_FILE_ATTRIBUTES)
+			return QString();
+		const QString parent = QFileInfo(head).path();
 		if (parent == head) return QString();
-		tail.prepend(QLatin1Char('/') + info.fileName());
+		tail.prepend(QLatin1Char('/') + QFileInfo(head).fileName());
 		head = parent;
 	}
 #else

@@ -101,7 +101,8 @@ class Input
 
 void say(const QByteArray &text)
 {
-	const QByteArray line = McpWorker::marker + text + '\n';
+	// On a line of its own, whatever was printed before it
+	const QByteArray line = '\n' + QByteArray(McpWorker::marker) + text + '\n';
 	fwrite(line.constData(), 1, size_t(line.size()), stdout);
 	fflush(stdout);
 }
