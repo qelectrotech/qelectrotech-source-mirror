@@ -494,7 +494,17 @@ void TerminalStripEditor::apply()
 				current_data.setTerminalLED(data_.led_);
 				const bool renamed = labels.value(real_t.data(), real_t->label()) != real_t->label();
 				if (!renamed || data_.label_ != labels.value(real_t.data())) {
-					current_data.m_informations.addValue(QStringLiteral("label"), data_.label_);
+					QString typed = data_.label_;
+						//The table still shows the old name of the strip
+					const QString before = labels.value(real_t.data());
+					const auto strip_of = [](const QString &label) {
+						return label.left(label.indexOf(QLatin1Char(':')) + 1);
+					};
+					if (renamed && !strip_of(before).isEmpty()
+						&& strip_of(typed) == strip_of(before)) {
+						typed.replace(0, strip_of(before).size(), strip_of(real_t->label()));
+					}
+					current_data.m_informations.addValue(QStringLiteral("label"), typed);
 				}
 				//The cable data are only stored when they are used
 				const auto set_info = [&current_data](const QString &key, const QString &value) {

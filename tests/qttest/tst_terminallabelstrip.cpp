@@ -30,7 +30,9 @@
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripautoimport.h"
 #include "TerminalStrip/terminalstripbridge.h"
+#include "TerminalStrip/ui/jointerminaldialog.h"
 #include "TerminalStrip/ui/terminalstripeditor.h"
+#include "TerminalStrip/ui/terminalstripmodel.h"
 #include "diagram.h"
 #include "factory/elementfactory.h"
 #include "qetapptest.h"
@@ -43,6 +45,7 @@
 #include <QDomDocument>
 #include <QLineEdit>
 #include <QScopeGuard>
+#include <QTableView>
 #include <QUndoStack>
 #include <QUuid>
 
@@ -275,6 +278,88 @@ class tst_terminallabelstrip : public QObject
 			QCOMPARE(d.project.undoStack()->count(), 1);
 			d.project.undoStack()->undo();
 			QCOMPARE(strips(d.project), QStringList(m_x1));
+		}
+
+			/// Renamed in its editor and a label of its table edited in the
+			/// same go, still with the old name
+		void editedWhileRenamed()
+		{
+			Drawing d;
+			TerminalStripEditor editor(&d.project);
+			editor.setCurrentStrip(strip(d.project, QStringLiteral("X1")));
+			auto *name = editor.findChild<QLineEdit *>(QStringLiteral("m_name_le"));
+			auto *table = editor.findChild<QTableView *>(QStringLiteral("m_table_widget"));
+			QVERIFY(name && table);
+			name->setText(QStringLiteral("X8"));
+			bool found = false;
+			for (int row = 0 ; row < table->model()->rowCount() ; ++row) {
+				const QModelIndex cell = table->model()->index(row, TerminalStripModel::Label);
+				if (cell.data().toString() != QLatin1String("X1:3")) continue;
+				found = table->model()->setData(cell, QStringLiteral("X1:30"));
+			}
+			QVERIFY(found);
+			editor.apply();
+			QCOMPARE(strips(d.project), QStringList(QStringLiteral("X8| X8:1 X8:2 X8:30")));
+		}
+
+			/// The strip -X1 holds X1:1 and x1:4: they follow its name too
+		void signedStripRenamed()
+		{
+			QetSettings::setTerminalsJoinStripOfLabel(true);
+			const auto off = qScopeGuard([]() {
+				QetSettings::setTerminalsJoinStripOfLabel(false);});
+			QETProject project;
+			Diagram *folio = project.addNewDiagram();
+			auto *x1 = project.newTerminalStrip(QString(), QString(), QStringLiteral("-X1"));
+			terminal(folio, QStringLiteral("X1:1"), 100);
+			terminal(folio, QStringLiteral("x1:4"), 200);
+			TerminalStripAutoImport::importFreeTerminals(&project);
+			TerminalStrip renamed(QString(), QString(), QStringLiteral("-X5"), &project);
+			project.undoStack()->push(new ChangeTerminalStripData(x1, renamed.data()));
+			QCOMPARE(strips(project), QStringList(QStringLiteral("-X5| X5:1 X5:4")));
+			project.undoStack()->undo();
+			QCOMPARE(strips(project), QStringList(QStringLiteral("-X1| X1:1 x1:4")));
+		}
+
+			/// X1:2 moved to X2 gets the label X2:2, and is not the X2:2 there
+		void movedIsNotTheOneWithItsNumber()
+		{
+			Drawing d;
+			d.project.setTerminalsJoinByLabel(true);
+			auto *there = terminal(d.terminals.first()->diagram(), QStringLiteral("X2:2"), 500);
+			TerminalStripAutoImport::importFreeTerminals(&d.project);
+			TerminalStrip *x1 = strip(d.project, QStringLiteral("X1")), *x2 = strip(d.project, QStringLiteral("X2"));
+			QVERIFY(x1 && x2);
+			const auto moved = d.terminals.at(1)->realTerminal();
+			d.project.undoStack()->push(new MoveTerminalCommand(moved->physicalTerminal(), x1, x2));
+			QCOMPARE(moved->label(), QStringLiteral("X2:2"));
+			QCOMPARE(x2->physicalTerminal().size(), 2);
+			QVERIFY(there->realTerminal()->physicalTerminal()->joinedDrawings().isEmpty());
+			d.project.undoStack()->undo();
+			d.project.undoStack()->redo();
+			QCOMPARE(x2->physicalTerminal().size(), 2);
+		}
+
+			/// Joined by hand to a block of a strip its label does not name
+		void joinedStaysInTheStripOfTheBlock()
+		{
+			Drawing d;
+			TerminalStrip *x5 = d.project.newTerminalStrip(QString(), QString(), QStringLiteral("X5"));
+			TerminalStrip *x1 = strip(d.project, QStringLiteral("X1"));
+			QetSettings::setTerminalLabelNamesStrip(false);
+			const auto head = d.terminals.at(1)->realTerminal();
+			d.project.undoStack()->push(new MoveTerminalCommand(head->physicalTerminal(), x1, x5));
+			QetSettings::setTerminalLabelNamesStrip(true);
+			auto *symbol = terminal(d.terminals.first()->diagram(), QStringLiteral("9"), 600);
+			auto *join = JoinTerminalDialog::join(symbol, head, QString(), true);
+			QVERIFY(join);
+			d.project.undoStack()->push(join);
+			QCOMPARE(symbol->actualLabel(), QStringLiteral("X1:2"));
+			QCOMPARE(head->physicalTerminal()->joinedDrawings().size(), 1);
+			QCOMPARE(x1->realTerminals().size(), 2);
+			d.project.undoStack()->undo();
+			QCOMPARE(symbol->actualLabel(), QStringLiteral("9"));
+			QVERIFY(head->physicalTerminal()->joinedDrawings().isEmpty());
 		}
 
 			/// A bridge loses the terminal which leaves; left with one it

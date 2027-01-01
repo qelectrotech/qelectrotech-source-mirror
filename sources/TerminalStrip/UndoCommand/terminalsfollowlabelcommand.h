@@ -51,7 +51,7 @@ class TerminalsFollowLabelCommand : public QUndoCommand
 									QUndoCommand *parent);
 
 		TerminalStrip *madeStrip(const QString &plant, const QString &location,
-								 const QString &name);
+								 const QString &name, const QString &around);
 		void append(const QSharedPointer<RealTerminal> &terminal,
 					TerminalStrip *strip);
 		bool isEmpty() const {return m_moves.isEmpty();}
@@ -82,7 +82,8 @@ class TerminalsFollowLabelCommand : public QUndoCommand
 
 		QPointer<QETProject> m_project;
 		QVector<Move> m_moves;
-		QVector<QPointer<TerminalStrip>> m_made;
+			///With the place of the terminals each is made for
+		QVector<QPair<QPointer<TerminalStrip>, QString>> m_made;
 		QVector<Before> m_before;
 			///The stage each terminal had of its own
 		QVector<QPair<QSharedPointer<RealTerminal>, int>> m_stages;

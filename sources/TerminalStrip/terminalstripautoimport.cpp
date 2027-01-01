@@ -193,15 +193,15 @@ namespace
 
 	/**
 	 * @brief isStripOfName
-	 * @return true if a label naming the strip @a name names @a strip:
+	 * @return true if a label naming the strip @a name names the one called @a strip:
 	 * with the terminals joining their strip when placed, whatever its
 	 * case and sign, as stripAround() finds it
 	 */
-	bool isStripOfName(const TerminalStrip *strip, const QString &name)
+	bool isStripOfName(const QString &strip, const QString &name)
 	{
-		return strip->name() == name
+		return strip == name
 				|| (QetSettings::terminalsJoinStripOfLabel()
-					&& withoutSign(strip->name(), QLatin1Char('-')).compare(
+					&& withoutSign(strip, QLatin1Char('-')).compare(
 						withoutSign(name, QLatin1Char('-')), Qt::CaseInsensitive) == 0);
 	}
 
@@ -229,6 +229,10 @@ namespace
 
 		auto project_ = elements_.first()->diagram()->project();
 		auto command_ = std::make_unique<TerminalsFollowLabelCommand>(project_, parent);
+		const bool as_placed_ = QetSettings::terminalsJoinStripOfLabel();
+			//The empty strips chosen so far, each for the place of the first
+			//terminal to go in it
+		QHash<TerminalStrip *, QString> chosen_;
 		for (auto element_ : std::as_const(elements_))
 		{
 			const auto real_ = element_->realTerminal();
@@ -239,14 +243,22 @@ namespace
 			}
 				//A terminal without a place of its own keeps that of its strip,
 				//as long as no strip of the name is elsewhere only
-			const auto place_ = RealTerminal::placeOf(element_);
+			auto place_ = RealTerminal::placeOf(element_);
+			if (as_placed_) {
+				const auto around_ = StructureBoxItem::placeOf(element_);
+				place_ = {around_.plant, around_.location};
+			}
 			auto plant_ = normalizedPlant(place_.first);
 			auto location_ = normalizedLocation(place_.second);
+			const QString here_ = as_placed_ ? DuplicateLabels::place(element_) : QString();
 				//The strip a terminal placed with this label would go in
-			const auto find_ = [&]() {
-				return QetSettings::terminalsJoinStripOfLabel()
-						? stripAround(element_, name_, plant_, location_)
-						: stripOf(project_, name_, plant_, location_);
+			const auto find_ = [&]() -> TerminalStrip * {
+				if (!as_placed_) {
+					return stripOf(project_, name_, plant_, location_);
+				}
+				auto found_ = stripAround(element_, name_, plant_, location_);
+				return found_ && chosen_.value(found_, here_) != here_
+						? nullptr : found_;
 			};
 			auto strip_ = find_();
 			if (plant_.isEmpty() && location_.isEmpty() && old_strip_)
@@ -261,7 +273,10 @@ namespace
 				continue;
 			}
 			if (!strip_) {
-				strip_ = command_->madeStrip(plant_, location_, name_);
+				strip_ = command_->madeStrip(plant_, location_, name_, here_);
+			}
+			else if (strip_->realTerminals().isEmpty() && !chosen_.contains(strip_)) {
+				chosen_.insert(strip_, here_);
 			}
 			command_->append(real_, strip_);
 		}
@@ -918,14 +933,15 @@ void TerminalStripAutoImport::addToStripsOfLabels(
 	}
 }
 
-void TerminalStripAutoImport::labelsFollowStrip(
+QVector<QSharedPointer<RealTerminal>> TerminalStripAutoImport::labelsFollowStrip(
 		const QVector<QSharedPointer<RealTerminal>> &terminals,
 		TerminalStrip *strip, const QString &old_name, QUndoCommand *parent)
 {
 	if (!strip || strip->name().isEmpty()
 		|| !QetSettings::terminalLabelNamesStrip()) {
-		return;
+		return {};
 	}
+	QVector<QSharedPointer<RealTerminal>> changed_;
 	const auto label_key_ = QETInformation::ELMT_LABEL;
 	for (const auto &terminal_ : terminals)
 	{
@@ -933,13 +949,21 @@ void TerminalStripAutoImport::labelsFollowStrip(
 		const auto name_ = stripNameForLabel(label_);
 		if (!label_.contains(QLatin1Char(':')) || name_.isEmpty()
 			|| name_ == strip->name()
-				//Renamed, its terminals take the name as it is written
-			|| (old_name.isEmpty() && isStripOfName(strip, name_))
-			|| (!old_name.isEmpty() && name_ != old_name)) {
+			|| isStripOfName(old_name.isEmpty() ? strip->name() : old_name,
+							 name_) == old_name.isEmpty()) {
 			continue;
 		}
-		const QString new_label_ = strip->name()
+			//Renamed, its terminals take the name as it is written; those
+			//which left the sign out still do
+		const bool as_written_ = old_name.isEmpty() || name_ == old_name
+				|| name_.startsWith(QLatin1Char('-'));
+		const QString new_label_ = (as_written_ ? strip->name()
+					: withoutSign(strip->name(), QLatin1Char('-')))
 				+ label_.mid(label_.indexOf(QLatin1Char(':')));
+		if (new_label_ == label_) {
+			continue;
+		}
+		changed_.append(terminal_);
 		if (terminal_->isSpare())
 		{
 			auto data_ = terminal_->spareData();
@@ -958,4 +982,5 @@ void TerminalStripAutoImport::labelsFollowStrip(
 												new_info_, parent);
 		}
 	}
+	return changed_;
 }

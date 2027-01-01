@@ -42,6 +42,9 @@ class LabelJoin
 		void ask(TerminalStrip *strip,
 				 const QVector<QSharedPointer<RealTerminal>> &added,
 				 QWidget *widget);
+			///Without asking: what would need the question is not joined
+		void refuseOtherNumbers(TerminalStrip *strip,
+				const QVector<QSharedPointer<RealTerminal>> &added);
 		void join(TerminalStrip *strip,
 				  const QVector<QSharedPointer<RealTerminal>> &added);
 		void undo(TerminalStrip *strip);
@@ -91,6 +94,8 @@ class AddTerminalToStripCommand : public QUndoCommand
 		LabelJoin m_label_join;
 		bool m_join_by_label = true;
 		bool m_first_redo = true;
+			//Got a label of the strip: not the terminal having it
+		QVector<QSharedPointer<RealTerminal>> m_relabelled;
 };
 
 /**
@@ -151,6 +156,8 @@ class MoveTerminalCommand : public QUndoCommand
 		LabelJoin m_label_join;
 		bool m_join_by_label = true;
 		bool m_first_redo = true;
+			//Got a label of the strip: not the terminal having it
+		QVector<QSharedPointer<RealTerminal>> m_relabelled;
 
 };
 

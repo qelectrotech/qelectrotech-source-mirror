@@ -1862,7 +1862,8 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 									   const QList<Element *> &blocks,
 									   JoinedNumber *answer,
 									   QWidget *widget,
-									   Joint joint)
+									   Joint joint,
+									   bool *several)
 {
 	if (!project || !answer) {
 		return true;
@@ -1945,6 +1946,10 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 	if (holder_of.size() < 2) {
 		return true;
 	}
+	if (several) {
+		*several = true;
+		return true;
+	}
 
 		//The number is all that is given, so the number is all that is
 		//shown to choose from
@@ -1975,6 +1980,16 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 	answer->chosen = chosen;
 	answer->sequence = source->sequenceNum();
 	return true;
+}
+
+bool BridgeManager::joinsSeveralNumbers(QETProject *project,
+										const QList<Element *> &blocks,
+										Joint joint)
+{
+	JoinedNumber none;
+	bool several = false;
+	chooseJoinedNumber(project, blocks, &none, nullptr, joint, &several);
+	return several;
 }
 
 /**

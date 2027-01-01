@@ -62,6 +62,7 @@ bool ChangeElementInformationCommand::mergeWith(const QUndoCommand *other)
 
 		//In case of other undo_undo have the same elements as keys
 	if (m_linked_footprints || other_undo->m_linked_footprints) return false;
+	if (m_stays != other_undo->m_stays) return false;
 	if (m_map.size() == other_undo->m_map.size())
 	{
 		for (auto key : other_undo->m_map.keys()) {
@@ -160,6 +161,7 @@ void ChangeElementInformationCommand::redo()
 */
 std::unique_ptr<QUndoCommand> ChangeElementInformationCommand::followLabels() const
 {
+	if (m_stays) return nullptr;
 	QHash<Element *, QString> labels;
 	for (auto it = m_map.cbegin() ; it != m_map.cend() ; ++it) {
 		if (it.key() && it.key()->linkType() == Element::Terminale) {

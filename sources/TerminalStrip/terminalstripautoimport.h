@@ -163,10 +163,12 @@ namespace TerminalStripAutoImport
 	 * a colon stays.
 	 * @param old_name : only the labels naming this strip; all when empty
 	 * @param parent : gets the commands, not done yet
+	 * @return the terminals which get another label
 	 */
-	void labelsFollowStrip(const QVector<QSharedPointer<RealTerminal>> &terminals,
-						   TerminalStrip *strip, const QString &old_name,
-						   QUndoCommand *parent);
+	QVector<QSharedPointer<RealTerminal>> labelsFollowStrip(
+			const QVector<QSharedPointer<RealTerminal>> &terminals,
+			TerminalStrip *strip, const QString &old_name,
+			QUndoCommand *parent);
 }
 
 #endif // TERMINALSTRIPAUTOIMPORT_H

@@ -38,7 +38,8 @@ TerminalsFollowLabelCommand::TerminalsFollowLabelCommand(QETProject *project,
 
 TerminalsFollowLabelCommand::~TerminalsFollowLabelCommand()
 {
-	for (const auto &strip : std::as_const(m_made)) {
+	for (const auto &made : std::as_const(m_made)) {
+		const auto &strip = made.first;
 		if (strip && m_project && !m_project->terminalStrip().contains(strip)) {
 			delete strip.data();
 		}
@@ -77,20 +78,23 @@ void TerminalsFollowLabelCommand::forRemovedFolio(QETProject *project,
 /**
  * @brief TerminalsFollowLabelCommand::madeStrip
  * @return the strip this command makes for @a name at that place: the
- * project has it as soon as the command is done
+ * project has it as soon as the command is done. One for terminals of
+ * another place, @a around, is another strip
  */
 TerminalStrip *TerminalsFollowLabelCommand::madeStrip(const QString &plant,
 													  const QString &location,
-													  const QString &name)
+													  const QString &name,
+													  const QString &around)
 {
-	for (const auto &strip : std::as_const(m_made)) {
+	for (const auto &made : std::as_const(m_made)) {
+		const auto &strip = made.first;
 		if (strip && strip->name() == name && strip->installation() == plant
-			&& strip->location() == location) {
+			&& strip->location() == location && made.second == around) {
 			return strip;
 		}
 	}
 	auto strip = new TerminalStrip(plant, location, name, m_project);
-	m_made.append(strip);
+	m_made.append({strip, around});
 	return strip;
 }
 
@@ -137,9 +141,9 @@ void TerminalsFollowLabelCommand::redo()
 	}
 	m_before.clear();
 	m_stages.clear();
-	for (const auto &strip : std::as_const(m_made)) {
-		if (strip) {
-			m_project->addTerminalStrip(strip);
+	for (const auto &made : std::as_const(m_made)) {
+		if (made.first) {
+			m_project->addTerminalStrip(made.first);
 		}
 	}
 	for (const auto &move : std::as_const(m_moves))
@@ -184,8 +188,12 @@ void TerminalsFollowLabelCommand::redo()
 				added.append(other.terminal);
 			}
 		}
-			//The undo restores the whole layout: what it was is known
-		LabelJoin().join(move.strip, added);
+			//The undo restores the whole layout: what it was is known.
+			//Nobody is asked here which wire number stays, as a label is
+			//typed: with two of them each stays a terminal of its own
+		LabelJoin join;
+		join.refuseOtherNumbers(move.strip, added);
+		join.join(move.strip, added);
 	}
 }
 
@@ -219,9 +227,9 @@ void TerminalsFollowLabelCommand::undo()
 			bridge.bridge->addTerminals(bridge.terminals);
 		}
 	}
-	for (const auto &strip : std::as_const(m_made)) {
-		if (strip) {
-			m_project->removeTerminalStrip(strip);
+	for (const auto &made : std::as_const(m_made)) {
+		if (made.first) {
+			m_project->removeTerminalStrip(made.first);
 		}
 	}
 }

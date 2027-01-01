@@ -883,8 +883,14 @@ QUndoCommand *PlaceLabelPartDialog::apply(Element *symbol, const QString &label,
 	QUndoCommand *undo = type.isEmpty() ? nullptr : DeviceTypeChooser::give(symbol, type);
 	if (!undo) undo = new QUndoCommand;
 	undo->setText(QObject::tr("Set the label and the part"));
-	if (new_info != old_info)
-		new ChangeElementInformationCommand(symbol, old_info, new_info, undo);
+	if (new_info != old_info) {
+		auto *change = new ChangeElementInformationCommand(symbol, old_info, new_info, undo);
+			//applyAndPush() puts it there, and asks about the wire number
+		if (QetSettings::terminalsJoinStripOfLabel()
+			&& TerminalStripAutoImport::namesStrip(
+				qobject_cast<TerminalElement *>(symbol), new_label))
+			change->setStaysInStrip();
+	}
 	if (!undo->childCount()) {
 		delete undo;
 		return nullptr;
