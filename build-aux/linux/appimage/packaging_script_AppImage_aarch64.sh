@@ -32,7 +32,7 @@ tagName=$(cat sources/qetversion.cpp | grep "return QVersionNumber{"| head -n 1|
 
 rm -rf build/
 mkdir build && cd build
-export EXTRA_PLATFORM_PLUGINS=libqwayland-generic.so
+export EXTRA_PLATFORM_PLUGINS="libqwayland-generic.so;libqoffscreen.so"
 export EXTRA_QT_MODULES="waylandcompositor"
 
 qmake ../qelectrotech.pro

@@ -270,10 +270,14 @@ QStringList roots()
 	if (qEnvironmentVariable("QET_MCP_WORKSPACE")
 					.remove(QDir::listSeparator())
 					.trimmed()
-					.isEmpty())
-		folders << resolve(QDir::currentPath());
-	else
+					.isEmpty()) {
+		// Some assistants start their servers in "/": that is no choice of
+		// the user's, and not a folder of projects
+		const QString start = resolve(QDir::currentPath());
+		if (!start.isEmpty() && !QDir(start).isRoot()) folders << start;
+	} else {
 		folders = foldersFromEnvironment("QET_MCP_WORKSPACE");
+	}
 	return folders;
 }
 

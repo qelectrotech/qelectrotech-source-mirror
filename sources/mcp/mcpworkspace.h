@@ -54,8 +54,9 @@ bool isWithin(const QString &path, const QStringList &roots);
 /// The resolved folders listed in an environment variable
 QStringList foldersFromEnvironment(const char *name);
 
-/// The workspace's folders; empty means no limit, which the user
-/// must ask for with QET_MCP_ALLOW_ANY_PATH=1
+/// The workspace's folders: QET_MCP_WORKSPACE, or the folder the server was
+/// started in unless that is the whole disk. Empty allows nothing, except when
+/// the user took the limit away with QET_MCP_ALLOW_ANY_PATH=1 (isUnlimited()).
 QStringList roots();
 bool isUnlimited();
 } // namespace McpWorkspace

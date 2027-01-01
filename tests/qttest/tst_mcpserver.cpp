@@ -313,6 +313,22 @@ class tst_mcpserver : public QObject
 						QStringList{QFileInfo(QDir::currentPath())
 										.canonicalFilePath()});
 			}
+			// never the whole disk, unless the user names it
+			const QString before = QDir::currentPath();
+			const QString disk = QDir::rootPath();
+			QVERIFY(QDir::setCurrent(disk));
+			qunsetenv("QET_MCP_WORKSPACE");
+			const QStringList unasked = McpWorkspace::roots();
+			McpServer s = server();
+			const QString refused = text(
+					call(s, "qet_query", {{"project", m_ws + "/good.qet"}}));
+			qputenv("QET_MCP_WORKSPACE", disk.toUtf8());
+			const QStringList asked = McpWorkspace::roots();
+			QVERIFY(QDir::setCurrent(before));
+			QCOMPARE(unasked, QStringList());
+			QVERIFY2(refused.contains("Allowed: nothing yet"),
+					qPrintable(refused));
+			QCOMPARE(asked, QStringList{disk});
 		}
 
 #ifndef Q_OS_WIN

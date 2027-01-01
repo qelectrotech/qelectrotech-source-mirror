@@ -482,7 +482,10 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 					"to disable this check (which grants this client local "
 					"filesystem access).")
 							.arg(argument, path,
-									roots.join(QDir::listSeparator()))};
+									roots.isEmpty()
+											? QStringLiteral("nothing yet")
+											: roots.join(
+													  QDir::listSeparator()))};
 		if (live && !QDir::isAbsolutePath(McpWorkspace::expandUser(given)))
 			throw Failure{QStringLiteral(
 					"'%1' must be absolute, e.g. /home/me/projects/pump.qet")
@@ -825,20 +828,29 @@ Json McpServer::askWorker(const Json &question, const QString &elements_dir,
 	m_worker->write(compact(question) + '\n');
 	bool received = false;
 	QByteArray errors;
-	for (;;) {
-		// Also for the log of the client
+	// Also for the log of the client
+	auto passMessagesOn = [this, &errors] {
 		const QByteArray more = m_worker->readAllStandardError();
 		fwrite(more.constData(), 1, size_t(more.size()), stderr);
 		errors = (errors + more).right(kMessagesKept);
+	};
+	for (;;) {
+		passMessagesOn();
 		while (m_worker->canReadLine()) {
 			const QByteArray line = m_worker->readLine();
 			if (!line.startsWith(McpWorker::marker)) continue;
 			const QByteArray text =
 					line.mid(int(sizeof McpWorker::marker) - 1).trimmed();
-			if (!text.isEmpty()) return QJsonDocument::fromJson(text).object();
+			if (!text.isEmpty()) {
+				// What it said before the answer may have arrived after it
+				m_worker->waitForReadyRead(0);
+				passMessagesOn();
+				return QJsonDocument::fromJson(text).object();
+			}
 			received = true;
 		}
 		if (m_worker->state() != QProcess::Running) {
+			passMessagesOn();
 			const int code = m_worker->exitCode();
 			stopWorker();
 			// It had ended before this question: ask a new one, once
@@ -1096,12 +1108,11 @@ Json McpServer::liveCall(Json request, int timeout_s) const
 										 "tick Settings > Configure "
 										 "QElectroTech > General > Projects > "
 										 "\"Allow an AI assistant to act on "
-										 "the open project (live mode)\" (in "
-										 "French: Configurer QElectroTech > "
-										 "Général > Projets), then restart it")
+										 "the open project (live mode)\", "
+										 "then restart it")
 						: QStringLiteral("live mode is on but not open for "
 										 "this session: answer \"Continue\" "
-										 "(\"Continuer\") in the warning "
+										 "in the warning "
 										 "QElectroTech shows at start, or "
 										 "restart it if \"Not this session\" "
 										 "or \"Stop\" was chosen");
