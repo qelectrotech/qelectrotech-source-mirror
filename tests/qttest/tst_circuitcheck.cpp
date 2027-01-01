@@ -353,6 +353,7 @@ class tst_circuitcheck : public QObject
 			const auto result = ProjectCheck::run(&project, ProjectCheck::Kind::ControlCircuit);
 			QVERIFY(result.findings.isEmpty());
 			QVERIFY2(!result.note.isEmpty(), "the note says what was not checked");
+			QCOMPARE(result.unchecked, QStringList{result.note});
 		}
 
 		/// Iz of IEC 60364-5-52 B.52.4 (B1, PVC, three loaded) at 40 °C
