@@ -850,6 +850,83 @@ private slots:
 		};
 		QCOMPARE(at(left->terminals().at(1)), at(block->terminals().at(0)));
 	}
+
+		/// The answer is about the cut the window shows: as proposed, a
+		/// circuit on the way keeps its number, and so does a second one
+		/// the window does not show
+	void theAnswerProposedLeavesTheCircuits()
+	{
+		const auto circuit = [this](int x, const QString &number, Element **block) {
+			*block = put(QStringLiteral("block"), {qreal(x), m_y});
+			Conductor *c = new Conductor(
+					(*block)->terminals().at(2),
+					put(QStringLiteral("upright"), {qreal(x), m_y + 60})->terminals().at(0));
+			m_diagram->addItem(c);
+			ConductorProperties p = c->properties();
+			p.text = number;
+			c->setProperties(p);
+			return c;
+		};
+		for (const bool two : {false, true})
+		{
+			number();
+			QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers::Ask);
+			Element *left = put(QStringLiteral("lying"), {100, m_y});
+			put(QStringLiteral("lying"), {200, m_y});
+			Element *block = nullptr;
+			Conductor *five = circuit(300, QStringLiteral("5"), &block);
+			put(QStringLiteral("lying"), {400, m_y});
+			Conductor *seven = nullptr;
+			if (two) {
+				seven = circuit(500, QStringLiteral("7"), &block);
+				put(QStringLiteral("lying"), {600, m_y});
+			}
+			Element *right = put(QStringLiteral("lying"), {700, m_y});
+			int count = 0;
+			QTimer timer;
+			connect(&timer, &QTimer::timeout, this, [&count]() {
+				if (auto *d = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+					++count;
+					d->accept();
+				}
+			});
+			timer.start(20);
+			draw(left->terminals().at(1), right->terminals().at(0));
+			QCOMPARE(count, 1);
+			QCOMPARE(five->properties().text, QStringLiteral("5"));
+			if (seven)
+				QCOMPARE(seven->properties().text, QStringLiteral("7"));
+			QSet<QString> texts {text(left->terminals().at(1)),
+				QStringLiteral("5"), text(right->terminals().at(0))};
+			if (seven) texts << QStringLiteral("7");
+			QCOMPARE(texts.size(), two ? 4 : 3);
+			m_y += 120;
+		}
+	}
+
+		/// Through two function separated terminals in a row too
+	void aVoltageGoesThroughTwoSeparatedTerminals()
+	{
+		Element *left = put(QStringLiteral("lying"), {100, m_y});
+		QList<Element *> blocks;
+		for (int x : {200, 300}) {
+			blocks << put(QStringLiteral("block"), {qreal(x), m_y});
+			DiagramContext info = blocks.last()->elementInformations();
+			info.addValue(QStringLiteral("potential_isolating"), true);
+			blocks.last()->setElementInformations(info);
+		}
+		Conductor *live = wire(blocks.last(), put(QStringLiteral("lying"), {400, m_y}));
+		ConductorProperties p = live->properties();
+		p.m_tension_protocol = QStringLiteral("24 V");
+		p.color = Qt::blue;
+		live->setProperties(p);
+		draw(left->terminals().at(1), blocks.last()->terminals().at(0));
+		for (Terminal *pin : {left->terminals().at(1), blocks.last()->terminals().at(0)}) {
+			QCOMPARE(pin->conductors().value(0)->properties().m_tension_protocol,
+					 QStringLiteral("24 V"));
+			QCOMPARE(pin->conductors().value(0)->properties().color, QColor(Qt::blue));
+		}
+	}
 };
 
 QET_APP_TEST_MAIN(tst_symbolonwire)

@@ -214,6 +214,7 @@ struct CutSides
 	Ask which numbers the sides of the wires of @a broken take: one
 	question for the step, showing one of its wires, if it can be one
 	without a frozen number. The old wires must not be off.
+	@param shown_cut : if given, receives the wire the question shows
 	@return the answer; SplitWireNumbers::Keep when cancelled or when
 	there is nothing to ask
 */
@@ -222,7 +223,8 @@ QetSettings::SplitWireNumbers askSplitNumbers(
 	const QString &symbol,
 	const QList<BrokenConductor> &broken,
 	const QList<Conductor *> &step,
-	const QList<Conductor *> &conductors_handled)
+	const QList<Conductor *> &conductors_handled,
+	BrokenConductor *shown_cut = nullptr)
 {
 	using Numbers = QetSettings::SplitWireNumbers;
 
@@ -248,6 +250,8 @@ QetSettings::SplitWireNumbers askSplitNumbers(
 		}
 		if (!shown)
 			return Numbers::Keep;
+		if (shown_cut)
+			*shown_cut = *shown;
 
 		const CutSides sides(*shown);
 		example.number = splitNumber(*shown);
@@ -782,19 +786,34 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 	}
 
 		//What a function separated terminal lets through says more than
-		//the piece beside it. The pieces without a number yet say nothing
-	const auto setProperties = [&](WirePart &part) {
-		part.numbered = true;
+		//the piece beside it. It goes on from part to part: one that got
+		//nothing that way says nothing to the others
+	QSet<const WirePart *> says;
+	for (const WirePart &part : std::as_const(parts))
+		if (part.numbered)
+			says << &part;
+	const auto ask = [&parts, &says](const WirePart &part) {
 		QList<Conductor *> silent;
 		for (const WirePart &other : std::as_const(parts))
-			if (!other.numbered)
+			if (&other != &part && !says.contains(&other))
 				silent << other.pieces;
 		Conductor *first = part.pieces.first();
 		const WiresOff off(silent);
-		ConductorProperties properties = first->properties();
+		const ConductorProperties before = first->properties();
+		ConductorProperties properties = before;
 		first->applySeparatedNodeProperties(properties);
 		first->setProperties(properties);
+		return properties != before;
 	};
+	for (bool more = true; more; )
+	{
+		more = false;
+		for (const WirePart &part : std::as_const(parts))
+			if (!says.contains(&part) && ask(part)) {
+				says << &part;
+				more = true;
+			}
+	}
 	const auto sameInPart = [](const WirePart &part) {
 		for (Conductor *piece : part.pieces.mid(1))
 			takeProperties(piece, part.pieces.first());
@@ -805,7 +824,7 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 			 [](const WirePart &part) {return part.numbered;}))
 	{
 		WirePart &part = parts.first();
-		setProperties(part);
+		part.numbered = true;
 		{
 			const WiresOff off(pieces.mid(1));
 			part.pieces.first()->applyNextPotentialType();
@@ -828,7 +847,9 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 			return;
 		part.source = other.source;
 		takeProperties(part.pieces.first(), pieces.at(beside));
-		setProperties(part);
+		if (says.contains(&part))
+			ask(part);
+		part.numbered = true;
 		sameInPart(part);
 		if (pieces.at(i)->medium() == TerminalData::Electrical)
 			broken << BrokenConductor {pieces.at(qMin(i, beside)),
@@ -842,12 +863,20 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 	using Numbers = QetSettings::SplitWireNumbers;
 	Numbers numbers = QetSettings::splitWireNumbers();
 	const bool asked = numbers == Numbers::Ask;
+	BrokenConductor shown {nullptr, nullptr};
 	if (broken.isEmpty() || !ConductorAutoNumerotation::isActive(diagram))
 		numbers = Numbers::Keep;
 	else if (asked)
 		numbers = askSplitNumbers(diagram,
 					  symbols.first().in->parentElement()->name(),
-					  broken, pieces, {});
+					  broken, pieces, {}, &shown);
+		//The answer is about the two sides the question showed
+	int shown_first = -1, shown_second = -1;
+	if (shown.side_1 && shown.side_2) {
+		const CutSides sides(shown);
+		shown_first = part_of.value(sides.first.wire);
+		shown_second = part_of.value(sides.second.wire);
+	}
 	for (int source = 0; source < parts.size(); ++source)
 	{
 		QList<int> same;
@@ -858,13 +887,15 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 		if (numbers == Numbers::Keep || same.size() < 2)
 			continue;
 			//Wires that were there keep their number, unless the user
-			//has just said something else
-		int keeps = numbers == Numbers::SecondKeeps
-				? same.last() : same.first();
-		if (parts.at(source).frozen || (parts.at(source).joined && !asked))
+			//has just said something else about them
+		const bool second = numbers == Numbers::SecondKeeps;
+		int keeps = second ? same.last() : same.first();
+		if (parts.at(source).frozen
+		    || (parts.at(source).joined && !same.contains(shown_first)))
 			keeps = source;
-		else if (numbers == Numbers::BothNew && asked)
-			keeps = -1;
+		else if (asked)
+			keeps = numbers == Numbers::BothNew
+				? -1 : second ? shown_second : shown_first;
 		for (int i : std::as_const(same))
 			if (i != keeps)
 				ConductorAutoNumerotation(
