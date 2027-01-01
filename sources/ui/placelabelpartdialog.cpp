@@ -1102,18 +1102,8 @@ void PlaceLabelPartDialog::askForRow(const QList<QPointer<Element>> &symbols, QW
 	}
 	diagram->undoStack().endMacro();
 		//The device type is asked once as well
-	const QPointer<Element> head = placed.value(0);
-	if (!head || !asksDeviceType(head)) return;
-	DeviceTypeChooser::askFor(head, parent);
-	const QString type = head && diagram
-			? DeviceTypeCheck::typeNameOf(head->elementInformations()) : QString();
-	if (type.isEmpty()) return;
-	diagram->undoStack().beginMacro(QObject::tr("Give the device type %1").arg(type));
-	for (const QPointer<Element> &symbol : std::as_const(placed))
-		if (symbol && asksDeviceType(symbol))
-			if (QUndoCommand *undo = DeviceTypeChooser::give(symbol, type))
-				diagram->undoStack().push(undo);
-	diagram->undoStack().endMacro();
+	if (Element *head = placed.value(0); head && asksDeviceType(head))
+		DeviceTypeChooser::askFor(head, parent, placed.mid(1));
 }
 
 /**

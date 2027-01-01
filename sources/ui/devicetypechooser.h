@@ -67,7 +67,10 @@ class DeviceTypeChooser : public QDialog
 		static QUndoCommand *give(Element *symbol, const QString &name);
 			/// Ask @p symbol's device type when its project follows the
 			/// device types and it is a master; push the answer
-		static void askFor(Element *symbol, QWidget *parent = nullptr);
+		static void askFor(Element *symbol, QWidget *parent = nullptr,
+						   const QList<QPointer<Element>> &others = {});
+			/// @p others are given the type chosen for @p symbol too, in
+			/// the same undo step
 		static void remember(const QString &name);
 
 	private:
