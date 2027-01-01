@@ -894,6 +894,9 @@ private slots:
 			draw(left->terminals().at(1), right->terminals().at(0));
 			QCOMPARE(count, 1);
 			QCOMPARE(five->properties().text, QStringLiteral("5"));
+				//The window showed 5 and W1 for the cut on the right
+			if (!two)
+				QCOMPARE(text(right->terminals().at(0)), QStringLiteral("W1"));
 			if (seven)
 				QCOMPARE(seven->properties().text, QStringLiteral("7"));
 			QSet<QString> texts {text(left->terminals().at(1)),
@@ -904,9 +907,45 @@ private slots:
 		}
 	}
 
-		/// Through two function separated terminals in a row too
+		/// A plain wire behind a function separated terminal counts too: the
+		/// piece there is like it, not like the circuit it was cut from
+	void aPlainWireBehindASeparatedTerminal()
+	{
+		Element *left = put(QStringLiteral("lying"), {200, m_y});
+		Conductor *live = wire(put(QStringLiteral("lying"), {100, m_y}), left);
+		ConductorProperties p = live->properties();
+		p.m_tension_protocol = QStringLiteral("24 V");
+		p.color = Qt::blue;
+		live->setProperties(p);
+		Element *contact = put(QStringLiteral("lying"), {300, m_y});
+		Element *block = put(QStringLiteral("block"), {400, m_y});
+		DiagramContext info = block->elementInformations();
+		info.addValue(QStringLiteral("potential_isolating"), true);
+		block->setElementInformations(info);
+		Conductor *plain = wire(block, put(QStringLiteral("lying"), {500, m_y}));
+		draw(left->terminals().at(0), block->terminals().at(0));
+		const auto at = [](Terminal *pin) {
+			return pin->conductors().value(0)->properties();
+		};
+		QCOMPARE(at(contact->terminals().at(0)).color, QColor(Qt::blue));
+		QCOMPARE(at(contact->terminals().at(1)).color, plain->properties().color);
+		QCOMPARE(at(contact->terminals().at(1)).m_tension_protocol, QString());
+	}
+
+		/// Through two function separated terminals in a row too, with a
+		/// plain terminal block between them or not
+	void aVoltageGoesThroughTwoSeparatedTerminals_data()
+	{
+		QTest::addColumn<bool>("plain");
+		QTest::newRow("next to each other") << false;
+		QTest::newRow("with a plain one between") << true;
+	}
+
 	void aVoltageGoesThroughTwoSeparatedTerminals()
 	{
+		QFETCH(bool, plain);
+		if (plain)
+			put(QStringLiteral("block"), {250, m_y});
 		Element *left = put(QStringLiteral("lying"), {100, m_y});
 		QList<Element *> blocks;
 		for (int x : {200, 300}) {

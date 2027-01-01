@@ -799,26 +799,33 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 				silent << other.pieces;
 		Conductor *first = part.pieces.first();
 		const WiresOff off(silent);
-		const ConductorProperties before = first->properties();
-		ConductorProperties properties = before;
+		ConductorProperties properties = first->properties();
 		first->applySeparatedNodeProperties(properties);
 		first->setProperties(properties);
-		return properties != before;
+			//Wires there that say nothing special are an answer too:
+			//what no wire has is replaced then
+		ConductorProperties probe;
+		probe.m_tension_protocol = QStringLiteral("\u0001");
+		probe.color = QColor(1, 2, 3);
+		probe.cond_size = -1;
+		const ConductorProperties nothing = probe;
+		first->applySeparatedNodeProperties(probe);
+		return probe != nothing;
+	};
+	const auto sameInPart = [](const WirePart &part) {
+		for (Conductor *piece : part.pieces.mid(1))
+			takeProperties(piece, part.pieces.first());
 	};
 	for (bool more = true; more; )
 	{
 		more = false;
 		for (const WirePart &part : std::as_const(parts))
 			if (!says.contains(&part) && ask(part)) {
+				sameInPart(part);
 				says << &part;
 				more = true;
 			}
 	}
-	const auto sameInPart = [](const WirePart &part) {
-		for (Conductor *piece : part.pieces.mid(1))
-			takeProperties(piece, part.pieces.first());
-	};
-
 		//A wire on no potential yet
 	if (std::none_of(parts.cbegin(), parts.cend(),
 			 [](const WirePart &part) {return part.numbered;}))
@@ -896,6 +903,11 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 		else if (asked)
 			keeps = numbers == Numbers::BothNew
 				? -1 : second ? shown_second : shown_first;
+			//The next numbers go to the sides the question showed first,
+			//as it said
+		for (int i : {shown_second, shown_first})
+			if (same.removeOne(i))
+				same.prepend(i);
 		for (int i : std::as_const(same))
 			if (i != keeps)
 				ConductorAutoNumerotation(
