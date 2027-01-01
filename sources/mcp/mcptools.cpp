@@ -5,6 +5,7 @@
 	SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "mcpcommon.h"
+#include "mcpproject.h"
 #include "mcpserver.h"
 #include "mcpworkspace.h"
 
@@ -739,13 +740,12 @@ QJsonObject McpServer::installScript(const Json &arguments)
 			throw Failure{
 					QStringLiteral("'icon_svg' must be SVG text under %1 KB")
 							.arg(kIconMaxKb)};
-		QDomDocument picture;
-		const QDomDocument::ParseResult parsed = picture.setContent(
-				svg, QDomDocument::ParseOption::UseNamespaceProcessing);
-		if (!parsed)
+		QString error;
+		const QDomDocument picture = McpProject::parse(svg, &error, true);
+		if (!error.isEmpty())
 			throw Failure{
 					QStringLiteral("'icon_svg' is not well-formed XML: ") +
-					parsed.errorMessage};
+					error};
 		if (picture.documentElement().localName() != QLatin1String("svg"))
 			throw Failure{QStringLiteral(
 					"'icon_svg' must have <svg> as its root element")};

@@ -823,15 +823,11 @@ QDomDocument read(const QString &path)
 	if (!file.open(QIODevice::ReadOnly))
 		throw McpFailure{QStringLiteral("%1 cannot be read: %2")
 						.arg(path, file.errorString())};
-	QDomDocument document;
-	const QDomDocument::ParseResult result = document.setContent(
-			&file, QDomDocument::ParseOption::PreserveSpacingOnlyNodes);
-	if (!result)
-		throw McpFailure{QStringLiteral(
-				"%1 is not parseable XML: %2: line %3, column %4")
-						.arg(QFileInfo(path).fileName(), result.errorMessage)
-						.arg(result.errorLine)
-						.arg(result.errorColumn)};
+	QString error;
+	const QDomDocument document = parse(file.readAll(), &error);
+	if (!error.isEmpty())
+		throw McpFailure{QStringLiteral("%1 is not parseable XML: %2")
+						.arg(QFileInfo(path).fileName(), error)};
 	return document;
 }
 

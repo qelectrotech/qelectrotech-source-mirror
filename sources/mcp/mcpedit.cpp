@@ -6,6 +6,7 @@
 */
 #include "../import/fluidsim/fluidsimimport.h"
 #include "mcpcommon.h"
+#include "mcpproject.h"
 #include "mcpserver.h"
 
 #include <QCoreApplication>
@@ -55,15 +56,13 @@ void makeFolderOf(const QString &path)
 
 void checkTemplate(int i, const QJsonValue &xml)
 {
-	QDomDocument document;
-	const QDomDocument::ParseResult parsed =
-			document.setContent(xml.toString());
+	QString error;
+	const QDomDocument document = McpProject::parse(xml.toString(), &error);
 	const QDomElement root = document.documentElement();
 	const QString name = root.attribute("name");
 	QString wrong;
-	if (!parsed)
-		wrong = QStringLiteral("the template is not well-formed XML: ") +
-				parsed.errorMessage;
+	if (!error.isEmpty())
+		wrong = QStringLiteral("the template is not well-formed XML: ") + error;
 	else if (root.tagName() != QLatin1String("titleblocktemplate") ||
 			 name.isEmpty())
 		wrong = "\"xml\" must be a <titleblocktemplate> with a name";

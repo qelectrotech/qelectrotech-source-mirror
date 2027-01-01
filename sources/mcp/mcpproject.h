@@ -29,6 +29,35 @@ struct McpFailure {
 */
 namespace McpProject
 {
+/// The document in @p xml, a QString or QByteArray; @p error is empty if it
+/// could be read. Without @p namespaces, text made of spaces only is kept.
+template <typename Text>
+QDomDocument parse(const Text &xml, QString *error, bool namespaces = false)
+{
+	QDomDocument document;
+	QString message;
+	// QDomDocument::ParseResult only exists since Qt 6.5
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+	using Option = QDomDocument::ParseOption;
+	const auto result = document.setContent(
+			xml, namespaces ? Option::UseNamespaceProcessing
+							: Option::PreserveSpacingOnlyNodes);
+	const bool ok = bool(result);
+	message = result.errorMessage;
+	const qsizetype line = result.errorLine, column = result.errorColumn;
+#else
+	int line = 0, column = 0;
+	const bool ok =
+			document.setContent(xml, namespaces, &message, &line, &column);
+#endif
+	*error = ok ? QString()
+				: QStringLiteral("%1: line %2, column %3")
+							 .arg(message)
+							 .arg(line)
+							 .arg(column);
+	return document;
+}
+
 /// The document in @p path, a .qet or .elmt file
 QDomDocument read(const QString &path);
 
