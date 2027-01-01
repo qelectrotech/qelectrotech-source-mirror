@@ -659,6 +659,32 @@ private slots:
 		QCOMPARE(text(contact->terminals().at(0)), chosen);
 	}
 
+		/// What a function separated terminal at the far end lets through
+		/// reaches the piece that ends there
+	void aSeparatedTerminalGivesItsVoltage()
+	{
+		Element *left = put(QStringLiteral("lying"), {100, m_y});
+		Element *middle = put(QStringLiteral("lying"), {200, m_y});
+		Element *block = put(QStringLiteral("block"), {300, m_y});
+		DiagramContext info = block->elementInformations();
+		info.addValue(QStringLiteral("potential_isolating"), true);
+		block->setElementInformations(info);
+		Element *load = put(QStringLiteral("lying"), {400, m_y});
+		Conductor *live = wire(block, load);
+		ConductorProperties properties = live->properties();
+		properties.m_tension_protocol = QStringLiteral("24 V");
+		properties.color = Qt::blue;
+		live->setProperties(properties);
+		draw(left->terminals().at(1), block->terminals().at(0));
+		const auto at = [](Terminal *pin) {
+			return pin->conductors().value(0)->properties();
+		};
+		QCOMPARE(at(middle->terminals().at(1)).m_tension_protocol,
+				 QStringLiteral("24 V"));
+		QCOMPARE(at(middle->terminals().at(1)).color, QColor(Qt::blue));
+		QCOMPARE(at(middle->terminals().at(0)).m_tension_protocol, QString());
+	}
+
 		/// Asked, there is one question for the whole wire
 	void oneQuestionForTheWire()
 	{
