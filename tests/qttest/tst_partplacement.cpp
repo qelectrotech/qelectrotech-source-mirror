@@ -122,6 +122,7 @@ class tst_partplacement : public QObject
 		void freeLabelIsFreeEverywhere();
 		void numberedTerminalJoinsItsStrip();
 		void stripIsTheOneCountedIn();
+		void importKeepsToTheseStrips();
 		void joiningAsksForTheNumber();
 		void everySymbolToFinishIsShown();
 		void contactReadsTheOtherWayRound();
@@ -1511,6 +1512,53 @@ void tst_partplacement::stripIsTheOneCountedIn()
 	QVERIFY(boxed && boxed != first && boxed != second);
 	QCOMPARE(strip(folio, 650, QStringLiteral("X1:2")), boxed);
 	QCOMPARE(strip(folio, 350, QStringLiteral("X1:4")), first);
+}
+
+	/// Assigning and re-grouping with the setting on: one empty strip is not
+	/// for two plants, and a terminal given another plant leaves its strip
+void tst_partplacement::importKeepsToTheseStrips()
+{
+	QetSettings::setTerminalsJoinStripOfLabel(true);
+	const auto off = qScopeGuard([]() {QetSettings::setTerminalsJoinStripOfLabel(false);});
+	QETProject project;
+	project.newTerminalStrip(QString(), QString(), QStringLiteral("X1"));
+	QList<TerminalElement *> terminals;
+	for (const char *plant : {"A", "B"}) {
+		Diagram *folio = project.addNewDiagram();
+		setPlant(folio, QLatin1String(plant));
+		for (int i = 1 ; i < 3 ; ++i) {
+			auto *terminal = qobject_cast<TerminalElement *>(drawnOn(folio, QStringLiteral("pp_term"), 100 * i));
+			DiagramContext infos = terminal->elementInformations();
+			infos.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X1:%1").arg(i));
+			terminal->setElementInformations(infos);
+			terminals << terminal;
+		}
+	}
+	const auto strip = [&terminals](int i) {return terminals.at(i)->realTerminal()->parentStrip();};
+	TerminalStripAutoImport::importFreeTerminals(&project, false);
+	QCOMPARE(project.terminalStrip().size(), 2);
+	QVERIFY(strip(0) && strip(2) && strip(0) != strip(2));
+	QCOMPARE(strip(1), strip(0));
+	QCOMPARE(strip(3), strip(2));
+	QCOMPARE(TerminalStripAutoImport::importFreeTerminals(&project, true).terminals, 0);
+
+		//Strips of a plant, and one terminal given another
+	QETProject other;
+	Diagram *folio = other.addNewDiagram();
+	setPlant(folio, QStringLiteral("A"));
+	TerminalElement *last = nullptr;
+	for (int i = 1 ; i < 4 ; ++i)
+		last = qobject_cast<TerminalElement *>(PlaceLabelPartDialog::applyAndPush(
+				drawnOn(folio, QStringLiteral("pp_term"), 100 * i), QStringLiteral("X1:%1").arg(i), MaterialRecord()));
+	QCOMPARE(other.terminalStrip().size(), 1);
+	TerminalStrip *first = last->realTerminal()->parentStrip();
+	DiagramContext infos = last->elementInformations();
+	infos.addValue(QETInformation::ELMT_PLANT, QStringLiteral("B"));
+	last->setElementInformations(infos);
+	TerminalStripAutoImport::importFreeTerminals(&other, true);
+	QCOMPARE(other.terminalStrip().size(), 2);
+	QVERIFY(last->realTerminal()->parentStrip() != first);
+	QCOMPARE(first->realTerminals().size(), 2);
 }
 
 	/// X1:1 drawn again on a wire with another number: which one stays is

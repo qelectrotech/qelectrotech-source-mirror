@@ -475,6 +475,13 @@ private slots:
 		QVERIFY(AutoConnect::dragPlacesWithAutoConductor());
 		QVERIFY(!QetSettings::askLabelAndPartForRow());
 
+		for (Split own : {Split::FirstKeeps, Split::SecondKeeps, Split::BothNew}) {
+			QetSettings::setSplitWireNumbers(own);
+			WorkflowPresets::use(Kind::PartsDriven);
+			WorkflowPresets::use(Kind::FreeDrawing);
+			QCOMPARE(QetSettings::splitWireNumbers(), own);
+		}
+
 		QetSettings::setSplitWireNumbers(Split::Keep);
 		AutoConnect::setDragPlacesWithAutoConductor(false);
 		WorkflowPresets::use(Kind::PartsDriven);
