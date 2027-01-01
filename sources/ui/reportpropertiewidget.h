@@ -35,6 +35,7 @@ class ReportPropertieWidget : public QWidget
 	~ReportPropertieWidget() override;
 	void toSettings (QSettings &settings, const QString &prefix);
 	void setReportProperties (const QString& label);
+	void setTitle (const QString &title);
 	QString ReportProperties () const;
 	void followDrawingStandard (bool iec);
 
