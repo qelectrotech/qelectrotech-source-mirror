@@ -37,6 +37,7 @@
 #include "terminalstrip.h"
 
 #include <QApplication>
+#include <QHash>
 #include <QMap>
 #include <QSet>
 #include <QUndoStack>
@@ -133,11 +134,14 @@ namespace
 	 * @param taken : for the import, which chooses the strips of all its
 	 * groups before it fills them: the ones chosen so far. A strip of
 	 * another plant or location is then none for the terminals it holds.
+	 * @param own_place_only : an empty strip only when it has the very
+	 * plant and location of the terminals
 	 * @return null when none has to exist yet.
 	 */
 	TerminalStrip *stripAround(Element *element, const QString &name,
 							   const QString &plant, const QString &location,
-							   const QSet<TerminalStrip *> *taken = nullptr)
+							   const QSet<TerminalStrip *> *taken = nullptr,
+							   bool own_place_only = false)
 	{
 		const auto wanted_ = withoutSign(name, QLatin1Char('-'));
 		const auto here_ = DuplicateLabels::place(element);
@@ -168,6 +172,7 @@ namespace
 			}
 				//One without terminals is taken by its own place, and once
 			if (!holds_ && (elsewhere_ || (taken && taken->contains(strip_))
+							|| (own_place_only && !same_)
 							|| !(same_ || placeless_ || here_.isEmpty()))) {
 				continue;
 			}
@@ -513,7 +518,26 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		TerminalStrip    *strip{nullptr};	//Target strip, null : to create
 	};
 	QVector<Plan> plans;
+		//The strips terminals are counted in: each empty one goes first to
+		//the terminals of its own plant and location
 	QSet<TerminalStrip *> taken_;
+	QHash<const StripGroup *, TerminalStrip *> around_strips_;
+	for (const bool own_place_ : {true, false})
+	{
+		for (const auto &key_ : std::as_const(names_))
+		{
+			const auto &group_ = groups_[key_];
+			if (!group_.element || around_strips_.contains(&group_)
+				|| (group_.free_terminals.isEmpty() && !move_placed)) {
+				continue;
+			}
+			if (auto strip_ = stripAround(group_.element, group_.name, group_.plant,
+										  group_.location, &taken_, own_place_)) {
+				around_strips_.insert(&group_, strip_);
+				taken_.insert(strip_);
+			}
+		}
+	}
 
 	for (const auto &key_ : std::as_const(names_))
 	{
@@ -521,11 +545,8 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 		Plan plan_;
 		plan_.group = &group_;
 		plan_.strip = group_.element
-				? stripAround(group_.element, group_.name, group_.plant, group_.location, &taken_)
+				? around_strips_.value(&group_)
 				: stripOf(project, group_.name, group_.plant, group_.location);
-		if (plan_.strip) {
-			taken_.insert(plan_.strip);
-		}
 
 			//Free terminals always, placed ones only when the action
 			//is allowed to re-group them

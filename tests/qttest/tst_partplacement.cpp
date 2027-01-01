@@ -1542,6 +1542,26 @@ void tst_partplacement::importKeepsToTheseStrips()
 	QCOMPARE(strip(3), strip(2));
 	QCOMPARE(TerminalStripAutoImport::importFreeTerminals(&project, true).terminals, 0);
 
+		//The empty strip of a plant is for that plant, and the one without
+		//a plant for the terminals without
+	QETProject third;
+	TerminalStrip *of_a = third.newTerminalStrip(QStringLiteral("A"), QString(), QStringLiteral("X1"));
+	QList<TerminalElement *> drawn_there;
+	for (const char *plant : {"", "A"}) {
+		Diagram *sheet = third.addNewDiagram();
+		setPlant(sheet, QLatin1String(plant));
+		auto *terminal = qobject_cast<TerminalElement *>(drawnOn(sheet, QStringLiteral("pp_term"), 100));
+		DiagramContext label = terminal->elementInformations();
+		label.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X1:1"));
+		terminal->setElementInformations(label);
+		drawn_there << terminal;
+	}
+	TerminalStripAutoImport::importFreeTerminals(&third, false);
+	QCOMPARE(third.terminalStrip().size(), 2);
+	QCOMPARE(drawn_there.last()->realTerminal()->parentStrip(), of_a);
+	QVERIFY(drawn_there.first()->realTerminal()->parentStrip());
+	QVERIFY(drawn_there.first()->realTerminal()->parentStrip() != of_a);
+
 		//Strips of a plant, and one terminal given another
 	QETProject other;
 	Diagram *folio = other.addNewDiagram();
