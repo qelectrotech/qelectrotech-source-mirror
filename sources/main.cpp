@@ -270,7 +270,12 @@ int main(int argc, char **argv)
 					QDir(QETApp::commonElementsDir()).absolutePath();
 			const QString title_blocks =
 					QDir(QETApp::commonTitleBlockTemplatesDir()).absolutePath();
-			QDir::setCurrent(working_dir);
+			if (working_dir.isEmpty() || !QDir::setCurrent(working_dir)) {
+				// This program's folder must not become the workspace
+				fprintf(stderr, "--mcp: the folder it was started in is not "
+						"there any more.\n");
+				return 1;
+			}
 			const QString elements_option =
 					QStringLiteral("--common-elements-dir=");
 			const QString title_blocks_option =

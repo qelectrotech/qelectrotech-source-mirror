@@ -100,6 +100,7 @@ class tst_mcpserver : public QObject
 			write(m_ws + "/hang.qet");
 			write(m_ws + "/noise.qet");
 			write(m_ws + "/later.qet");
+			write(m_ws + "/early.qet");
 			write(m_ws + "-other/secret.qet");
 		}
 
@@ -477,6 +478,18 @@ class tst_mcpserver : public QObject
 			QVERIFY(a["ok"].toBool());
 		}
 
+		/// A QElectroTech that cannot start says nothing about the project
+		void stoppedBeforeTheQuestion()
+		{
+			McpServer s = server();
+			const QJsonObject a = answer(
+					call(s, "qet_query", {{"project", m_ws + "/early.qet"}}));
+			QCOMPARE(a["ok"].toBool(true), false);
+			QCOMPARE(a["exit_code"].toInt(), 3);
+			QVERIFY(a["hint"].toString().contains("not the reason"));
+			QVERIFY(a["stderr"].toString().contains("no start"));
+		}
+
 		/// Stopped while nobody asked it anything: no call is lost
 		void crashBetweenCalls()
 		{
@@ -680,6 +693,10 @@ int fakeWorker()
 		const QJsonObject q =
 				QJsonDocument::fromJson(QByteArray::fromStdString(line))
 						.object();
+		if (q["project"].toString().endsWith("early.qet")) {
+			fprintf(stderr, "no start\n");
+			return 3;
+		}
 		if (q["project"].toString().endsWith("noise.qet"))
 			printf("half a line");
 		printf("\n%s\n", McpWorker::marker);

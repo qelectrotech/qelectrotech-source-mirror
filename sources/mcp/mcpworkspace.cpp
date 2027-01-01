@@ -130,15 +130,16 @@ QString resolve(const QString &path)
 			QStringLiteral("^~[^/\\\\]+[/\\\\]"));
 	if (other_home.match(path).hasMatch()) return QString();
 #ifdef Q_OS_WIN
-	// Windows takes ".." off the text before it looks at any link, and drops
-	// dots and spaces at the end of a name
-	const QString plain = QDir::cleanPath(
-			QFileInfo(QDir::fromNativeSeparators(expandUser(path)))
-					.absoluteFilePath());
-	const QStringList names = plain.split(QLatin1Char('/'));
+	// Windows drops dots and spaces at the end of a name: ".. " may be ".."
+	const QString given = QDir::fromNativeSeparators(expandUser(path));
+	const QStringList names = given.split(QLatin1Char('/'));
 	for (const QString &name : names)
-		if (name.endsWith(QLatin1Char('.')) || name.endsWith(QLatin1Char(' ')))
+		if (name != QLatin1String(".") && name != QLatin1String("..") &&
+				(name.endsWith(QLatin1Char('.')) ||
+						name.endsWith(QLatin1Char(' '))))
 			return QString();
+	// It takes ".." off the text before it looks at any link
+	const QString plain = QDir::cleanPath(QFileInfo(given).absoluteFilePath());
 	// As much of the path as exists, as the system itself opens it
 	QString tail;
 	for (QString head = plain; !head.isEmpty(); head = folderOf(head)) {

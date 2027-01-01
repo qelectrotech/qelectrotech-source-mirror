@@ -836,10 +836,13 @@ Json McpServer::askWorker(const Json &question, const QString &elements_dir,
 			// It had ended before this question: ask a new one, once
 			if (!received && may_retry)
 				return askWorker(question, elements_dir, timeout_s, false);
+			const char *hint =
+					received ? "QElectroTech stopped unexpectedly while "
+							   "working on this project; other calls still work"
+							 : "QElectroTech stopped before it read the "
+							   "question: the project is not the reason";
 			return {{"ok", false}, {"exit_code", code}, {"stdout", ""},
-					{"stderr", QString::fromUtf8(errors)},
-					{"hint", "QElectroTech stopped unexpectedly while working "
-							 "on this project; other calls still work"}};
+					{"stderr", QString::fromUtf8(errors)}, {"hint", hint}};
 		}
 		if (timer.elapsed() > qint64(timeout_s) * 1000) {
 			m_worker->kill();
