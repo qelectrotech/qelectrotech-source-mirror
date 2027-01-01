@@ -16,6 +16,7 @@
 	along with QElectroTech.  If not, see <http://www.gnu.org/licenses/>.
 */
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include "../autoconnect.h"
 #include "workflowpresets.h"
 
 #include "conductorproperties.h"
@@ -80,8 +81,6 @@ namespace {
 			false, false, false, true},
 		{"diagrameditor/ask_unknown_part",
 			false, false, false, true},
-		{"diagrameditor/drag_places_auto_conductor",
-			false, false, false, true},
 		{"diagrameditor/terminals_placed_with_sides",
 			false, false, false, true},
 		{"diagrameditor/terminals_join_strip_of_label",
@@ -121,13 +120,35 @@ namespace {
 	const QString split_key =
 			QStringLiteral("diagrameditor/split_wire_numbers");
 
-	/// The numbers of a wire cut by a symbol: two potentials, so two
-	/// numbers where the wires are numbered by themselves
-	QetSettings::SplitWireNumbers splitNumbers(Kind kind)
+	const QString drag_key =
+			QStringLiteral("diagrameditor/drag_places_auto_conductor");
+
+	/// Whether the settings are those of Parts-driven: all that only it
+	/// turns on is on
+	bool isPartsDriven(const QSettings &live)
 	{
-		return kind == Kind::PartsDriven
-			? QetSettings::SplitWireNumbers::FirstKeeps
-			: QetSettings::SplitWireNumbers::Keep;
+		for (const Row &row : rows)
+			if (row.parts_driven && !row.free_drawing && !row.structured
+				&& !live.value(QLatin1String(row.key), row.standard).toBool())
+				return false;
+		return true;
+	}
+
+	/// Placing along a drag with automatic wires, and the numbers of a wire
+	/// cut by a symbol: two potentials, so two numbers where the wires are
+	/// numbered by themselves. Parts-driven sets them, and the others put
+	/// back only what it set.
+	void setWires(Kind kind, bool was_parts_driven)
+	{
+		using Split = QetSettings::SplitWireNumbers;
+		if (kind == Kind::PartsDriven) {
+			AutoConnect::setDragPlacesWithAutoConductor(true);
+			QetSettings::setSplitWireNumbers(Split::FirstKeeps);
+		} else if (was_parts_driven) {
+			AutoConnect::setDragPlacesWithAutoConductor(false);
+			if (QetSettings::splitWireNumbers() == Split::FirstKeeps)
+				QetSettings::setSplitWireNumbers(Split::Keep);
+		}
 	}
 
 	/// The options of new projects. Only Structured asks for a drawing
@@ -292,7 +313,7 @@ QStringList WorkflowPresets::keys()
 {
 	QStringList keys;
 	for (const Row &row : rows) keys << QLatin1String(row.key);
-	keys << split_key;
+	keys << split_key << drag_key;
 	return keys;
 }
 
@@ -306,13 +327,13 @@ bool WorkflowPresets::use(Kind kind)
 {
 	if (!keepMine()) return false;
 	QSettings live;
+	const bool was_parts_driven = isPartsDriven(live);
 	for (const Row &row : rows) {
 		const QString key = QLatin1String(row.key);
 		if (live.value(key, row.standard).toBool() != row.value(kind))
 			live.setValue(key, row.value(kind));
 	}
-	if (QetSettings::splitWireNumbers() != splitNumbers(kind))
-		QetSettings::setSplitWireNumbers(splitNumbers(kind));
+	setWires(kind, was_parts_driven);
 	const Standard before =
 			NewProjectDefaults::fromSettings(live).drawing_standard;
 	const NewProjectDefaults then = projectOptions(kind, before);
