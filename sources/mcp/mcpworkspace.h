@@ -41,6 +41,13 @@ QString resolve(const QString &path);
 */
 QString onSameDrive(const QString &resolved, const QString &given);
 
+/**
+	@brief True if @p path, as written, names a shared folder (Windows:
+	"\\\\server\\share") that none of @p allowed is in. It does not touch the
+	file system: asking for a file there makes Windows log in to that server.
+*/
+bool isOtherShare(const QString &path, const QStringList &allowed);
+
 /// True if the resolved @p path is one of @p roots or below one
 bool isWithin(const QString &path, const QStringList &roots);
 

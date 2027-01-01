@@ -65,7 +65,9 @@ cd ../../
 
 ./linuxdeploy-aarch64.AppImage --appdir AppDir/qelectrotech --plugin qt
 rm AppDir/qelectrotech/AppRun
-echo -e '#! /bin/sh \n\ncd $(dirname $(readlink -f $0))/usr/bin/ \nexec ./qelectrotech --common-elements-dir=../share/elements/ --common-tbt-dir=../share/titleblocks/ --lang-dir=../share/lang/ $@' > AppDir/qelectrotech/AppRun
+# Stays in the folder it is started in: files named on the command line, and the
+# folder an AI assistant may use (--mcp), are relative to that one.
+echo -e '#! /bin/sh\n\nDIR=$(dirname "$(readlink -f "$0")")\nexec "$DIR/usr/bin/qelectrotech" --common-elements-dir="$DIR/usr/share/elements/" --common-tbt-dir="$DIR/usr/share/titleblocks/" --lang-dir="$DIR/usr/share/lang/" "$@"' > AppDir/qelectrotech/AppRun
 chmod +x AppDir/qelectrotech/AppRun
 
 # Get 64-bit ARM version of go-appimage appimagetool

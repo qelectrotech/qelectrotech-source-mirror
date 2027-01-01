@@ -208,6 +208,25 @@ QString onSameDrive(const QString &resolved, const QString &given)
 	return resolved;
 }
 
+bool isOtherShare(const QString &path, const QStringList &allowed)
+{
+#ifdef Q_OS_WIN
+	const QString given = QDir::fromNativeSeparators(expandUser(path));
+	if (!given.startsWith(QLatin1String("//"))) return false;
+	// "//server/share": also "//?/UNC" and "//./pipe", which are refused
+	const QString share = given.section(QLatin1Char('/'), 0, 3);
+	for (const QString &folder : allowed)
+		if (!folder.section(QLatin1Char('/'), 0, 3)
+						.compare(share, Qt::CaseInsensitive))
+			return false;
+	return true;
+#else
+	Q_UNUSED(path)
+	Q_UNUSED(allowed)
+	return false;
+#endif
+}
+
 bool isWithin(const QString &path, const QStringList &roots)
 {
 #ifdef Q_OS_WIN

@@ -428,9 +428,17 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 	const bool unlimited = McpWorkspace::isUnlimited();
 	const bool live = name.startsWith(QLatin1String("qet_live_"));
 
-	if (!arguments["binary"].toString().isEmpty() &&
-			McpWorkspace::resolve(arguments["binary"].toString()) !=
-					McpWorkspace::resolve(m_options.program))
+	// Where a path leads. Following it to another computer would already tell
+	// that computer who the user is, so such a path stays as it was given.
+	auto follow = [unlimited](const QString &path, const QStringList &allowed) {
+		return !unlimited && McpWorkspace::isOtherShare(path, allowed)
+					   ? path
+					   : McpWorkspace::resolve(path);
+	};
+
+	const QString binary = arguments["binary"].toString();
+	const QString program = McpWorkspace::resolve(m_options.program);
+	if (!binary.isEmpty() && follow(binary, {program}) != program)
 		throw Failure{QStringLiteral(
 				"'binary' is not an allowed QElectroTech: this server is "
 				"part of %1 and runs no other. Leave it out.")
@@ -438,15 +446,15 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 
 	const QString elements = arguments["elements_dir"].toString();
 	if (!elements.isEmpty()) {
-		const QString folder = McpWorkspace::resolve(elements);
-		if (folder.isEmpty())
-			throw Failure{
-					QStringLiteral("'elements_dir' cannot be followed: ") +
-					elements};
 		QStringList allowed = roots + McpWorkspace::foldersFromEnvironment(
 											  "QET_MCP_ELEMENTS");
 		if (!m_options.collection.isEmpty())
 			allowed << McpWorkspace::resolve(m_options.collection);
+		const QString folder = follow(elements, allowed);
+		if (folder.isEmpty())
+			throw Failure{
+					QStringLiteral("'elements_dir' cannot be followed: ") +
+					elements};
 		if (!unlimited && !McpWorkspace::isWithin(folder, allowed))
 			throw Failure{QStringLiteral(
 					"'elements_dir' is outside the workspace: %1. Leave it "
@@ -461,7 +469,7 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		if (given.isEmpty())
 			throw Failure{QStringLiteral("'%1' must be a non-empty path")
 							.arg(argument)};
-		const QString path = McpWorkspace::resolve(given);
+		const QString path = follow(given, roots);
 		// The open window trims what it is sent
 		if (path.isEmpty() || (live && path != path.trimmed()))
 			throw Failure{QStringLiteral("'%1' cannot be followed: %2")

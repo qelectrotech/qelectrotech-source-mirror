@@ -288,6 +288,19 @@ class tst_mcpserver : public QObject
 #ifdef Q_OS_WIN
 			// must not become a folder of this drive
 			QCOMPARE(McpWorkspace::resolve("//nohost/share/x.qet"), QString());
+			// nor be asked for, unless the user works there
+			const QStringList ours{"C:/x", "//Server/share/projects"};
+			for (const char *other : {"\\\\nohost\\share\\x.qet",
+						 "//nohost/share", "//server/other/x.qet",
+						 "\\\\?\\UNC\\nohost\\share\\x", "//./pipe/x",
+						 "///nohost/share/x", "/\\nohost\\share\\x"})
+				QVERIFY2(McpWorkspace::isOtherShare(other, ours), other);
+			QVERIFY(!McpWorkspace::isOtherShare("//server/SHARE/x.qet", ours));
+			QVERIFY(!McpWorkspace::isOtherShare("C:/x/y.qet", ours));
+			McpServer s = server();
+			QVERIFY(text(
+					call(s, "qet_query", {{"project", "//nohost/share/x.qet"}}))
+							.contains("outside the workspace"));
 #endif
 		}
 
