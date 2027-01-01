@@ -24,6 +24,7 @@
 #include "qetapptest.h"
 
 #include "autoNum/wirenumberpattern.h"
+#include "autoconnect.h"
 #include "conductorproperties.h"
 #include "diagramview.h"
 #include "project/newprojectdefaults.h"
@@ -450,6 +451,27 @@ private slots:
 		QCOMPARE(QetSettings::splitWireNumbers(), QetSettings::SplitWireNumbers::Keep);
 		QETProject other;
 		QCOMPARE(WireNumberPattern::settings(&other), WireNumberPattern::Settings());
+	}
+
+	/// Who set the numbers of a cut wire and the drag their own way keeps
+	/// both; what Parts-driven turned on goes with it
+	void cutWiresStayAsTheUserSetThem()
+	{
+		using Split = QetSettings::SplitWireNumbers;
+		QetSettings::setSplitWireNumbers(Split::Ask);
+		AutoConnect::setDragPlacesWithAutoConductor(true);
+		for (Kind kind : {Kind::FreeDrawing, Kind::Structured}) {
+			WorkflowPresets::use(kind);
+			QCOMPARE(QetSettings::splitWireNumbers(), Split::Ask);
+			QVERIFY(AutoConnect::dragPlacesWithAutoConductor());
+		}
+		WorkflowPresets::use(Kind::PartsDriven);
+		QCOMPARE(QetSettings::splitWireNumbers(), Split::FirstKeeps);
+		QVERIFY(QetSettings::askLabelAndPartForRow());
+		WorkflowPresets::use(Kind::FreeDrawing);
+		QCOMPARE(QetSettings::splitWireNumbers(), Split::Keep);
+		QVERIFY(!AutoConnect::dragPlacesWithAutoConductor());
+		QVERIFY(!QetSettings::askLabelAndPartForRow());
 	}
 
 	void theWindow()
