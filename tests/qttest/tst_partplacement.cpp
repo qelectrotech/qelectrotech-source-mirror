@@ -86,6 +86,7 @@ class tst_partplacement : public QObject
 		void secondSymbolJoinsTheDevice();
 		void lampOfAPlacedPart();
 		void severalPartsForOneDevice();
+		void anotherPartReplacesTheFirst();
 		void suggestionIsTheLineChosen();
 		void shortcutBar();
 		void panelFindsParts();
@@ -839,6 +840,44 @@ void tst_partplacement::severalPartsForOneDevice()
 	while (query.next()) lines << query.value(QStringLiteral("part_number")).toString();
 	for (const char *number : {"CON-9", "NOTYPE", "MISSING"})
 		QCOMPARE(lines.count(QLatin1String(number)), 1);
+}
+
+	/// A symbol placed as a part, then given another one or none in the
+	/// window: nothing of the first is left
+void tst_partplacement::anotherPartReplacesTheFirst()
+{
+	Diagram *folio = QetAppTest::diagram();
+	const MaterialRecord first = part(QStringLiteral("CON-9"));
+	const auto answered = [folio, &first](const QString &number) {
+		while (!placed(folio).isEmpty()) folio->undoStack().undo();
+		QetAppTest::view()->startPartPlacement(first, QPointF(100, 100));
+		click(folio, QPointF(200, 200));
+		folio->clearEventInterface();
+		QTimer::singleShot(0, [number]() {
+			auto *dialog = qobject_cast<PlaceLabelPartDialog *>(QApplication::activeModalWidget());
+			if (!dialog) return;
+			dialog->setLabel(QStringLiteral("K9"));
+			dialog->setPart(number);
+			dialog->accept();
+		});
+		PlaceLabelPartDialog::askFor(placed(folio).first(), nullptr, first);
+		return placed(folio).first();
+	};
+	Element *coil = answered(QStringLiteral("NOTYPE"));
+	QCOMPARE(info(coil, QETInformation::ELMT_LABEL), QStringLiteral("K9"));
+	QCOMPARE(info(coil, QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("NOTYPE"));
+	QVERIFY(info(coil, QETInformation::ELMT_DEVICE_TYPE).isEmpty());
+	QVERIFY(info(coil, QStringLiteral("voltage_rating")).isEmpty());
+
+	coil = answered(QString());
+	QCOMPARE(info(coil, QETInformation::ELMT_LABEL), QStringLiteral("K9"));
+	QVERIFY(info(coil, QETInformation::ELMT_MANUFACTURER_REF).isEmpty());
+	QVERIFY(info(coil, QETInformation::ELMT_MANUFACTURER).isEmpty());
+	QVERIFY(info(coil, QETInformation::ELMT_DEVICE_TYPE).isEmpty());
+
+	coil = answered(QStringLiteral("CON-9"));
+	QCOMPARE(info(coil, QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("CON-9"));
+	QCOMPARE(info(coil, QETInformation::ELMT_DEVICE_TYPE), QStringLiteral("PP-CONTACTOR"));
 }
 
 	/// Two lists have one number: the line clicked is taken

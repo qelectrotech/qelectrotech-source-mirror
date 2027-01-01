@@ -86,9 +86,12 @@ class PlaceLabelPartDialog : public QDialog
 			/// The undo step giving @p symbol @p label, the values of @p part
 			/// and its device type, and @p more in its free auxiliary
 			/// articles; nullptr if nothing changes
+			/// @p before is the part it was placed as, when it is another:
+			/// what that one gave goes first
 		static QUndoCommand *apply(Element *symbol, const QString &label,
 								   const MaterialRecord &part,
-								   const QList<MaterialRecord> &more = {});
+								   const QList<MaterialRecord> &more = {},
+								   const MaterialRecord &before = MaterialRecord());
 			/// The place (=plant+location) @p symbol takes by joining the
 			/// device its label names, when it is not the one it has:
 			/// empty if the label names no device or the place is the same
@@ -114,7 +117,8 @@ class PlaceLabelPartDialog : public QDialog
 			/// tells that a type was given but no part could be
 		static Element *applyAndPush(Element *symbol, const QString &label,
 									 const MaterialRecord &part, bool *none_free = nullptr,
-									 const QList<MaterialRecord> &more = {});
+									 const QList<MaterialRecord> &more = {},
+									 const MaterialRecord &before = MaterialRecord());
 			/// Whether the device type question (DeviceTypeChooser) is still
 			/// to be asked for @p symbol, which a part may have answered
 		static bool asksDeviceType(Element *symbol);

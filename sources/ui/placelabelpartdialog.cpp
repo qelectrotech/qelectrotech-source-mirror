@@ -724,7 +724,8 @@ QString PlaceLabelPartDialog::resolvedLabel(Element *symbol, const QString &text
 */
 QUndoCommand *PlaceLabelPartDialog::apply(Element *symbol, const QString &label,
 										  const MaterialRecord &part,
-										  const QList<MaterialRecord> &more)
+										  const QList<MaterialRecord> &more,
+										  const MaterialRecord &before)
 {
 	if (!symbol) return nullptr;
 	const DiagramContext old_info = symbol->elementInformations();
@@ -747,6 +748,11 @@ QUndoCommand *PlaceLabelPartDialog::apply(Element *symbol, const QString &label,
 				new_info.addValue(QETInformation::ELMT_LOCATION, bare(wanted.location));
 		}
 	}
+
+		//What was changed by hand since is not the part's any more
+	const QHash<QString, QString> gone = MaterialList::elementInfoFor(before, 0);
+	for (auto it = gone.cbegin(); it != gone.cend(); ++it)
+		if (new_info.value(it.key()).toString() == it.value()) new_info.remove(it.key());
 
 	QString type;
 	const QHash<QString, QString> values = MaterialList::elementInfoFor(part, 0);
@@ -881,13 +887,14 @@ PlaceLabelPartDialog::Pins PlaceLabelPartDialog::pinsFor(Element *symbol, const 
 */
 Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &label,
 											const MaterialRecord &part, bool *none_free,
-											const QList<MaterialRecord> &more)
+											const QList<MaterialRecord> &more,
+											const MaterialRecord &before)
 {
 	if (none_free) *none_free = false;
 	if (!symbol || !symbol->diagram()) return symbol;
 	Diagram *diagram = symbol->diagram();
 	QETProject *project = diagram->project();
-	QUndoCommand *undo = apply(symbol, label, part, more);
+	QUndoCommand *undo = apply(symbol, label, part, more, before);
 	const QString typed = label.trimmed();
 	const Pins pins = pinsFor(symbol, typed.isEmpty() ? ownLabel(symbol) : typed, part);
 		//A part placed as such has its type already
@@ -949,7 +956,8 @@ void PlaceLabelPartDialog::askFor(Element *symbol, QWidget *parent, const Materi
 			//The symbol may be replaced by one with its part's pin names
 		placed = applyAndPush(placed, dialog.label(),
 							  same ? MaterialRecord() : dialog.record(),
-							  nullptr, dialog.moreParts());
+							  nullptr, dialog.moreParts(),
+							  same ? MaterialRecord() : given);
 	}
 	if (!placed) return;
 	if (asksDeviceType(placed)) DeviceTypeChooser::askFor(placed, parent);
