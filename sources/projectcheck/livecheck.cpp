@@ -280,7 +280,8 @@ bool LiveCheck::optionsChanged()
 	const bool master = WiringRules::masterEnabled();
 	list << QString::number(WiringRules::limit(rules, master, false))
 		 << QString::number(WiringRules::limit(rules, master, true))
-		 << QString::number(m_project->bridgesJoinPotential());
+		 << QString::number(m_project->bridgesJoinPotential())
+		 << QString::number(m_project->joinedTerminalsOneCircuit());
 	const bool changed = list != m_options || m_project->potentialTypes() != m_types;
 	m_options = list;
 	m_types = m_project->potentialTypes();

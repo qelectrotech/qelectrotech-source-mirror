@@ -190,6 +190,9 @@ class projectDataBase : public QObject
 			//file whose symbols were copied by an old version (F100), or
 			//for a moment while a copy's uuid is renewed
 		int placedElementCount(const QUuid &element) const;
+			//Whether another item on the folios built has the uuid of
+			//@p item, as the original of a copy not dropped yet does
+		bool anotherItemHasUuidOf(QGraphicsItem *item) const;
 		bool storeElementInformation(const QUuid &element, const DiagramContext &information);
 		void elementInformationChanged(Element *element, const DiagramContext &information);
 		void forgetElementInformation(const QUuid &element);
@@ -562,6 +565,9 @@ class projectDataBase : public QObject
 															   const PotentialGroups &groups);
 			/// The mode the project_setting rows of @p db name
 		static bool bridgesJoinPotentialOf(const QSqlDatabase &db);
+			/// Whether the symbols joined as one terminal are one circuit
+			/// (issue #2136), from the same rows
+		static bool joinedTerminalsOneCircuitOf(const QSqlDatabase &db);
 		static PotentialTypes::Mode potentialModeOf(const QSqlDatabase &db);
 			/// (Re)build the TEMP table potential_member and the TEMP view
 			/// wire_potential_view; neither is ever saved
@@ -935,7 +941,8 @@ class projectDataBase : public QObject
 		Element *otherHolder(const QUuid &uuid, const Element *element) const;
 		void writeElementRows(Element *element);
 		void queueLinks(Element *element);
-		void removeElementRows(const QUuid &uuid);
+		void queueLinksNaming(const QUuid &uuid);
+		void removeElementRows(const QUuid &uuid, bool links = true);
 		void unplaceElement(Element *element, const QUuid &uuid);
 
 #ifdef QET_EXPORT_PROJECT_DB

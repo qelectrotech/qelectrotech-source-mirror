@@ -17,6 +17,7 @@
 */
 #include "jointerminalscommand.h"
 #include <TerminalStrip/realterminal.h>
+#include <bridge/bridgemanager.h>
 
 JoinTerminalsCommand::JoinTerminalsCommand(
 		TerminalStrip *strip,
@@ -68,7 +69,7 @@ void JoinTerminalsCommand::redo()
 }
 
 int JoinTerminalsCommand::pushSameLabelJoins(TerminalStrip *strip,
-		QUndoStack *stack)
+		QUndoStack *stack, QWidget *widget)
 {
 	if (!strip || !stack) {
 		return 0;
@@ -76,7 +77,21 @@ int JoinTerminalsCommand::pushSameLabelJoins(TerminalStrip *strip,
 	int joined_ = 0;
 	for (const auto &join_ : strip->sameLabelJoins())
 	{
-		stack->push(new JoinTerminalsCommand(strip, join_.first, join_.second));
+		QList<Element *> symbols_ {join_.first->element()};
+		for (const auto &drawing_ : join_.second) {
+			symbols_ << drawing_->element();
+		}
+		BridgeManager::JoinedNumber number_;
+		if (!BridgeManager::chooseJoinedNumber(strip->project(), symbols_,
+				&number_, widget,
+				BridgeManager::Joint::OneTerminal)) {
+			continue;
+		}
+		auto *command_ = new QUndoCommand(
+				QObject::tr("Join as one terminal block"));
+		new JoinTerminalsCommand(strip, join_.first, join_.second, command_);
+		BridgeManager::giveJoinedNumber(number_, command_);
+		stack->push(command_);
 		joined_ += join_.second.size();
 	}
 	return joined_;

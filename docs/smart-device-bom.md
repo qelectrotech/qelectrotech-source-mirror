@@ -92,7 +92,7 @@ Manual checks:
 
 1. Open an existing project and edit a Simple or Master element's information.
 2. Set all device fields, apply, undo, redo, save, close, and reopen.
-3. Open Project > Export as CSV and verify the device columns are preselected.
+3. Open Project > Export lists > Export to CSV and verify the device columns are preselected.
 4. Export with grouping both disabled and enabled.
 5. Verify leading-zero part numbers, non-Latin text, quotes, and newlines in a
    UTF-8 CSV reader.

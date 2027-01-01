@@ -1861,9 +1861,37 @@ QString BridgeManager::tensionOf(QETProject *project, Bridge *bridge)
 bool BridgeManager::chooseJoinedNumber(QETProject *project,
 									   const QList<Element *> &blocks,
 									   JoinedNumber *answer,
-									   QWidget *widget)
+									   QWidget *widget,
+									   Joint joint)
 {
-	if (!project || !project->bridgesJoinPotential() || !answer) {
+	if (!project || !answer) {
+		return true;
+	}
+		//A terminal's bridges and its other symbols join the circuit as
+		//one: all the symbols of each terminal count, also of one whose
+		//first symbol is kept out by its function separation (#2136)
+	const bool joined_terminals = joint == Joint::OneTerminal;
+	const bool one_circuit = project->joinedTerminalsOneCircuit();
+	QList<Element *> symbols;
+	bool bridged = !joined_terminals;
+	for (Element *block : blocks) {
+		if (!block || symbols.contains(block)) continue;
+		symbols << block;
+		const auto *terminal = qobject_cast<TerminalElement *>(block);
+		if (!terminal) continue;
+		const auto real = terminal->realTerminal();
+		const auto head = real ? real->blockHead() : real;
+		const bool in_bridge = head && head->isBridged();
+		bridged = bridged || in_bridge;
+			//A bridge drawn on a folio joins the symbol it lands on: the
+			//others are on that circuit only over something else
+		if (joint == Joint::DrawnBridge && !one_circuit && !in_bridge)
+			continue;
+		for (TerminalElement *other : terminal->otherDrawings())
+			if (!symbols.contains(other)) symbols << other;
+	}
+	if (!(bridged && project->bridgesJoinPotential())
+		&& !(joined_terminals && one_circuit)) {
 		return true;
 	}
 
@@ -1874,12 +1902,18 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 	const bool stop_at_report_links = project->chainsByWireFunction();
 	QHash<Conductor *, int> potential_of;
 	QList<QList<Conductor *>> potentials;
-	for (Element *block : blocks) {
-		if (!block || QET::infoFlagIsTrue(block->elementInformations()
+	for (Element *block : std::as_const(symbols)) {
+		if (QET::infoFlagIsTrue(block->elementInformations()
 				.value(QStringLiteral("potential_isolating")).toString())) {
 			continue;
 		}
-		for (Terminal *pin : block->terminals()) {
+			//A block with no wire of its own may be on a potential already,
+			//over a bridge or another symbol of the same terminal (#2136)
+		QList<Terminal *> pins = block->terminals();
+		if (!pins.isEmpty()) {
+			pins << relatedPotentialTerminal(pins.first(), true);
+		}
+		for (Terminal *pin : std::as_const(pins)) {
 			for (Conductor *wire : pin->conductors()) {
 				if (!wire || potential_of.contains(wire)) continue;
 					//Only wires have a potential, and a number to join
@@ -1922,8 +1956,14 @@ bool BridgeManager::chooseJoinedNumber(QETProject *project,
 		choices << number;
 	}
 	bool cancelled = false;
+		//Several terminals may be joined in one go
+	const QString label = joined_terminals && !symbols.isEmpty()
+			? symbols.first()->actualLabel() : QString();
+	const QString about = label.isEmpty()
+			? QString() : QObject::tr("Terminal %1").arg(label);
 	const ConductorProperties chosen =
-			PotentialSelectorDialog::chosenProperties(choices, widget, &cancelled);
+			PotentialSelectorDialog::chosenProperties(choices, widget,
+				&cancelled, about);
 	if (cancelled) {
 		return false;
 	}

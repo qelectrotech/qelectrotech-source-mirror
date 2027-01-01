@@ -49,6 +49,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QUndoStack>
 #include <QtTest>
@@ -472,6 +473,79 @@ class tst_jointerminaldialog : public QObject
 		QCOMPARE(symbol_->elementInformations(), before_);
 		stack_.redo();
 		QCOMPARE(m_head->blockHead(), m_other);
+	}
+
+		//Joined terminals being one circuit, wires of different numbers
+		//ask which one to keep: given in the same step, or no join at all
+	void oneCircuitAsksForTheNumber()
+	{
+		wireOnly(m_other, {});
+		wireOnly(m_head, {});
+			//Each to a pin of its own: no potential but the join's
+		QList<Terminal *> pins_;
+		Diagram *folio_ = m_head->element()->diagram();
+		for (Element *e : folio_->elements()) {
+			if (e->elementData().m_type == ElementData::Terminal
+				|| (e->linkType() & (Element::Junction | Element::AllReport))) {
+				continue;
+			}
+			for (Terminal *pin_ : e->terminals()) {
+				if (pin_->conductors().isEmpty()) {
+					pins_ << pin_;
+				}
+			}
+		}
+		QVERIFY(pins_.size() >= 2);
+		auto *here_ = new Conductor(m_head->element()->terminals().first(), pins_.at(0));
+		auto *there_ = new Conductor(m_other->element()->terminals().first(), pins_.at(1));
+		folio_->addItem(here_);
+		folio_->addItem(there_);
+		QVERIFY(!here_->relatedPotentialConductors(true).contains(there_));
+		const auto number_ = [](Conductor *wire, const QString &text) {
+			ConductorProperties properties_ = wire->properties();
+			properties_.text = text;
+			wire->setProperties(properties_);
+		};
+		number_(here_, QStringLiteral("101"));
+		number_(there_, QStringLiteral("102"));
+
+		JoinTerminalDialog dialog_(symbolOf(m_head));
+		QVERIFY(dialog_.chosen());
+		auto *filter_ = dialog_.findChild<QLineEdit *>(QStringLiteral("m_filter"));
+		filter_->setText(m_other->label());
+		QCOMPARE(dialog_.chosen(), m_other);
+
+		int asked_ = 0;
+		bool accept_ = false;
+		QTimer answers_;
+		connect(&answers_, &QTimer::timeout, &answers_, [&asked_, &accept_]() {
+			if (auto *question_ = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+				++asked_;
+				accept_ ? question_->accept() : question_->reject();
+			}
+		});
+		answers_.start(20);
+		QUndoCommand *off_ = dialog_.command();
+		QVERIFY(off_);
+		delete off_;
+		QCOMPARE(asked_, 0);
+
+		m_project->setJoinedTerminalsOneCircuit(true);
+		QVERIFY(!dialog_.command());
+		QCOMPARE(asked_, 1);
+
+		accept_ = true;
+		QUndoCommand *undo_ = dialog_.command();
+		QCOMPARE(asked_, 2);
+		QVERIFY(undo_);
+		QUndoStack stack_;
+		stack_.push(undo_);
+		QCOMPARE(m_head->blockHead(), m_other);
+		QCOMPARE(here_->properties().text, there_->properties().text);
+		QVERIFY(here_->relatedPotentialConductors(true).contains(there_));
+		stack_.undo();
+		QCOMPARE(here_->properties().text, QStringLiteral("101"));
+		QCOMPARE(there_->properties().text, QStringLiteral("102"));
 	}
 
 		//The label is left alone when asked, and points that say nothing

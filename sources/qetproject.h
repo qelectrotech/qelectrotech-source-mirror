@@ -130,6 +130,8 @@ class QETProject : public QObject
 	Q_PROPERTY(bool terminalsJoinByLabel READ terminalsJoinByLabel
 			WRITE setTerminalsJoinByLabel)
 	Q_PROPERTY(bool terminalSides READ terminalSides WRITE setTerminalSides)
+	Q_PROPERTY(bool joinedTerminalsOneCircuit READ joinedTerminalsOneCircuit
+			WRITE setJoinedTerminalsOneCircuit)
 
 		// constructors, destructor
 	public:
@@ -542,6 +544,10 @@ class QETProject : public QObject
 			/// function of the wire each of them holds: what is new in
 			/// this change happens only then
 		bool chainsByWireFunction() const;
+			/// While held, a wire put on a folio or taken off it says
+			/// nothing about the chained folio reports: the wire of a copy
+			/// set aside for a save (DiagramEventInterface::setAside())
+		void holdReportKeys(bool hold) {m_report_keys_held = hold;}
 			/// Take away the folio report links of the potential
 			/// @p conductor is in, when this project chains by the wire
 			/// function: a name written over the potential stays on its
@@ -599,6 +605,18 @@ class QETProject : public QObject
 			/// then, and lists and plans are what they always were.
 		bool terminalSides() const { return m_terminal_sides; }
 		void setTerminalSides(bool sides);
+			/// Whether the symbols joined as one terminal are one potential
+			/// (issue #2136), without a wire or a bridge between them; off
+			/// by default
+		bool joinedTerminalsOneCircuit() const {
+			return m_joined_terminals_one_circuit; }
+		void setJoinedTerminalsOneCircuit(bool one);
+			/// Show again one wire text per potential on the folios that ask
+			/// for it: what is one potential changed without a wire doing so
+		void refreshPotentialTexts();
+			/// The same soon, once for a run of changes to the strips;
+			/// nothing unless joined terminals or bridges join the circuit
+		void queuePotentialTexts();
 		void setAutoElement (bool ae);
 		void autoFolioNumberingNewFolios ();
 		void autoFolioNumberingSelectedFolios(int, int, const QString&);
@@ -1042,6 +1060,8 @@ class QETProject : public QObject
 	bool m_bridges_join_potential = false;
 	bool m_terminals_join_by_label = false;
 	bool m_terminal_sides = false;
+	bool m_joined_terminals_one_circuit = false;
+	bool m_potential_texts_waiting = false;
 		XmlElementCollection *m_elements_collection = nullptr;
 		QTimer m_save_backup_timer,
 			   m_autosave_timer;
@@ -1057,6 +1077,7 @@ class QETProject : public QObject
 		int m_next_backup_slot = 0;
 		QUuid m_uuid = QUuid::createUuid();
 		QUuid m_pending_cut;	///< see pendingCut()
+		bool m_report_keys_held = false;	///< see holdReportKeys()
 		QHash<QString, int> m_derived_uuid_keys;
 		QSet<QUuid> m_saved_item_uuids;
 			/// While opening: per uuid carried by several symbols, the copy

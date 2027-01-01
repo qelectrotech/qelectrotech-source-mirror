@@ -32,11 +32,11 @@ class QPushButton;
 
 /**
 	@brief Dialog of the imports that a Python program translates:
-	- "File > Import sPlan schematic": an sPlan 8 schematic (.spl8,
+	- "File > Import > Import sPlan schematic": an sPlan 8 schematic (.spl8,
 	  Abacom) drawn anew as a QElectroTech project: the same devices and
 	  connections, laid out on the grid
 	  (tools/splan_import/splan_to_qet.py);
-	- "File > Import WSCAD project": a WSCAD project folder
+	- "File > Import > Import WSCAD project": a WSCAD project folder
 	  (Database/WSCAD6.db and the .wsELD schematic pages, WSCAD ELECTRIX /
 	  SUITE 6.x and later) as an editable QElectroTech project with the
 	  same pages, symbols, wires and cross references

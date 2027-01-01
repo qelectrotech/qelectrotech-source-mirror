@@ -74,6 +74,7 @@ class TitleBlockTemplateCellWidget : public QWidget {
 		QLabel        *font_size_label_;
 		QSpinBox      *font_size_input_;
 		QCheckBox     *font_adjust_input_;
+		QCheckBox     *wrap_input_;
 		QVBoxLayout   *cell_editor_layout_;
 		QHBoxLayout   *cell_editor_type_and_name_layout_;
 		QGridLayout   *cell_editor_text_layout_;
@@ -111,6 +112,7 @@ class TitleBlockTemplateCellWidget : public QWidget {
 		void editAlignment();
 		void editFontSize();
 		void editAdjust();
+		void editWrap();
 		void editLogo();
 		void updateLogosComboBox(const TitleBlockTemplate *);
 		void setReadOnly(bool);

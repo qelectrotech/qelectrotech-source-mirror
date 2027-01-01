@@ -237,6 +237,27 @@ class TitleBlockTemplate : public QObject {
 	QString interpreteVariables(
 			const QString &,
 			const DiagramContext &) const;
+		/// The text of a cell that wraps, its line breaks put in, and
+		/// the ratio it is drawn at
+	struct WrappedText {
+		QString label;
+		QString value;
+		qreal ratio = 1.0;
+	};
+	void textPartsForCell(
+			const TitleBlockCell &cell,
+			const DiagramContext &diagram_context,
+			QString &label,
+			QString &value) const;
+	WrappedText wrappedTextForCell(
+			const TitleBlockCell &cell,
+			const DiagramContext &diagram_context,
+			const QSizeF &size) const;
+	void renderWrappedTextCell(
+			QPainter &painter,
+			const TitleBlockCell &cell,
+			const DiagramContext &diagram_context,
+			const QRectF &cell_rect) const;
 	void renderTextCell(
 			QPainter &,
 			const QString &,
@@ -256,7 +277,8 @@ class TitleBlockTemplate : public QObject {
 			qreal,
 			qreal,
 			int,
-			const QTransform &) const;
+			const QTransform &,
+			qreal text_ratio = 1.0) const;
 	
 	// attributes
 	private:

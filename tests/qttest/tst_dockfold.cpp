@@ -136,7 +136,7 @@ class tst_dockfold : public QObject
 			DockFold::setEnabled(false);
 			QAction *fold = QetAppTest::action(QStringLiteral("fold_right_docks"));
 			QVERIFY(fold);
-			auto *menu = editor->findChild<QMenu *>(QStringLiteral("display_menu"));
+			auto *menu = editor->findChild<QMenu *>(QStringLiteral("panels_menu"));	// Display > Panels
 			QVERIFY(menu && menu->actions().contains(fold));
 			fold->trigger();
 			QTest::qWait(100);

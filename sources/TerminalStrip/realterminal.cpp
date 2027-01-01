@@ -874,23 +874,56 @@ QString RealTerminal::label() const {
 }
 
 /**
- * @brief RealTerminal::Xref
- * @return Convenient method to get the XRef
- * formatted to string
+ * @brief planXrefLabel
+ * @param folio
+ * @return the label the project of @a folio has set for the
+ * cross-references of its terminal plans, empty for none
  */
-QString RealTerminal::Xref() const
+static QString planXrefLabel(const Diagram *folio)
 {
-	if (!m_element.isNull()) {
-		return autonum::AssignVariables::genericXref(m_element.data());
-	} else {
+	return folio && folio->project()
+			? folio->project()->projectPropertiesHandler()
+			  .terminalStripLayoutHandler().defaultLayout()->m_xref_label
+			: QString();
+}
+
+/**
+ * @brief RealTerminal::planXref
+ * @param element
+ * @param seen_from the folio the text is written on, nullptr for none
+ * @return the cross-reference to @a element as the terminal plans of its
+ * project write it: with the label set for them, else as "3-B2"
+ */
+QString RealTerminal::planXref(const Element *element, const Diagram *seen_from)
+{
+	Diagram *folio = element ? element->diagram() : nullptr;
+	if (!folio) {
 		return QString();
 	}
+	const QString label = planXrefLabel(folio);
+	if (label.isEmpty()) {
+		return autonum::AssignVariables::genericXref(element);
+	}
+	autonum::sequentialNumbers no_numbers;
+	return autonum::AssignVariables::formulaToLabel(
+				label, no_numbers, folio, element, nullptr, seen_from);
+}
+
+/**
+ * @brief RealTerminal::Xref
+ * @param seen_from the folio the text is written on, nullptr for none
+ * @return Convenient method to get the XRef
+ * formatted to string (@sa planXref())
+ */
+QString RealTerminal::Xref(const Diagram *seen_from) const
+{
+	return planXref(m_element.data(), seen_from);
 }
 
 /**
  * @brief RealTerminal::drawingPlace
  * @return where the symbol of this terminal is, to be shown on another
- * folio: Xref(), but a folio whose number is left empty is named by its
+ * folio: "3-B2", but a folio whose number is left empty is named by its
  * place in the project, as a position alone says nothing there. Empty
  * for a spare terminal, and on a folio taken out of the project (which an
  * undo keeps).
@@ -905,9 +938,10 @@ QString RealTerminal::drawingPlace() const
 	const bool by_number = QSettings().value(
 				QStringLiteral("genericpanel/folio"), true).toBool();
 	if (by_number && folio->border_and_titleblock.finalfolio().isEmpty()) {
-		return QString::number(index + 1) + Xref();
+		return QString::number(index + 1)
+				+ autonum::AssignVariables::genericXref(m_element.data());
 	}
-	return Xref();
+	return autonum::AssignVariables::genericXref(m_element.data());
 }
 
 /**
@@ -1447,8 +1481,10 @@ int RealTerminal::ownClampingPointCount() const
  * @brief RealTerminal::clampedWires
  * @return the wires of wires(), in the same order, each with the clamping
  * point (clampingPointOf()) of the connection point it is on
+ * @param seen_from the folio the places are written on, nullptr for none
  */
-QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
+QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires(
+		const Diagram *seen_from) const
 {
 	QVector<ClampedWire> result = ownClampedWires();
 		//A level drawn on several folios carries the wires of all its
@@ -1460,8 +1496,15 @@ QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
 	if (drawings_.isEmpty()) {
 		return result;
 	}
-	const QString own_place_ = drawingPlace();
-	int in_project_ = own_place_.isEmpty() ? 0 : 1;
+		//The label set for the plans, where the project has one
+	const auto written_place_ = [seen_from](const RealTerminal *drawing_) {
+		const QString place_ = drawing_->drawingPlace();
+		return place_.isEmpty()
+				|| planXrefLabel(drawing_->m_element->diagram()).isEmpty()
+				? place_ : drawing_->Xref(seen_from);
+	};
+	const QString own_place_ = written_place_(this);
+	int in_project_ = drawingPlace().isEmpty() ? 0 : 1;
 	for (auto &wire_ : result) {
 		wire_.place = own_place_;
 	}
@@ -1471,12 +1514,12 @@ QVector<RealTerminal::ClampedWire> RealTerminal::clampedWires() const
 			continue;
 		}
 		auto wires_ = drawing_->ownClampedWires();
-		const QString place_ = drawing_->drawingPlace();
+		const QString place_ = written_place_(drawing_.data());
 		for (auto &wire_ : wires_) {
 			wire_.place = place_;
 		}
 		result.append(wires_);
-		if (!place_.isEmpty()) {
+		if (!drawing_->drawingPlace().isEmpty()) {
 			++in_project_;
 		}
 	}

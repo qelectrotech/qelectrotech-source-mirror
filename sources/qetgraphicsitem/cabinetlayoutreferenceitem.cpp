@@ -32,11 +32,13 @@ namespace {
 		/// The size of a box whose device gives no size, in px
 	constexpr qreal no_size = 20.0;
 
-		/// @return the value of @p key of @p info in mm, or 0
+		/// @return the value of @p key of @p info in mm, or 0. A decimal
+		/// comma is read as a point, as the dock reads it.
 	qreal mm(const DiagramContext &info, const QString &key)
 	{
 		bool ok = false;
-		const qreal value = info.value(key).toString().toDouble(&ok);
+		const qreal value = info.value(key).toString().trimmed()
+				.replace(QLatin1Char(','), QLatin1Char('.')).toDouble(&ok);
 		return ok && value > 0 ? value : 0;
 	}
 
@@ -288,6 +290,19 @@ void CabinetLayoutReferenceItem::paint(QPainter *painter,
 		painter->setBrush(Qt::NoBrush);
 		painter->drawRect(boundingRect().adjusted(1, 1, -1, -1));
 	}
+	painter->restore();
+}
+
+/**
+	@brief CabinetLayoutReferenceItem::paintForExport
+	Draws the box and its label on @p painter, without the selection
+	frame, for the DXF export
+*/
+void CabinetLayoutReferenceItem::paintForExport(QPainter *painter) const
+{
+	painter->save();
+	drawBox(painter);
+	drawLabel(painter);
 	painter->restore();
 }
 

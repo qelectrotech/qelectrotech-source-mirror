@@ -855,6 +855,12 @@ class Grafik:
             pts = [((0.0, 0.0), 4)]
         return [(q[0], q[1], r) for q, r in pts]
 
+    def hat_anschluesse(self, lib, vid):
+        """True when the variant stores connection points (anschluesse() returns a stand-in otherwise)."""
+        p = self.var[lib][vid][1] or []
+        return bool(E.wert(p, 0xedbe) or E.wert(p, 0xedbf) or
+                    any(E.wert(o, 0xedbe) or E.wert(o, 0xedbf) for o in E.objekte(p, 0xedbd)))
+
     def textlagen(self, lib, vid, ref=None):
         """Property texts of the variant: {(property, index): (x, y, h, angle, alignment)}; ref = properties
         of the placement (function) -> only the texts of its property arrangement (anordnung())."""

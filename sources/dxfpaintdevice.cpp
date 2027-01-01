@@ -43,6 +43,13 @@ bool DxfPaintEngine::begin(QPaintDevice *pdev)
 
 bool DxfPaintEngine::end()
 {
+	for (const Fill &fill : std::as_const(m_fills)) {
+		if (fill.ellipse)
+			Createdxf::drawEllipse(m_filepath, fill.points.boundingRect(), fill.color);
+		else
+			Createdxf::drawPolyline(m_filepath, fill.points, fill.color);
+	}
+	m_fills.clear();
 	setActive(false);
 	return true;
 }
@@ -78,11 +85,53 @@ QPointF DxfPaintEngine::toDxf(const QPointF &local_point) const
 	return m_world_transform.map(local_point);
 }
 
+/**
+	@brief DxfPaintEngine::outlinesFill
+	@return true if what is drawn now has no pen but a brush, and its
+	outline is to be written in its place
+*/
+bool DxfPaintEngine::outlinesFill() const
+{
+	return m_outline_fills && m_pen.style() == Qt::NoPen
+			&& m_brush.style() != Qt::NoBrush;
+}
+
+/// @return the DXF colour of what is drawn now
+int DxfPaintEngine::colorCode() const
+{
+	if (m_color.isValid())
+		return Createdxf::dxfColor(m_color);
+	return outlinesFill() ? Createdxf::dxfColor(m_brush.color())
+						  : Createdxf::dxfColor(m_pen);
+}
+
+/**
+	@brief DxfPaintEngine::forgetFill
+	An SVG picture paints a shape twice, its fill then its line: the
+	outline of the fill is not written over the line.
+	@param stroked : what a line is drawn around, in scene coordinates
+	@param ellipse : whether it is the ellipse in the rect of @p stroked
+*/
+void DxfPaintEngine::forgetFill(const QPolygonF &stroked, bool ellipse)
+{
+	if (m_fills.isEmpty())
+		return;
+	const auto open = [](QPolygonF points) {
+		if (points.size() > 1 && points.first() == points.last())
+			points.removeLast();
+		return points;
+	};
+	const QPolygonF line = open(stroked);
+	m_fills.removeIf([&](const Fill &fill) {
+		return fill.ellipse == ellipse && open(fill.points) == line;
+	});
+}
+
 void DxfPaintEngine::strokePolygon(const QPolygonF &poly, bool close)
 {
 	if (poly.size() < 2)
 		return;
-	if (m_pen.style() == Qt::NoPen)
+	if (m_pen.style() == Qt::NoPen && !outlinesFill())
 		return;
 
 	QPolygonF mapped;
@@ -93,7 +142,12 @@ void DxfPaintEngine::strokePolygon(const QPolygonF &poly, bool close)
 	if (close && mapped.first() != mapped.last())
 		mapped << mapped.first();
 
-	Createdxf::drawPolyline(m_filepath, mapped, Createdxf::dxfColor(m_pen));
+	if (outlinesFill()) {
+		m_fills << Fill{mapped, false, colorCode()};
+		return;
+	}
+	forgetFill(mapped, false);
+	Createdxf::drawPolyline(m_filepath, mapped, colorCode());
 }
 
 void DxfPaintEngine::drawLines(const QLineF *lines, int lineCount)
@@ -103,7 +157,7 @@ void DxfPaintEngine::drawLines(const QLineF *lines, int lineCount)
 	for (int i = 0; i < lineCount; ++i)
 	{
 		QLineF mapped(toDxf(lines[i].p1()), toDxf(lines[i].p2()));
-		Createdxf::drawLine(m_filepath, mapped, Createdxf::dxfColor(m_pen));
+		Createdxf::drawLine(m_filepath, mapped, colorCode());
 	}
 }
 
@@ -117,10 +171,9 @@ void DxfPaintEngine::drawRects(const QRectF *rects, int rectCount)
 
 		// No HATCH support in v1 (see the design note in the header) - a
 		// filled rect is emitted as its outline only, same as an unfilled
-		// one. Still emitted (not skipped) when there's no pen but there
-		// is a brush, so a filled-only shape isn't dropped entirely.
-		if (m_pen.style() != Qt::NoPen || m_brush.style() != Qt::NoBrush)
-			strokePolygon(corners, true);
+		// one. Without a pen it is emitted only if the device outlines
+		// fills (setOutlineFills()).
+		strokePolygon(corners, true);
 	}
 }
 
@@ -140,7 +193,12 @@ void DxfPaintEngine::drawEllipse(const QRectF &rect)
 	if (axis_aligned)
 	{
 		QRectF mapped = m_world_transform.mapRect(rect);
-		Createdxf::drawEllipse(m_filepath, mapped, Createdxf::dxfColor(m_pen));
+		if (outlinesFill()) {
+			m_fills << Fill{QPolygonF(mapped), true, colorCode()};
+			return;
+		}
+		forgetFill(QPolygonF(mapped), true);
+		Createdxf::drawEllipse(m_filepath, mapped, colorCode());
 		return;
 	}
 
@@ -158,6 +216,9 @@ void DxfPaintEngine::drawEllipse(const QRectF &rect)
 	(drawArcEllipse()) only takes an axis-aligned ellipse + angle pair,
 	which doesn't compose with an arbitrary path transform) and
 	fillPath()/generic paths (flattened to polylines).
+	A subpath that is closed ends where it starts: a stroked one is
+	written as it is, an open one stays open. What is only filled is
+	closed, as the fill is.
 */
 void DxfPaintEngine::drawPath(const QPainterPath &path)
 {
@@ -166,7 +227,7 @@ void DxfPaintEngine::drawPath(const QPainterPath &path)
 
 	const auto polygons = path.toSubpathPolygons();
 	for (const QPolygonF &poly : polygons)
-		strokePolygon(poly, path.isEmpty() ? false : true);
+		strokePolygon(poly, m_pen.style() == Qt::NoPen);
 }
 
 void DxfPaintEngine::drawPolygon(const QPointF *points, int pointCount, PolygonDrawMode mode)
@@ -195,7 +256,7 @@ void DxfPaintEngine::drawTextItem(const QPointF &p, const QTextItem &textItem)
 	qreal angle = qRadiansToDegrees(qAtan2(-(right.y() - origin.y()), right.x() - origin.x()));
 
 	Createdxf::drawText(m_filepath, textItem.text(), toDxf(p), font_size,
-						 angle, Createdxf::dxfColor(m_pen), 0.72);
+						 angle, colorCode(), 0.72);
 }
 
 /**
@@ -228,7 +289,8 @@ void DxfPaintEngine::drawPixmap(const QRectF &r, const QPixmap &pm, const QRectF
 		mapped << toDxf(p);
 	mapped << mapped.first();
 
-	Createdxf::drawPolyline(m_filepath, mapped, Createdxf::dxfColor(QPen(Qt::black)));
+	Createdxf::drawPolyline(m_filepath, mapped,
+							Createdxf::dxfColor(m_color.isValid() ? m_color : QColor(Qt::black)));
 }
 
 /**
@@ -252,6 +314,16 @@ DxfPaintDevice::~DxfPaintDevice()
 QPaintEngine *DxfPaintDevice::paintEngine() const
 {
 	return m_engine;
+}
+
+void DxfPaintDevice::setColor(const QColor &color)
+{
+	m_engine->setColor(color);
+}
+
+void DxfPaintDevice::setOutlineFills(bool outline)
+{
+	m_engine->setOutlineFills(outline);
 }
 
 int DxfPaintDevice::metric(PaintDeviceMetric metric) const

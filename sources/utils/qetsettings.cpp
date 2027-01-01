@@ -760,6 +760,43 @@ namespace QetSettings
 	}
 
 	/**
+	* @brief partNumberSkipContacts
+	* @return whether the Check panel's symbols with no part number leaves
+	* out the contacts linked to their device, whose part numbers are then
+	* all kept on the coil or main function. Off by default: a contact
+	* block may be ordered on its own.
+	*/
+	bool partNumberSkipContacts()
+	{
+		QSettings settings;
+		return settings.value("check_panel/part_number_skip_contacts", false).toBool();
+	}
+
+	void setPartNumberSkipContacts(bool skip)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/part_number_skip_contacts", skip);
+	}
+
+	/**
+	* @brief partNumberOrArticle
+	* @return whether the Check panel takes a symbol with an article number
+	* and no order number as one with a part number. Off by default: the
+	* parts list counts by the order number.
+	*/
+	bool partNumberOrArticle()
+	{
+		QSettings settings;
+		return settings.value("check_panel/part_number_or_article", false).toBool();
+	}
+
+	void setPartNumberOrArticle(bool either)
+	{
+		QSettings settings;
+		settings.setValue("check_panel/part_number_or_article", either);
+	}
+
+	/**
 	* @brief checkWhileDrawing
 	* @return whether the quick checks of the Check panel run a moment
 	* after each edit, the status bar then telling what the edit brought

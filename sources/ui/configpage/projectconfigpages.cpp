@@ -18,6 +18,7 @@
 #include <container/qetcontainer.h>
 #include "projectconfigpages.h"
 
+#include "../../QPropertyUndoCommand/qpropertyundocommand.h"
 #include <autoNum/autonumschemecommand.h>
 #include <autoNum/elementautonumschemecommand.h>
 #include <autoNum/ui/counterwarning.h>
@@ -386,6 +387,18 @@ void ProjectMainConfigPage::applyProjectConf()
 		modified_project = true;
 	}
 
+	const bool one_circuit = m_joined_one_circuit_cb -> isChecked();
+	if (m_project -> joinedTerminalsOneCircuit() != one_circuit) {
+			//One undo step, as from the Project menu
+		auto *undo = new QPropertyUndoCommand(m_project,
+				"joinedTerminalsOneCircuit", !one_circuit, one_circuit);
+		undo -> setText(one_circuit
+				? tr("Make joined terminals one circuit")
+				: tr("Keep the circuits of joined terminals apart"));
+		m_project -> undoStack() -> push(undo);
+		modified_project = true;
+	}
+
 	if (m_project -> terminalSides() != m_terminal_sides_cb -> isChecked()) {
 		m_project -> setTerminalSides(m_terminal_sides_cb -> isChecked());
 		modified_project = true;
@@ -677,7 +690,7 @@ void ProjectMainConfigPage::initWidgets()
 	m_cable_cores_color_kpb -> setObjectName(QStringLiteral("cableCoresColor"));
 	m_strip_label_color_kpb = new KColorButton();
 	m_strip_label_color_kpb -> setObjectName(QStringLiteral("stripLabelColor"));
-	m_strip_label_color_kpb -> setToolTip(tr("Drawn with Project > Show terminal strip labels at their first terminal", "tooltip"));
+	m_strip_label_color_kpb -> setToolTip(tr("Drawn with Project > Wiring rules > Show terminal strip labels at their first terminal", "tooltip"));
 
 		//Placing and linking follow the device types
 	m_follow_device_types_cb = new QCheckBox(tr("Follow device types when placing and linking",
@@ -700,6 +713,15 @@ void ProjectMainConfigPage::initWidgets()
 
 	m_bridges_join_cb = new QCheckBox(tr("Bridges join the circuit", "checkbox label"));
 	m_bridges_join_cb -> setToolTip(tr("Terminals joined by a bridge share one potential: one wire number, and potential-wide edits cross the bridge. Off: a bridge is documentation only.", "tooltip"));
+
+	m_joined_one_circuit_cb = new QCheckBox(
+				tr("Joined terminals are one circuit", "checkbox label"));
+	m_joined_one_circuit_cb -> setObjectName(
+				QStringLiteral("joinedTerminalsOneCircuit"));
+	m_joined_one_circuit_cb -> setToolTip(
+				tr("Symbols joined as one terminal share one potential: one "
+				   "wire number, and potential-wide edits cross from one to "
+				   "the other.", "tooltip"));
 
 	m_terminal_sides_cb = new QCheckBox(tr("Terminals have an internal and an external side", "checkbox label"));
 	m_terminal_sides_cb -> setObjectName(QStringLiteral("terminalSides"));
@@ -829,6 +851,11 @@ void ProjectMainConfigPage::initWidgets()
 				 tr("Symbols with no wire: leave out strip terminals", "checkbox label"));
 	check_option(CheckSettings::Option::UnwiredSkipContacts,
 				 tr("Symbols with no wire: leave out auxiliary contacts", "checkbox label"));
+	check_option(CheckSettings::Option::PartNumberSkipContacts,
+				 tr("Symbols with no part number: leave out contacts linked to their device",
+					"checkbox label"));
+	check_option(CheckSettings::Option::PartNumberOrArticle,
+				 tr("Symbols with no part number: an article number is enough", "checkbox label"));
 		//Each check of the Check panel, on or off for this project (#1878 B8)
 	m_check_rules_label = new QLabel(tr("Checks the Check panel runs on this project:",
 										"label when configuring"));
@@ -1022,6 +1049,7 @@ void ProjectMainConfigPage::initLayout()
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_bridges_join_cb);
+	main_layout0 -> addWidget(m_joined_one_circuit_cb);
 	main_layout0 -> addSpacing(10);
 
 	main_layout0 -> addWidget(m_terminal_sides_cb);
@@ -1214,6 +1242,8 @@ void ProjectMainConfigPage::readValuesFromProject()
 	m_contacts_follow_id_cb -> setChecked(m_project -> contactsFollowId());
 	chained_reports_cb_ -> setChecked(m_project -> chainedReports());
 	m_bridges_join_cb -> setChecked(m_project -> bridgesJoinPotential());
+	m_joined_one_circuit_cb -> setChecked(
+				m_project -> joinedTerminalsOneCircuit());
 	m_terminal_sides_cb -> setChecked(m_project -> terminalSides());
 	if (m_project -> chainedReportsKey() == QETProject::ReportLinkKey::Function) {
 		chained_key_function_rb_ -> setChecked(true);
@@ -1360,6 +1390,7 @@ void ProjectMainConfigPage::adjustReadOnly()
 	m_contacts_follow_id_cb -> setDisabled(is_read_only);
 	chained_reports_cb_ -> setDisabled(is_read_only);
 	m_bridges_join_cb -> setDisabled(is_read_only);
+	m_joined_one_circuit_cb -> setDisabled(is_read_only);
 	m_terminal_sides_cb -> setDisabled(is_read_only);
 	chained_key_gb_ -> setDisabled(is_read_only || !(chained_reports_cb_ -> isChecked()));
 	terminal_label_gb_ -> setDisabled(is_read_only);

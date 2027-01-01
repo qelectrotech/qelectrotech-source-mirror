@@ -34,6 +34,7 @@ from eod_lauf import importieren, archivordner                # noqa: E402
 import eod_zwischen                                            # noqa: E402
 import eplan_grafik as G                                       # noqa: E402
 import eod_symbole as E                                        # noqa: E402
+import wege as W                                                # noqa: E402
 import eplan_einstellungen as EST                               # noqa: E402
 import eplan_bibliothek as BIB                                 # noqa: E402
 import eplan_kontaktspiegel as KS                              # noqa: E402
@@ -602,6 +603,81 @@ def _fortschritt(prozent, schritt):
     """Report the progress to the caller (the progress bar of QElectroTech's import dialog)."""
     if FORTSCHRITT is not None:
         FORTSCHRITT(int(prozent), schritt)
+
+
+def _wegenetz(gr, pid, F, IP, PO, s, endpunkte):
+    """All connection points of page @p pid with their directions, for the wire paths (wege.Netz). endpunkte: keys
+    of all points a connection ends at. Cable cores and wire markers placed on a line have no connection points of
+    their own: they are left out, the line runs on through them."""
+    netz = W.Netz()
+    for typ, tabelle in (("Funktion", F), ("IPoint", IP), ("Potential", PO)):
+        for oid, e in tabelle.items():
+            pr = e["props"]
+            seite = _wert(pr, 60402) if pr else None
+            p = _pos(pr) if seite and seite[1] == pid else None
+            v = gr.variante(E.wert(pr, 0xef4d), E.wert(pr, 0xef4e), E.wert(pr, 0xef4f)) if p else None
+            if not v:
+                continue
+            punkte = [(p[0] + x, p[1] + y, r) for x, y, r in gr.anschluesse(v[0], v[2])]
+            eigene = gr.hat_anschluesse(v[0], v[2])
+            for i, (x, y, r) in enumerate(punkte):
+                schluessel = (_objekt(typ, oid), i)
+                if eigene:
+                    netz.anschluss(schluessel, x, y, r)
+                elif schluessel in endpunkte:          # no stored direction (plug pins ...): reachable from anywhere
+                    for r_ in (1, 2, 4, 8):
+                        netz.anschluss(schluessel, x, y, r_)
+            if typ == "Potential" and len(punkte) > 1:       # connections also run on through the point
+                netz.durchgang((typ, oid), p, punkte)
+    for n, (idx, nr, var, lage) in enumerate(gr.seitensymbole(pid)):
+        v = gr.variante(idx, nr, var)
+        if v:
+            m = (lage[0] / s, lage[1] / s)
+            netz.durchgang(("Symbol", n), m, [(m[0] + x, m[1] + y, r) for x, y, r in gr.anschluesse(v[0], v[2])])
+    return netz
+
+
+def _leiterdaten(draehte, wege_mm, belegt, texte, stat):
+    """Wire number (typed beside the wire), cable, cross-section and colour as data of the QElectroTech wires."""
+    eltern = {}
+
+    def f(x):
+        eltern.setdefault(x, x)
+        while eltern[x] != x:
+            x = eltern[x]
+        return x
+    for _, a, z, _ in draehte:
+        eltern[f(a)] = f(z)
+    netz_text = collections.defaultdict(list)
+    for t in texte:
+        if t.get("art") == "seite":
+            netz_text[t["folio"]].append(t)
+    nummern, bericht = {}, []
+    for folio, wege_ in wege_mm.items():
+        w = {i: (f(draehte[i][1]), p) for i, p in wege_.items() if p}
+        n, konflikte, frei = W.nummern_zuordnen(netz_text.get(folio, []), w,
+                                                lambda s_, h: G.breite_px(s_, G.schrift_px(h)) / K)
+        nummern.update(n)
+        stat["nummer_konflikte"] += len(konflikte)
+        stat["nummer_texte_frei"] += len(frei)
+        bericht += [f"folio {folio + 1}: one wire with different numbers beside it: {', '.join(k)}" for _, k in konflikte]
+        if frei:
+            bericht.append(f"folio {folio + 1}: numbers without a clear wire: {', '.join(sorted(set(frei)))}")
+    for blatt, a, z, r in draehte:
+        ende = a if belegt[a] == 1 else z if belegt[z] == 1 else None
+        kab = (r.get("Verbindungs-BMK (eaf6, Bedeutung unbelegt)") or "").strip("-")
+        werte = {"num": nummern.get(f(a)), "cable": kab, "conductor_section": r.get("31002 Querschnitt/Durchmesser"),
+                 "conductor_color": r.get("31004 Verbindungsfarbe/-nummer")}
+        for k, v in werte.items():
+            if not v:
+                continue
+            if ende is None:
+                stat["leiterdaten_nicht_gesetzt"] += 1
+                continue
+            blatt.ops.append({"op": "set_conductor", "folio": blatt.folio, "element": ende[0].ref,
+                              "terminal": ende[0].an(ende[1]).uuid, "property": k, "value": v, "scope": "wire"})
+            stat["leiter_" + k] += 1
+    BERICHT["leiterdaten_hinweise"] = bericht
 
 
 def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=None, pruefung=None):
@@ -1327,7 +1403,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                 w = roh[idx - 1]
             elif eig == 20029 and 1 <= idx <= len(beschr):
                 w = beschr[idx - 1]                      # EPLAN also prints a leading "\" (\Channel)
-            elif eig == 20038:
+            elif eig in (20036, 20038):                  # 20036: connection designation at a box pin ("24", "+5V")
                 w = " ".join(namen)
             elif eig == 20039:
                 w = " ".join(x for x in beschr if x)
@@ -2304,6 +2380,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         return ""
 
     _fortschritt(82, "graphics")
+    G.PROTOKOLL = []                       # every text put on a sheet, for the wire numbers typed beside the wires
     # free page graphics, symbols without a function (angles, branches ...) and connection definition points
     for pid, b in blatt.items():
         nbn = _kv(PG[pid]["props"], 60011).get("11016") or einst.get("TrDMProject.Frame", "")
@@ -2382,8 +2459,11 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
     # position of 20010
     def ip_name(pr):
         t_ = {str(k_): w_ for k_, i_, w_ in (E.wert(pr, 0xeaf0) or [])}
-        n_ = "".join(t_.get(k_, "") for k_ in ("20012", "20013", "20014"))
-        return n_ or "".join(_kv(pr, 60144).get(k_, "") for k_ in ("20013", "20014")) or "?"
+        # with the subordinate part (20015): "L11.A" and "L11" are two different interruption points
+        def name(q, teile):
+            grund = "".join(q.get(k_, "") for k_ in teile)
+            return grund + ("." + q["20015"] if q.get("20015") else "")
+        return name(t_, ("20012", "20013", "20014")) or name(_kv(pr, 60144), ("20013", "20014")) or "?"
 
     def ip_anzeige(pr):
         fmt_, kv_ = E.wert(pr, 60145), E.wert(pr, 60144)
@@ -2422,7 +2502,24 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         t_seite = einst.get("EsCrossReference.Format.SeparatorForPage", "/")
         t_pfad = einst.get("EsCrossReference.Format.SeparatorBetweenPageAndPath", "/")
         return f"{strukturteil('=', anl, a0)}{strukturteil('+', ort, o0)}{t_seite}{nr}{t_pfad}{pfad_spalte(pid_, x_)}"
-    erste = set()
+    # Arrow direction as EPLAN draws it: variant 0/1/2/3 (4..7 mirrored) = points right/up/left/down. Away from its
+    # wire = outgoing, towards it = incoming. Without a wire: the first of a pair in page order is the outgoing one.
+    # QElectroTech links only an outgoing arrow with an incoming one: the second of a pair takes the other kind.
+    def ip_draht(oid_, pr_):
+        """Side (1 up, 2 right, 4 down, 8 left) on which the wire of the interruption point is; None without a wire."""
+        v_ = gr.variante(E.wert(pr_, 0xef4d), E.wert(pr_, 0xef4e), E.wert(pr_, 0xef4f))
+        pt_ = gr.anschluesse(v_[0], v_[2]) if v_ else []
+        return next((q[2] for i_, q in enumerate(pt_) if nachbarn.get((_objekt("IPoint", oid_), i_))), None)
+
+    def ip_kopf(pr_):
+        return (2, 1, 8, 4)[(E.wert(pr_, 0xef4f) or 0) % 4]
+    ip_gehend = {}
+    for kette in ip_kette.values():
+        for i, t_ in enumerate(kette):
+            pr_ = IP[t_[0]]["props"]
+            draht_ = ip_draht(t_[0], pr_)
+            g_ = i % 2 == 0 if draht_ not in (1, 2, 4, 8) else ip_kopf(pr_) != draht_
+            ip_gehend[t_[0]] = g_ if i % 2 == 0 else not ip_gehend[kette[i - 1][0]]
     for oid, e in IP.items():
         seite, p = _wert(e["props"], 60402), _pos(e["props"])
         if not seite or seite[1] not in blatt or not im_blatt(p):
@@ -2430,13 +2527,17 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         b = blatt[seite[1]]
         n = ip_name(e["props"])
         x, y = _px(p)
-        gehend = n in erste                 # first occurrence = target of the next one (chain across the sheets)
+        gehend = ip_gehend.get(oid, True)
         var_ip = (E.wert(e["props"], 0xef4f) or 0) % 4         # 0 right, 1 top, 2 left, 3 bottom
+        # with a wire the arrow lies along it (also where the pair forces the kind)
+        draht = ip_draht(oid, e["props"])
+        kopf = ip_kopf(e["props"]) if draht not in (1, 2, 4, 8) else (
+            {1: 4, 4: 1, 2: 8, 8: 2}[draht] if gehend else draht)
+        var_ip = {2: 0, 1: 1, 8: 2, 4: 3}[kopf]
         senkrecht = var_ip in (1, 3)
         pfeil = (S.GEHEND_S if gehend else S.KOMMEND_S) if senkrecht else (S.GEHEND if gehend else S.KOMMEND)
-        t = b.setze(pfeil, x, y, anker=0)
+        t = b.setze(pfeil, x, y, anker=0, drehung=180 if var_ip in (1, 2) else 0)
         (plan.quellen if gehend else plan.ziele).append((b.folio, n, t))
-        erste.add(n)
         vip = gr.variante(E.wert(e["props"], 0xef4d), E.wert(e["props"], 0xef4e), E.wert(e["props"], 0xef4f))
         lg_ip = _lagen(gr.textlagen(vip[0], vip[2], e["props"]) if vip else {}, G.textlagen(e["props"]))
         l0 = lg_ip.get((20010, 0))
@@ -2444,7 +2545,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         if l0:
             # text on the open side of the arrow (away from the connected line), readable; spacing as in the
             # symbol. Line upwards -> text below, ends at the arrow (right-aligned in the rotated text) etc.
-            d_ = max(abs(l0[0]), abs(l0[1]), 2.0)
+            d_ = max(abs(l0[0]), abs(l0[1]), 4.8)          # clear of the QET arrow (4 mm long)
             pts_ = gr.anschluesse(vip[0], vip[2]) if vip else []
             benutzt = [i_ for i_ in range(len(pts_)) if nachbarn.get((_objekt("IPoint", oid), i_))] or [0]
             richt = pts_[benutzt[0]][2] if pts_ else (4 if var_ip == 3 else 1 if var_ip == 1 else 2 if var_ip == 0 else 8)
@@ -2500,10 +2601,19 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
             pins[(_objekt("Potential", oid), i_)] = (t, 0)
 
     _fortschritt(88, "connections")
+    texte_protokoll, G.PROTOKOLL = G.PROTOKOLL or [], None
     # connections (only within one sheet; across sheets they run via the arrows)
     gezeichnet = 0
     nicht = collections.Counter()          # reason -> number of connections not drawn
     schon = set()
+    endpunkte_ = set()
+    for r in _csv(out, "Verbindungen_aufgeloest.csv"):
+        for s_ in "AB":
+            try:
+                endpunkte_.add(_ende(r, s_))
+            except ValueError:
+                pass
+    netze, wege_mm, draehte = {}, collections.defaultdict(dict), []      # page -> wege.Netz; folio -> paths; wires
     leiter_standard, leiter_abweichend = {}, []      # folio -> default conductor colour; deviating conductors
     for r in _csv(out, "Verbindungen_aufgeloest.csv"):
         # without a page (Connection.eod without eb2a/60402) = not placed: automatic bridges between partial terminals
@@ -2538,6 +2648,19 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
                     ta.blatt.ops.append({"op": "set_conductor_default", "folio": ta.blatt.folio, "property": "color",
                                          "value": leiter_standard[ta.blatt.folio]})
             ta.blatt.draht(ta, aa, tz, az)
+            pid_ = int(r["seite_id"])
+            if pid_ not in netze:
+                netze[pid_] = _wegenetz(gr, pid_, F, IP, PO, massstab.get(pid_, 1.0), endpunkte_)
+            weg_ = netze[pid_].weg(_ende(r, "A"), _ende(r, "B"))
+            ecken_ = W.ecken_px(weg_, _px, ta.pos(aa), tz.pos(az)) if weg_ else None
+            stat["weg_" + ("unbekannt" if weg_ is None else "nicht_darstellbar" if ecken_ is None else
+                           "gerade" if not ecken_ else "mit_ecken")] += 1
+            if ecken_:
+                ta.blatt.ops.append({"op": "set_conductor_path", "folio": ta.blatt.folio, "from": ta.ref,
+                                     "from_terminal": ta.an(aa).uuid, "to": tz.ref, "to_terminal": tz.an(az).uuid,
+                                     "corners": ecken_})
+            wege_mm[ta.blatt.folio][len(draehte)] = weg_ or []
+            draehte.append((ta.blatt, a, z, r))
             if fb_ != leiter_standard[ta.blatt.folio]:
                 leiter_abweichend.append((ta.blatt, a, z, fb_ or "#000000"))
             schon.add(paar)
@@ -2553,6 +2676,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         lb_.ops.append({"op": "set_conductor", "folio": lb_.folio, "element": ende_[0].ref,
                         "terminal": ende_[0].an(ende_[1]).uuid, "property": "color", "value": lf_})
 
+    _leiterdaten(draehte, wege_mm, belegt_, texte_protokoll, stat)
     _fortschritt(92, "tables")
     # reports from EPLAN as table sheets
     n = 900
@@ -2585,6 +2709,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         "variantensaetze_unlesbar": getattr(gr, "varianten_unlesbar", 0), "anschluesse": len(pins),
         "verbindungen_gezeichnet": gezeichnet, "verbindungen_nicht_gezeichnet": dict(nicht),
         "leiterfarbe_nicht_gesetzt": leiter_ohne_farbe,
+        "leitungswege": {k: v for k, v in stat.items() if k.startswith(("weg_", "leiter", "nummer_"))},
         "seitengrafik_formen": sum(len(v) for v in formen_je_blatt.values()),
         "bilder": sum(len(v) for v in bilder_je_blatt.values()), "bilder_nicht_uebernommen": bilder_nicht,
         "bilder_nicht_uebernommen_dateien": dict(getattr(gr, "bilder_fehlend", {})) | dict(G.BILDER_NICHT_EINGEBETTET),

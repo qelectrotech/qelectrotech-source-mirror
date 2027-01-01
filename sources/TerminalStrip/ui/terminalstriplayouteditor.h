@@ -36,8 +36,8 @@ class PreviewStripItem : public QGraphicsItem
 
 	public:
 		PreviewStripItem (QSharedPointer<TerminalStripLayoutPattern> layout) :
-			m_drawer {QSharedPointer<TerminalStripDrawer::DemoTerminalStrip>{new TerminalStripDrawer::DemoTerminalStrip},
-					 layout}
+			m_strip {new TerminalStripDrawer::DemoTerminalStrip},
+			m_drawer {m_strip, layout}
 		{}
 
 		QRectF boundingRect() const override {
@@ -54,6 +54,7 @@ class PreviewStripItem : public QGraphicsItem
 		}
 
 	private:
+		QSharedPointer<TerminalStripDrawer::DemoTerminalStrip> m_strip;
 		TerminalStripDrawer::TerminalStripDrawer m_drawer;
 	};
 
@@ -81,6 +82,7 @@ class TerminalStripLayoutEditor : public QWidget
     private slots:
         void valueEdited();
         void on_m_display_preview_help_clicked(bool checked);
+		void on_m_xref_label_pb_clicked();
 
 	private:
 		void updateUi();

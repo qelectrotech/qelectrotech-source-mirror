@@ -218,7 +218,7 @@ EdzImportDialog::EdzImportDialog(const QString &target_dir, QWidget *parent) :
 	connect(m_picture, &QCheckBox::toggled, m_picture_warning, &QLabel::setVisible);
 	connect(m_picture, &QCheckBox::toggled, this, &EdzImportDialog::optionsChanged);
 
-	// the same terms, in the same words, as Part import > Import part...
+	// the same terms, in the same words, as File > Import > Import part...
 	auto *terms_label = new QLabel(EplanImportDialog::tr(
 		"Manufacturer data (from the EPLAN Data Portal, a manufacturer's website "
 		"or any other source) is subject to the terms of use of that source. You "

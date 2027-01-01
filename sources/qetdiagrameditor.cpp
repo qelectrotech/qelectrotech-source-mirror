@@ -432,7 +432,7 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	if (m_script_actions.isEmpty()) m_scripts_tool_bar->hide();
 #endif
 		//A bar at each side of the drawing folds its docks away, also
-		//from the Display menu
+		//from Display > Panels
 	auto *fold_right = new DockFold(this, Qt::RightDockWidgetArea);
 	auto *fold_left = new DockFold(this, Qt::LeftDockWidgetArea);
 	fold_right->action()->setData(QStringLiteral("fold_right_docks"));
@@ -450,11 +450,12 @@ QETDiagramEditor::QETDiagramEditor(const QStringList &files, QWidget *parent) :
 	ShortcutManager::instance().registerAction(
 		resource_usage->action(), "diagrameditor.resource_usage",
 		tr("Diagram editors"), QKeySequence());
-	if (auto *display_menu = findChild<QMenu *>(QStringLiteral("display_menu"))) {
-		display_menu->addSeparator();
-		display_menu->addAction(fold_left->action());
-		display_menu->addAction(fold_right->action());
-		display_menu->addAction(resource_usage->action());
+	if (auto *panels_menu = findChild<QMenu *>(QStringLiteral("panels_menu"))) {
+		panels_menu->addSeparator();
+		panels_menu->addAction(fold_left->action());
+		panels_menu->addAction(fold_right->action());
+		panels_menu->addSeparator();
+		panels_menu->addAction(resource_usage->action());
 	}
 #ifdef Q_OS_WASM
 		//A tablet or a phone: the panels of the right side one behind the
@@ -638,7 +639,7 @@ void QETDiagramEditor::setUpDeviceNavigatorDock()
 /**
 	@brief QETDiagramEditor::setUpCheckPanelDock
 	The Check panel (#1878 B1), below the folios, hidden until it is asked
-	for: Project > Check project, or the Display menu.
+	for: Project > Check > Check project, or Display > Panels.
 */
 void QETDiagramEditor::setUpCheckPanelDock()
 {
@@ -1217,6 +1218,31 @@ void QETDiagramEditor::setUpActions()
 		}
 	});
 
+		//The symbols joined as one terminal as one circuit (issue #2136)
+	m_joined_terminals_one_circuit =
+			new QAction(QET::Icons::TerminalStrip,
+			tr("Joined terminals are one circuit"), this);
+	m_joined_terminals_one_circuit->setStatusTip(tr(
+			"Symbols joined as one terminal share one potential: one wire "
+			"number, and potential-wide edits cross from one to the other"));
+	m_joined_terminals_one_circuit->setCheckable(true);
+	ShortcutManager::instance().registerAction(m_joined_terminals_one_circuit,
+			"diagrameditor.joined_terminals_one_circuit",
+			tr("Diagram editors"), QKeySequence());
+	connect(m_joined_terminals_one_circuit, &QAction::triggered,
+			[this](bool on) {
+		if (ProjectView *pv = currentProjectView()) {
+			QETProject *project = pv->project();
+			if (project->joinedTerminalsOneCircuit() == on) return;
+			auto *undo = new QPropertyUndoCommand(project,
+					"joinedTerminalsOneCircuit", !on, on);
+			undo->setText(on ? tr("Make joined terminals one circuit")
+							 : tr("Keep the circuits of joined terminals "
+								  "apart"));
+			project->undoStack()->push(undo);
+		}
+	});
+
 		//Terminals with the same label as one terminal block drawn on
 		//several folios (issue #2136): off by default, joins by hand
 	m_terminals_join_by_label =
@@ -1245,7 +1271,8 @@ void QETDiagramEditor::setUpActions()
 					!on, on));
 			if (on) {
 				for (TerminalStrip *strip : project->terminalStrip()) {
-					JoinTerminalsCommand::pushSameLabelJoins(strip, stack);
+					JoinTerminalsCommand::pushSameLabelJoins(strip, stack,
+							this);
 				}
 			}
 			stack->endMacro();
@@ -1705,7 +1732,7 @@ void QETDiagramEditor::setUpActions()
 			statusBar()->showMessage(skipped > 0
 				? tr("%n PLC channel(s) placed; the other free entries of the card "
 					 "have no symbol for their type: place them from Project > "
-					 "Place a PLC channel...", "", placed)
+					 "Devices and parts > Place a PLC channel...", "", placed)
 				: tr("%n PLC channel(s) placed.", "", placed), 8000);
 		});
 		if (!sequence->start()) {
@@ -2860,35 +2887,12 @@ void QETDiagramEditor::setUpMenu()
 	insertMenu(settings_menu_, menu_affichage);
 	insertMenu(help_menu_, windows_menu);
 
-	// Part import: manufacturer data in EPLAN formats as elements of a collection
-	QMenu *menu_part_import = new QMenu(tr("Part import"), this);
-	menu_part_import->setObjectName(QStringLiteral("part_import_menu"));
-	insertMenu(settings_menu_, menu_part_import);
-	// one entry for every file kind: the dialog tells it by the file
-	QAction *import_part = menu_part_import->addAction(tr("Import part…"));
-	import_part->setObjectName(QStringLiteral("import_part"));
-	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)"));
-	connect(import_part, &QAction::triggered, this, [this]() {
-		EplanImportDialog dialog(this);
-		// the file dialog over the import dialog: cancelled, the import
-		// dialog still offers a folder or a dropped file
-		QTimer::singleShot(0, &dialog, [&dialog]() { dialog.chooseSource(); });
-		if (dialog.exec() == QDialog::Accepted && m_element_collection_widget)
-			m_element_collection_widget->reload();
-	});
-	// all macros of a manufacturer in one download
-	QAction *import_macro_package = menu_part_import->addAction(tr("From a manufacturer macro package (ZIP)…"));
-	import_macro_package->setObjectName(QStringLiteral("import_macro_package"));
-	connect(import_macro_package, &QAction::triggered, this, [this]() {
-		MacroPackageDialog dialog(this);
-		dialog.exec();
-		if (!m_element_collection_widget) return;
-			// a package chosen now: its tab appears in the elements panel
-		m_element_collection_widget->updatePackageTab();
-		if (!dialog.writtenPaths().isEmpty())
-			m_element_collection_widget->reload();
-	});
-
+		//Every import in one place, File > Import: the projects of other
+		//programs first, then the parts which become elements. Part import
+		//had a menu of its own on the menu bar for two entries.
+	QMenu *menu_import = new QMenu(tr("&Import"), this);
+	menu_import->setObjectName(QStringLiteral("import_menu"));
+	menu_import->setIcon(QET::Icons::DocumentOpen);
 	// Cabinet layout: mounting surfaces, DIN rails, ducts and devices drawn
 	// to scale, and their drilling patterns as DXF
 	insertMenu(settings_menu_, new PanelMenu(this));
@@ -2913,7 +2917,7 @@ void QETDiagramEditor::setUpMenu()
 	menu_fichier -> addSeparator();
 #if QT_CONFIG(process)
 		//An sPlan 8 schematic (.spl8, Abacom) drawn anew as a project
-	QAction *import_splan = menu_fichier->addAction(
+	QAction *import_splan = menu_import->addAction(
 		QET::Icons::DocumentOpen, tr("Import sPlan schematic (.spl8)…"));
 	import_splan->setObjectName(QStringLiteral("import_splan"));
 	import_splan->setStatusTip(tr("Reads an sPlan 8 schematic and draws it "
@@ -2937,7 +2941,7 @@ void QETDiagramEditor::setUpMenu()
 		//A WSCAD project (a folder with Database/WSCAD6.db and the
 		//.wsELD pages) as an editable project; the dialog of the sPlan
 		//import in its WSCAD kind
-	QAction *import_wscad = menu_fichier->addAction(
+	QAction *import_wscad = menu_import->addAction(
 		QET::Icons::DocumentOpen, tr("Import WSCAD project…"));
 	import_wscad->setObjectName(QStringLiteral("import_wscad"));
 	import_wscad->setStatusTip(tr("Reads a WSCAD project (schematic pages, "
@@ -2960,12 +2964,12 @@ void QETDiagramEditor::setUpMenu()
 		openAndAddProject(dialog.resultPath());
 	});
 #endif
-	menu_fichier -> addSeparator();
+	menu_import -> addSeparator();
 	//menu_fichier -> addAction(import_diagram);
 #if QT_CONFIG(process)
 		//An EPLAN project archive (.zw1) or export archive (.epdz) as a new
 		//QElectroTech project
-	QAction *import_eplan_project = menu_fichier->addAction(
+	QAction *import_eplan_project = menu_import->addAction(
 		QET::Icons::DocumentOpen, tr("Import EPLAN project (.zw1, .epdz)…"));
 	import_eplan_project->setObjectName(QStringLiteral("import_eplan_project"));
 	import_eplan_project->setStatusTip(tr("Reads an EPLAN project archive or export archive and opens it as a QElectroTech project"));
@@ -2984,7 +2988,7 @@ void QETDiagramEditor::setUpMenu()
 #if defined(QET_HAS_SCRIPTING) && QT_CONFIG(process)
 		//FluidSIM 6 circuits (.circ) as a new project, drawn with own graphics;
 		//the import program writes it through scripting, so only with it
-	QAction *import_fluidsim = menu_fichier->addAction(
+	QAction *import_fluidsim = menu_import->addAction(
 		QET::Icons::DocumentOpen, tr("Import FluidSIM circuit (.circ)…"));
 	import_fluidsim->setObjectName(QStringLiteral("import_fluidsim"));
 	import_fluidsim->setStatusTip(tr("Reads FluidSIM circuits with their parts, wires, links, values and GRAFCET and opens them as a QElectroTech project"));
@@ -2993,6 +2997,32 @@ void QETDiagramEditor::setUpMenu()
 		if (!result.isEmpty()) openAndAddProject(result);
 	});
 #endif
+	menu_import -> addSeparator();
+	// one entry for every file kind: the dialog tells it by the file
+	QAction *import_part = menu_import->addAction(tr("Import part…"));
+	import_part->setObjectName(QStringLiteral("import_part"));
+	import_part->setStatusTip(tr("Builds elements from manufacturer data: a DXF package from the EPLAN Data Portal, a DXF, a part in EPLAN format (.edz), a DWG or an Asset Administration Shell (.aasx)"));
+	connect(import_part, &QAction::triggered, this, [this]() {
+		EplanImportDialog dialog(this);
+		// the file dialog over the import dialog: cancelled, the import
+		// dialog still offers a folder or a dropped file
+		QTimer::singleShot(0, &dialog, [&dialog]() { dialog.chooseSource(); });
+		if (dialog.exec() == QDialog::Accepted && m_element_collection_widget)
+			m_element_collection_widget->reload();
+	});
+	// all macros of a manufacturer in one download
+	QAction *import_macro_package = menu_import->addAction(tr("From a manufacturer macro package (ZIP)…"));
+	import_macro_package->setObjectName(QStringLiteral("import_macro_package"));
+	connect(import_macro_package, &QAction::triggered, this, [this]() {
+		MacroPackageDialog dialog(this);
+		dialog.exec();
+		if (!m_element_collection_widget) return;
+			// a package chosen now: its tab appears in the elements panel
+		m_element_collection_widget->updatePackageTab();
+		if (!dialog.writtenPaths().isEmpty())
+			m_element_collection_widget->reload();
+	});
+	menu_fichier -> addMenu(menu_import);
 	menu_fichier -> addSeparator();
 	menu_fichier -> addAction(m_export_to_images);
 	menu_fichier -> addAction(m_export_to_pdf);
@@ -3017,23 +3047,30 @@ void QETDiagramEditor::setUpMenu()
 	menu_edition -> addAction(m_duplicate);
 	menu_edition -> addAction(m_configure_duplicate);
 	menu_edition -> addSeparator();
-	menu_edition -> addAction(m_insert_last_element);
-	menu_edition -> addAction(m_show_element_picker);
 		//The same actions the "Ajouter" toolbar holds. They were toolbar-only,
 		//which left them unreachable for anyone working without a mouse: a
 		//toolbar button has no key, so text fields, images and every drawing
 		//shape simply could not be added. m_depth_action_group below has
 		//always been in both places; this brings these into line with it.
 		//Tool menus: no radio button in front of each tool (see ToolMenu)
+		//
+		//The Edit menu's Add holds everything put on a sheet: an element,
+		//the last element again and the drawing tools
+		//(#1336 again: the Edit menu had grown back to thirty entries).
+		//The folio's context menu keeps m_add_item_menu, the tools alone,
+		//as it lists the two insert entries beside it.
 	m_add_item_menu = new ToolMenu(tr("&Add"), menu_edition);
-	menu_edition -> addMenu(m_add_item_menu);
 	m_add_item_menu -> setIcon(QET::Icons::Add);
 	m_add_item_menu -> addActions(m_add_item_actions_group.actions());
-	QMenu *tape_menu = new ToolMenu(tr("Tape measure"), menu_edition);
-	tape_menu -> setIcon(QET::Icons::DimensionLinear);
-	menu_edition -> addMenu(tape_menu);
-	tape_menu -> addAction(m_add_dimension_linear);
-	tape_menu -> addAction(m_add_dimension_chain);
+	QMenu *edit_add_menu = new ToolMenu(tr("&Add"), menu_edition);
+	edit_add_menu -> setIcon(QET::Icons::Add);
+	menu_edition -> addMenu(edit_add_menu);
+	edit_add_menu -> addAction(m_show_element_picker);
+	edit_add_menu -> addAction(m_insert_last_element);
+	edit_add_menu -> addSeparator();
+		//The tape measure's two dimensions are among these tools: the
+		//"Tape measure" submenu which repeated them has gone
+	edit_add_menu -> addActions(m_add_item_actions_group.actions());
 	menu_edition -> addSeparator();
 		//The menu had grown to over forty entries and no longer fitted on a
 		//laptop screen (issue #1336). Whole families now sit one level down,
@@ -3067,12 +3104,12 @@ void QETDiagramEditor::setUpMenu()
 	symbols_menu -> addAction(m_show_as_dot);
 	symbols_menu -> addAction(m_find_element);
 	symbols_menu -> addAction(m_contact_display);
-	QMenu *circuits_menu = menu_edition -> addMenu(QET::Icons::Element, tr("Circuit types"));
-	circuits_menu -> addAction(m_make_circuit_type);
-	circuits_menu -> addAction(m_insert_circuit_instance);
-	circuits_menu -> addAction(m_detach_circuit_instance);
-	circuits_menu -> addSeparator();
-	circuits_menu -> addAction(m_edit_circuit_types);
+		//Circuit types are symbols drawn once and used many times
+	symbols_menu -> addSeparator();
+	symbols_menu -> addAction(m_make_circuit_type);
+	symbols_menu -> addAction(m_insert_circuit_instance);
+	symbols_menu -> addAction(m_detach_circuit_instance);
+	symbols_menu -> addAction(m_edit_circuit_types);
 	QMenu *group_menu = menu_edition -> addMenu(QET::Icons::textGroup, tr("Group", "fr: Grouper"));
 	group_menu -> addAction(m_group_selection);
 	group_menu -> addAction(m_ungroup_selection);
@@ -3102,75 +3139,92 @@ void QETDiagramEditor::setUpMenu()
 	QMenu *depth_menu = menu_edition -> addMenu(QET::Icons::BringForward, tr("Depth"));
 	depth_menu -> addActions(m_depth_action_group->actions());
 	menu_edition -> addSeparator();
-	menu_edition -> addAction(m_find);
-	menu_edition -> addAction(m_jump_to_element);
-	menu_edition -> addAction(m_command_search);
-	menu_edition -> addSeparator();
-	menu_edition -> addAction(m_show_shortcut_bar);
-	menu_edition -> addAction(m_repeat_last_command);
+		//Finding things on the sheets, and finding and repeating commands
+	QMenu *search_menu = menu_edition -> addMenu(QET::Icons::ZoomDraw, tr("Search"));
+	search_menu -> addAction(m_find);
+	search_menu -> addAction(m_jump_to_element);
+	search_menu -> addSeparator();
+	search_menu -> addAction(m_command_search);
+	search_menu -> addAction(m_show_shortcut_bar);
+	search_menu -> addAction(m_repeat_last_command);
 
 	// menu Projet
+		//Thirty-eight entries had grown into a menu two columns wide that
+		//covered the screen. Families now sit one level down, as in the
+		//Edit menu (#1336); every action and its shortcut is unchanged.
 	menu_project -> addAction(m_project_edit_properties);
 	menu_project -> addAction(m_project_history);
-	WireNumberPatternDialog::addMenu(this, menu_project);
-	menu_project -> addAction(m_auto_conductor);
-		//Sits beside m_auto_conductor, the setting it pairs with. It was
-		//toolbar-only and so had no keyboard route at all.
-	menu_project -> addAction(m_auto_break_conductor);
-	menu_project -> addAction(m_live_auto_connect);
-	menu_project -> addAction(m_connect_aligned);
-	menu_project -> addAction(m_terminal_strip_labels);
-	menu_project -> addAction(m_terminal_strip_bridges);
-	menu_project -> addAction(m_bridges_join_potential);
-	menu_project -> addAction(m_terminals_join_by_label);
+	menu_project -> addAction(m_project_languages);
 	menu_project -> addSeparator();
 	menu_project -> addAction(m_project_add_diagram);
 	menu_project -> addAction(m_remove_diagram_from_project);
 	menu_project -> addAction(m_clean_project);
-	menu_project->addAction(m_find_duplicate_labels);
-	menu_project->addAction(m_check_potentials);
-	menu_project->addAction(m_check_open_wire_ends);
-	menu_project->addAction(m_device_types);
-	menu_project->addAction(m_check_device_types);
-	menu_project->addAction(m_manage_material_list);
-	menu_project->addAction(m_part_types);
-	menu_project->addAction(m_place_plc_channel);
-		//Every check above at once, in the Check panel
-	menu_project->addAction(m_check_project);
-	menu_project->addAction(m_project_languages);
 	menu_project -> addSeparator();
-	menu_project -> addAction(m_csv_export);
-	menu_project -> addAction(m_export_cable_list);
+		//The project's settings for how wires and terminals join
+	QMenu *wiring_menu = menu_project -> addMenu(QET::Icons::Autoconnect, tr("Wiring rules"));
+	wiring_menu -> addAction(m_auto_conductor);
+		//Sits beside m_auto_conductor, the setting it pairs with. It was
+		//toolbar-only and so had no keyboard route at all.
+	wiring_menu -> addAction(m_auto_break_conductor);
+	wiring_menu -> addAction(m_live_auto_connect);
+	wiring_menu -> addAction(m_connect_aligned);
+	wiring_menu -> addSeparator();
+	wiring_menu -> addAction(m_terminal_strip_labels);
+	wiring_menu -> addAction(m_terminal_strip_bridges);
+	wiring_menu -> addAction(m_bridges_join_potential);
+	wiring_menu -> addAction(m_terminals_join_by_label);
+	wiring_menu -> addAction(m_joined_terminals_one_circuit);
+		//Every check at once in the Check panel, then each on its own
+	QMenu *check_menu = menu_project -> addMenu(tr("Check"));
+	check_menu -> addAction(m_check_project);
+	check_menu -> addSeparator();
+	check_menu -> addAction(m_find_duplicate_labels);
+	check_menu -> addAction(m_check_potentials);
+	check_menu -> addAction(m_check_open_wire_ends);
+	check_menu -> addAction(m_check_device_types);
+	QMenu *parts_menu = menu_project -> addMenu(tr("Devices and parts"));
+	parts_menu -> addAction(m_device_types);
+	parts_menu -> addAction(m_part_types);
+	parts_menu -> addAction(m_manage_material_list);
+	parts_menu -> addAction(m_place_plc_channel);
+	QMenu *symbols_update_menu = menu_project -> addMenu(QET::Icons::ViewRefresh, tr("Update symbols"));
+	symbols_update_menu -> addAction(m_reload_element_drawings);
+	symbols_update_menu -> addAction(m_update_elements_from_collections);
+	symbols_update_menu -> addAction(m_reset_symbol_texts);
+	menu_project -> addSeparator();
+	menu_project -> addAction(m_layers);
+	menu_project -> addAction(m_plants_locations);
+	menu_project -> addAction(m_reports);
+	menu_project -> addAction(m_project_wiring_list_view);
+		//The CSV and the other file exports of the project's lists
+	QMenu *export_menu = menu_project -> addMenu(QET::Icons::DocumentExport, tr("Export lists"));
+	export_menu -> addAction(m_csv_export);
+	export_menu -> addAction(m_export_cable_list);
 		//The terminal list export sits with the other CSV exports
 		//too: a person looking for it looks where the cable list
 		//export is, not in the menu which makes the table
-	menu_project -> addAction(m_export_terminal_list);
-	menu_project -> addAction(m_project_export_conductor_num);
-	menu_project -> addAction(m_project_export_label_lists);
-	menu_project -> addAction(m_project_export_wiring_list);
-	menu_project -> addAction(m_project_wiring_list_view);
-	menu_project -> addAction(m_layers);
-	menu_project -> addAction(m_reports);
-	menu_project -> addAction(m_plants_locations);
-	menu_project -> addAction(m_reload_element_drawings);
-	menu_project -> addAction(m_update_elements_from_collections);
-	menu_project -> addAction(m_reset_symbol_texts);
+	export_menu -> addAction(m_export_terminal_list);
+	export_menu -> addAction(m_project_export_conductor_num);
+	export_menu -> addAction(m_project_export_label_lists);
+	export_menu -> addAction(m_project_export_wiring_list);
+#ifdef QET_EXPORT_PROJECT_DB
+	export_menu -> addSeparator();
+	export_menu -> addAction(m_export_project_db);
+#endif
 #ifdef QET_HAS_SCRIPTING
+	menu_project -> addSeparator();
 	m_scripts_menu = menu_project -> addMenu(tr("Scripts"));
 	rebuildScriptActions();
 	connect(&ScriptLibrary::instance(), &ScriptLibrary::changed,
 		this, &QETDiagramEditor::rebuildScriptActions);
 	AssistantInfo::watch();
 #endif
-#ifdef QET_EXPORT_PROJECT_DB
-	menu_project -> addSeparator();
-	menu_project -> addAction(m_export_project_db);
-#endif
 
 	// menu Numbering
 		//Everything the project numbers sits here together: the
 		//terminals have come out of the project menu, the cables are
-		//the new one
+		//the new one, and the wires by a pattern
+	WireNumberPatternDialog::addMenu(this, menu_numbering);
 	menu_numbering -> addAction(m_terminal_numbering);
 	menu_numbering -> addAction(m_cable_numbering);
 
@@ -3227,24 +3281,32 @@ void QETDiagramEditor::setUpMenu()
 	menu_affichage -> addSeparator();
 	menu_affichage -> addAction(m_draw_grid);
 	menu_affichage -> addAction(m_grid_snap);
-	menu_affichage -> addMenu(m_grid_step_menu);
-	menu_affichage -> addAction(m_crosshair);
-	menu_affichage -> addMenu(m_text_grid_menu);
-	menu_affichage -> addAction(m_draw_guides);
+		//The rest of the grid and the drawing aids, one level down: the
+		//menu had grown taller than a laptop screen
+	QMenu *grid_menu = menu_affichage -> addMenu(tr("Grid and guides"));
+	grid_menu -> addMenu(m_grid_step_menu);
+	grid_menu -> addMenu(m_text_grid_menu);
+	grid_menu -> addSeparator();
+	grid_menu -> addAction(m_crosshair);
+	grid_menu -> addAction(m_draw_guides);
 	menu_affichage -> addAction(m_cell_rulers);
 	menu_affichage -> addAction(m_cell_lines);
 	menu_affichage -> addAction(m_revision_changes);
 	menu_affichage -> addMenu(m_shown_kinds_menu);
 	menu_affichage -> addMenu(m_background_color_button->menu());
 	menu_affichage -> addAction(m_background_color_button->darkModeAction());
+		//The panels, and the folding of the docks added in the
+		//constructor
+	QMenu *panels_menu = menu_affichage -> addMenu(tr("Panels"));
+	panels_menu -> setObjectName(QStringLiteral("panels_menu"));
 	if (m_device_navigator_dock) {
-		menu_affichage -> addAction(m_device_navigator_dock->toggleViewAction());
+		panels_menu -> addAction(m_device_navigator_dock->toggleViewAction());
 	}
 	if (m_check_panel_dock) {
-		menu_affichage -> addAction(m_check_panel_dock->toggleViewAction());
+		panels_menu -> addAction(m_check_panel_dock->toggleViewAction());
 	}
 	if (m_cabinet_layout_dock) {
-		menu_affichage -> addAction(m_cabinet_layout_dock->toggleViewAction());
+		panels_menu -> addAction(m_cabinet_layout_dock->toggleViewAction());
 	}
 	menu_affichage -> addSeparator();
 	menu_affichage -> addActions(m_zoom_actions_group.actions());
@@ -5523,6 +5585,9 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminals_join_by_label -> setEnabled (true);
 		m_terminals_join_by_label -> setChecked (
 				pv -> project() -> terminalsJoinByLabel());
+		m_joined_terminals_one_circuit -> setEnabled (true);
+		m_joined_terminals_one_circuit -> setChecked (
+				pv -> project() -> joinedTerminalsOneCircuit());
 	}
 	else
 	{
@@ -5531,6 +5596,7 @@ void QETDiagramEditor::slot_updateModeActions()
 		m_terminal_strip_bridges -> setDisabled(true);
 		m_bridges_join_potential -> setDisabled(true);
 		m_terminals_join_by_label -> setDisabled(true);
+		m_joined_terminals_one_circuit -> setDisabled(true);
 		m_auto_break_conductor -> setDisabled(true);
 		m_live_auto_connect -> setChecked(false);
 		m_connect_aligned -> setDisabled(true);

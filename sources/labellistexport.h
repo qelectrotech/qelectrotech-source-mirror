@@ -52,7 +52,7 @@ namespace LabelListExport
 
 /**
 	@brief The LabelListExportDialog class
-	Project > Export labels for printing: pick a list, see how many
+	Project > Export lists > Export labels for printing: pick a list, see how many
 	labels it has, save it as CSV.
 */
 class LabelListExportDialog : public QDialog

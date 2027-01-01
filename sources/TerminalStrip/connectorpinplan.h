@@ -20,6 +20,7 @@
 
 #include <QList>
 #include <QPair>
+#include <QPointer>
 #include <QSharedPointer>
 #include <QString>
 #include <QStringList>
@@ -56,6 +57,9 @@ namespace ConnectorPinPlan
 		QString label;          ///< what the plan writes: X1:L1
 		bool spare = false;     ///< a free pin of the device type, drawn nowhere
 		QString xref;           ///< where the pin is drawn, when it is not a terminal of a strip; "Spare" for a spare row
+			///The symbol which draws the pin, when it is not a terminal of a
+			///strip; none for a spare row
+		QPointer<Element> symbol;
 			///The wires on the pin, when it is not a terminal of a strip: what the
 			///other end is called, and what the wire is made of
 		QList<QPair<QString, QStringList>> wires;
