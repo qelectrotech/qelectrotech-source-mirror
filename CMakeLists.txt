@@ -229,14 +229,21 @@ if(EMSCRIPTEN)
 endif()
 if(DEFINED QT_FEATURE_process AND NOT QT_FEATURE_process)
     # No QProcess in this Qt (WebAssembly): the imports that run a Python
-    # program are left out, and their File menu entries with them.
+    # program are left out, and their File menu entries with them, and
+    # the MCP server, which starts a second QElectroTech.
     list(REMOVE_ITEM QET_SRC_FILES
         ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.cpp
         ${QET_DIR}/sources/import/eplanproject/eplanprojectimportdialog.h
         ${QET_DIR}/sources/import/fluidsim/fluidsimimport.cpp
         ${QET_DIR}/sources/import/fluidsim/fluidsimimport.h
         ${QET_DIR}/sources/import/splan/splanimportdialog.cpp
-        ${QET_DIR}/sources/import/splan/splanimportdialog.h)
+        ${QET_DIR}/sources/import/splan/splanimportdialog.h
+        ${QET_DIR}/sources/mcp/mcpserver.cpp
+        ${QET_DIR}/sources/mcp/mcpserver.h
+        ${QET_DIR}/sources/mcp/mcpworker.cpp
+        ${QET_DIR}/sources/mcp/mcpworker.h
+        ${QET_DIR}/sources/mcp/mcpworkspace.cpp
+        ${QET_DIR}/sources/mcp/mcpworkspace.h)
 endif()
 add_library(
     ${PROJECT_NAME}_objects

@@ -33,7 +33,7 @@
 */
 class tst_mcpserver : public QObject
 {
-	Q_OBJECT
+		Q_OBJECT
 
 	private:
 		QTemporaryDir m_dir;
@@ -47,11 +47,18 @@ class tst_mcpserver : public QObject
 		{
 			return QJsonDocument::fromJson(s.reply(line)).object();
 		}
-		static const QJsonObject call(McpServer &s, const QString &tool, const QJsonObject &arguments)
+		static const QJsonObject call(
+				McpServer &s, const QString &tool, const QJsonObject &arguments)
 		{
-			return send(s, QJsonDocument(QJsonObject{{"jsonrpc", "2.0"}, {"id", 1},
-				{"method", "tools/call"}, {"params", QJsonObject{{"name", tool},
-				{"arguments", arguments}}}}).toJson(QJsonDocument::Compact))["result"].toObject();
+			return send(s,
+					QJsonDocument(
+							QJsonObject{{"jsonrpc", "2.0"}, {"id", 1},
+									{"method", "tools/call"},
+									{"params",
+											QJsonObject{{"name", tool},
+													{"arguments", arguments}}}})
+							.toJson(QJsonDocument::Compact))["result"]
+					.toObject();
 		}
 		static QString text(const QJsonObject &result)
 		{
@@ -69,8 +76,13 @@ class tst_mcpserver : public QObject
 		}
 		void liveInfo(const QString &socket)
 		{
-			write(m_ws + "/info.json", QJsonDocument(QJsonObject{{"running", true},
-				{"live", QJsonObject{{"socket", socket}, {"token", "secret"}, {"pid", 7}}}}).toJson());
+			write(m_ws + "/info.json",
+					QJsonDocument(
+							QJsonObject{{"running", true},
+									{"live", QJsonObject{{"socket", socket},
+													 {"token", "secret"},
+													 {"pid", 7}}}})
+							.toJson());
 			qputenv("QET_MCP_INFO_FILE", (m_ws + "/info.json").toUtf8());
 		}
 
@@ -105,9 +117,9 @@ class tst_mcpserver : public QObject
 			QTest::addColumn<QByteArray>("line");
 			QTest::newRow("empty") << QByteArray("  ");
 			QTest::newRow("notification") << QByteArray(
-				R"({"jsonrpc":"2.0","method":"notifications/initialized"})");
+					R"({"jsonrpc":"2.0","method":"notifications/initialized"})");
 			QTest::newRow("call without an id") << QByteArray(
-				R"({"jsonrpc":"2.0","method":"tools/call","params":{"name":"qet_about"}})");
+					R"({"jsonrpc":"2.0","method":"tools/call","params":{"name":"qet_about"}})");
 		}
 		void unanswered()
 		{
@@ -121,19 +133,29 @@ class tst_mcpserver : public QObject
 			QTest::addColumn<QByteArray>("line");
 			QTest::addColumn<int>("code");
 			QTest::newRow("not JSON") << QByteArray("{nonsense") << -32700;
-			QTest::newRow("not UTF-8") << QByteArray("{\"id\":1,\"method\":\"\xff\"}") << -32700;
+			QTest::newRow("not UTF-8")
+					<< QByteArray("{\"id\":1,\"method\":\"\xff\"}") << -32700;
 			QTest::newRow("very deep") << QByteArray(100000, '[') << -32700;
 			QTest::newRow("a list") << QByteArray("[1]") << -32600;
-			QTest::newRow("params a list") << QByteArray(
-				R"({"id":1,"method":"tools/call","params":[1]})") << -32602;
-			QTest::newRow("arguments a list") << QByteArray(
-				R"({"id":1,"method":"tools/call","params":{"name":"qet_about","arguments":[1]}})")
-				<< -32602;
-			QTest::newRow("unknown method") << QByteArray(R"({"id":1,"method":"no/such"})") << -32601;
-			QTest::newRow("unknown tool") << QByteArray(
-				R"({"id":1,"method":"tools/call","params":{"name":"rm"}})") << -32602;
-			QTest::newRow("unknown version") << QByteArray(R"({"id":1,"method":"tools/list","params":)"
-				R"({"_meta":{"io.modelcontextprotocol/protocolVersion":"2030-01-01"}}})") << -32022;
+			QTest::newRow("params a list")
+					<< QByteArray(
+							   R"({"id":1,"method":"tools/call","params":[1]})")
+					<< -32602;
+			QTest::newRow("arguments a list")
+					<< QByteArray(
+							   R"({"id":1,"method":"tools/call","params":{"name":"qet_about","arguments":[1]}})")
+					<< -32602;
+			QTest::newRow("unknown method")
+					<< QByteArray(R"({"id":1,"method":"no/such"})") << -32601;
+			QTest::newRow("unknown tool")
+					<< QByteArray(
+							   R"({"id":1,"method":"tools/call","params":{"name":"rm"}})")
+					<< -32602;
+			QTest::newRow("unknown version")
+					<< QByteArray(
+							   R"({"id":1,"method":"tools/list","params":)"
+							   R"({"_meta":{"io.modelcontextprotocol/protocolVersion":"2030-01-01"}}})")
+					<< -32022;
 		}
 		void errors()
 		{
@@ -141,29 +163,44 @@ class tst_mcpserver : public QObject
 			QFETCH(int, code);
 			McpServer s = server();
 			QCOMPARE(send(s, line)["error"]["code"].toInt(), code);
-			QVERIFY(send(s, R"({"id":"a","method":"ping"})").contains("result"));
+			QVERIFY(send(s, R"({"id":"a","method":"ping"})")
+							.contains("result"));
 		}
 
 		void initialize()
 		{
 			McpServer s = server();
-			QJsonValue r = send(s, R"({"id":1,"method":"initialize","params":)"
-						R"({"protocolVersion":"2024-11-05"}})")["result"];
+			QJsonValue r =
+					send(s, R"({"id":1,"method":"initialize","params":)"
+							R"({"protocolVersion":"2024-11-05"}})")["result"];
 			QCOMPARE(r["protocolVersion"].toString(), QString("2024-11-05"));
-			QVERIFY(r["instructions"].toString().contains("QElectroTech"));
+			// says which tools it does not have
+			QVERIFY(r["instructions"]
+							.toString()
+							.section('\n', 0, 0)
+							.contains("qet_edit"));
+			QVERIFY(!r["instructions"]
+							.toString()
+							.section('\n', 0, 0)
+							.contains("qet_query"));
 			// Not agreed on through initialize: it has none
-			r = send(s, R"({"id":1,"method":"initialize","params":{"protocolVersion":"2026-07-28"}})")["result"];
+			r = send(s,
+					R"({"id":1,"method":"initialize","params":{"protocolVersion":"2026-07-28"}})")
+					["result"];
 			QCOMPARE(r["protocolVersion"].toString(), QString("2025-06-18"));
 		}
 
 		void everyToolIsDescribed()
 		{
 			McpServer s = server();
-			const QJsonArray tools = send(s, R"({"id":1,"method":"tools/list"})")["result"]["tools"].toArray();
+			const QJsonArray tools = send(
+					s, R"({"id":1,"method":"tools/list"})")["result"]["tools"]
+											 .toArray();
 			QCOMPARE(tools.size(), 18);
 			for (const QJsonValue &tool : tools) {
 				QVERIFY(!tool["description"].toString().isEmpty());
-				QCOMPARE(tool["inputSchema"]["type"].toString(), QString("object"));
+				QCOMPARE(tool["inputSchema"]["type"].toString(),
+						QString("object"));
 			}
 		}
 
@@ -177,12 +214,16 @@ class tst_mcpserver : public QObject
 			QTest::newRow("not there yet") << "/sub/new.qet" << true;
 			QTest::newRow("up and back") << "/sub/../good.qet" << true;
 			QTest::newRow("up and out") << "/../ws-other/secret.qet" << false;
-			QTest::newRow("name begins the same") << "-other/secret.qet" << false;
+			QTest::newRow("name begins the same")
+					<< "-other/secret.qet" << false;
 #ifndef Q_OS_WIN
 			QTest::newRow("link out") << "/link_out.qet" << false;
-			QTest::newRow("link to a file not there") << "/dangling.qet" << false;
-			QTest::newRow("through a linked folder") << "/folder/secret.qet" << false;
-			QTest::newRow("up from a linked folder") << "/folder/../ws-other/secret.qet" << false;
+			QTest::newRow("link to a file not there")
+					<< "/dangling.qet" << false;
+			QTest::newRow("through a linked folder")
+					<< "/folder/secret.qet" << false;
+			QTest::newRow("up from a linked folder")
+					<< "/folder/../ws-other/secret.qet" << false;
 			QTest::newRow("link of a link") << "/twice.qet" << false;
 			QTest::newRow("link inside") << "/link_in.qet" << true;
 			QTest::newRow("circle") << "/circle" << false;
@@ -201,48 +242,64 @@ class tst_mcpserver : public QObject
 			QFETCH(QString, path);
 			QFETCH(bool, allowed);
 			QCOMPARE(McpWorkspace::isWithin(McpWorkspace::resolve(m_ws + path),
-							McpWorkspace::roots()), allowed);
+							 McpWorkspace::roots()),
+					allowed);
 
 			// and the tools ask: nothing is written outside
 			McpServer s = server();
-			const QJsonObject r = call(s, "qet_export", {{"project", m_ws + "/good.qet"},
-				{"format", "info"}, {"output", m_ws + path}, {"overwrite", true}});
+			const QJsonObject r = call(s, "qet_export",
+					{{"project", m_ws + "/good.qet"}, {"format", "info"},
+							{"output", m_ws + path}, {"overwrite", true}});
 			QCOMPARE(r["isError"].toBool(), !allowed);
 			QVERIFY(!QFile::exists(m_ws + "-other/new.qet"));
 		}
 
 		void workspaceIsTheStartFolderUnlessSet()
 		{
-			for (const QByteArray &value : {QByteArray(), QByteArray(" "), QByteArray(1, QDir::listSeparator().toLatin1())}) {
+			for (const QByteArray &value : {QByteArray(), QByteArray(" "),
+						 QByteArray(1, QDir::listSeparator().toLatin1())}) {
 				qputenv("QET_MCP_WORKSPACE", value);
 				QCOMPARE(McpWorkspace::roots(),
-					 QStringList{QFileInfo(QDir::currentPath()).canonicalFilePath()});
+						QStringList{QFileInfo(QDir::currentPath())
+										.canonicalFilePath()});
 			}
 		}
 
 		void existingFileIsKept()
 		{
 			McpServer s = server();
-			const QJsonObject arguments {{"project", m_ws + "/good.qet"}, {"format", "info"},
-				{"output", m_ws + "/crash.qet"}};
-			QVERIFY(text(call(s, "qet_export", arguments)).contains("already exists"));
-			QVERIFY(text(call(s, "qet_live_save_project", {{"path", m_ws + "/crash.qet"},
-				{"overwrite", true}})).contains("already exists"));
+			const QJsonObject arguments{{"project", m_ws + "/good.qet"},
+					{"format", "info"}, {"output", m_ws + "/crash.qet"}};
+			QVERIFY(text(call(s, "qet_export", arguments))
+							.contains("already exists"));
+			QVERIFY(text(call(s, "qet_live_save_project",
+								 {{"path", m_ws + "/crash.qet"},
+										 {"overwrite", true}}))
+							.contains("already exists"));
 		}
 
 		void noOtherProgram()
 		{
 			McpServer s = server();
-			QVERIFY(call(s, "qet_query", {{"project", m_ws + "/good.qet"},
-				{"binary", "/bin/true"}})["isError"].toBool());
+			QVERIFY(call(s, "qet_query",
+					{{"project", m_ws + "/good.qet"},
+							{"binary", "/bin/true"}})["isError"]
+							.toBool());
 		}
 
 		void argumentTypes()
 		{
 			McpServer s = server();
-			QCOMPARE(text(call(s, "qet_query", {})), QString("'project' is required"));
-			QVERIFY(text(call(s, "qet_query", {{"project", 5}})).contains("type string"));
-			QVERIFY(text(call(s, "qet_live_show_folio", {{"folio", 1.5}})).contains("type integer"));
+			QCOMPARE(text(call(s, "qet_query", {})),
+					QString("'project' is required"));
+			QVERIFY(text(call(s, "qet_query", {{"project", 5}}))
+							.contains("type string"));
+			QVERIFY(text(call(s, "qet_live_show_folio", {{"folio", 1.5}}))
+							.contains("type integer"));
+			QVERIFY(text(call(s, "qet_query",
+								 {{"project", m_ws + "/good.qet"},
+										 {"elements_dir", m_ws + "/none"}}))
+							.contains("no such elements"));
 		}
 
 		// --------------------------------------- the QElectroTech it starts
@@ -250,12 +307,30 @@ class tst_mcpserver : public QObject
 		void query()
 		{
 			McpServer s = server();
-			const QJsonObject a = answer(call(s, "qet_query", {{"project", m_ws + "/good.qet"},
-				{"sql", "SELECT 'é\"\\'"}}));
+			const QJsonObject a = answer(call(s, "qet_query",
+					{{"project", m_ws + "/good.qet"},
+							{"sql", "SELECT 'é\"\\'"}}));
 			QVERIFY2(a["ok"].toBool(), qPrintable(a["stderr"].toString()));
 			QCOMPARE(a["row_count"].toInt(), 1);
 			// the query reached the script whole
-			QVERIFY(a["rows"][0]["script"].toString().contains(R"(["SELECT 'é\"\\'"])"));
+			QVERIFY(a["rows"][0]["script"].toString().contains(
+					R"(["SELECT 'é\"\\'"])"));
+		}
+
+		/// The collection a call names comes before the server's own
+		void elementsDir()
+		{
+			McpServer s({QCoreApplication::applicationFilePath(),
+					{"--common-elements-dir=/a", "--lang-dir=/b"}, {}});
+			QJsonObject arguments{{"project", m_ws + "/good.qet"}};
+			QCOMPARE(answer(call(s, "qet_query", arguments))["rows"][0]["args"]
+							 .toString(),
+					QString("--common-elements-dir=/a --lang-dir=/b "
+							"--mcp-worker"));
+			arguments["elements_dir"] = m_ws + "/sub";
+			QCOMPARE(answer(call(s, "qet_query", arguments))["rows"][0]["args"]
+							 .toString(),
+					QString("--lang-dir=/b --mcp-worker"));
 		}
 
 		void onlyReading_data()
@@ -270,14 +345,21 @@ class tst_mcpserver : public QObject
 		{
 			QFETCH(QString, sql);
 			McpServer s = server();
-			QVERIFY(text(call(s, "qet_query", {{"project", m_ws + "/good.qet"}, {"sql", sql}}))
-				.contains("only read-only"));
+			QVERIFY(text(
+					call(s, "qet_query",
+							{{"project", m_ws + "/good.qet"}, {"sql", sql}}))
+							.contains("only read-only"));
 		}
 
 		void crashCostsOneCall()
 		{
 			McpServer s = server();
-			QJsonObject a = answer(call(s, "qet_query", {{"project", m_ws + "/crash.qet"}}));
+			// by a process that had already answered one: still asked once
+			call(s, "qet_query", {{"project", m_ws + "/good.qet"}});
+			QFile::remove(m_ws + "/asked.txt");
+			QJsonObject a = answer(
+					call(s, "qet_query", {{"project", m_ws + "/crash.qet"}}));
+			QCOMPARE(QFileInfo(m_ws + "/asked.txt").size(), 1);
 			QCOMPARE(a["ok"].toBool(true), false);
 			QVERIFY(a["hint"].toString().contains("stopped unexpectedly"));
 			a = answer(call(s, "qet_query", {{"project", m_ws + "/good.qet"}}));
@@ -288,14 +370,19 @@ class tst_mcpserver : public QObject
 		void crashBetweenCalls()
 		{
 			McpServer s = server();
-			QVERIFY(answer(call(s, "qet_query", {{"project", m_ws + "/later.qet"}}))["ok"].toBool());
-			QVERIFY(answer(call(s, "qet_query", {{"project", m_ws + "/good.qet"}}))["ok"].toBool());
+			QVERIFY(answer(call(
+					s, "qet_query", {{"project", m_ws + "/later.qet"}}))["ok"]
+							.toBool());
+			QVERIFY(answer(call(
+					s, "qet_query", {{"project", m_ws + "/good.qet"}}))["ok"]
+							.toBool());
 		}
 
 		void endlessLoopIsStopped()
 		{
 			McpServer s = server();
-			QJsonObject a = answer(call(s, "qet_query", {{"project", m_ws + "/hang.qet"}, {"timeout", 1}}));
+			QJsonObject a = answer(call(s, "qet_query",
+					{{"project", m_ws + "/hang.qet"}, {"timeout", 1}}));
 			QVERIFY(a["timed_out"].toBool());
 			a = answer(call(s, "qet_query", {{"project", m_ws + "/good.qet"}}));
 			QVERIFY(a["ok"].toBool());
@@ -304,16 +391,20 @@ class tst_mcpserver : public QObject
 		void printingIsNotAnAnswer()
 		{
 			McpServer s = server();
-			QVERIFY(answer(call(s, "qet_query", {{"project", m_ws + "/noise.qet"}}))["ok"].toBool());
+			QVERIFY(answer(call(
+					s, "qet_query", {{"project", m_ws + "/noise.qet"}}))["ok"]
+							.toBool());
 		}
 
 		void exportRuns()
 		{
 			McpServer s = server();
-			auto run = [&](const QString &project, const QJsonObject &more = {}) {
-				QJsonObject a {{"project", m_ws + project}, {"format", "pdf"},
-					{"output", m_ws + "/out.pdf"}, {"overwrite", true}};
-				for (auto it = more.begin(); it != more.end(); ++it) a[it.key()] = it.value();
+			auto run = [&](const QString &project,
+							   const QJsonObject &more = {}) {
+				QJsonObject a{{"project", m_ws + project}, {"format", "pdf"},
+						{"output", m_ws + "/out.pdf"}, {"overwrite", true}};
+				for (auto it = more.begin(); it != more.end(); ++it)
+					a[it.key()] = it.value();
 				return answer(call(s, "qet_export", a));
 			};
 			QJsonObject a = run("/good.qet", {{"source_date_epoch", 5}});
@@ -321,7 +412,10 @@ class tst_mcpserver : public QObject
 			QVERIFY(a["output_exists"].toBool());
 			QCOMPARE(a["stdout"].toString(), QString("5"));
 			QCOMPARE(run("/good.qet")["stdout"].toString(), QString());
-			QCOMPARE(run("/crash.qet")["ok"].toBool(true), false);
+			a = run("/crash.qet",
+					{{"reproducible", true}}); // the old file is there
+			QCOMPARE(a["ok"].toBool(true), false);
+			QCOMPARE(a["reproducible"].toBool(true), false);
 			QVERIFY(run("/hang.qet", {{"timeout", 1}})["timed_out"].toBool());
 		}
 
@@ -329,7 +423,8 @@ class tst_mcpserver : public QObject
 		{
 			qunsetenv("QET_ENABLE_SCRIPTING");
 			McpServer s = server();
-			const QJsonObject a = answer(call(s, "qet_query", {{"project", m_ws + "/good.qet"}}));
+			const QJsonObject a = answer(
+					call(s, "qet_query", {{"project", m_ws + "/good.qet"}}));
 			QCOMPARE(a["ok"].toBool(true), false);
 			QVERIFY(a["hint"].toString().contains("QET_ENABLE_SCRIPTING"));
 		}
@@ -339,18 +434,22 @@ class tst_mcpserver : public QObject
 		void noWindow()
 		{
 			McpServer s = server();
-			QVERIFY(text(call(s, "qet_live_status", {})).contains("qet-assistant.json"));
+			QVERIFY(text(call(s, "qet_live_status", {}))
+							.contains("qet-assistant.json"));
 			QVERIFY(!answer(call(s, "qet_about", {}))["found"].toBool(true));
 		}
 
 		void live()
 		{
 			QLocalServer window;
-			QVERIFY(window.listen("qet-tst-mcp-" + QString::number(QCoreApplication::applicationPid())));
+			QVERIFY(window.listen(
+					"qet-tst-mcp-" +
+					QString::number(QCoreApplication::applicationPid())));
 			liveInfo(window.fullServerName());
 			QJsonObject asked;
 			QJsonObject result;
-			auto ask = [&](const QString &tool, const QJsonObject &arguments, const QByteArray &reply) {
+			auto ask = [&](const QString &tool, const QJsonObject &arguments,
+							   const QByteArray &reply) {
 				asked = {};
 				QThread *client = QThread::create([&] {
 					McpServer s = server();
@@ -359,8 +458,11 @@ class tst_mcpserver : public QObject
 				client->start();
 				if (window.waitForNewConnection(5000)) {
 					QLocalSocket *socket = window.nextPendingConnection();
-					while (!socket->canReadLine() && socket->waitForReadyRead(5000)) {}
-					asked = QJsonDocument::fromJson(socket->readLine()).object();
+					while (!socket->canReadLine() &&
+							socket->waitForReadyRead(5000)) {
+					}
+					asked = QJsonDocument::fromJson(socket->readLine())
+									.object();
 					// in two pieces: one read is not one answer
 					socket->write(reply.left(5));
 					socket->waitForBytesWritten(1000);
@@ -372,15 +474,19 @@ class tst_mcpserver : public QObject
 				client->wait();
 				delete client;
 			};
-			ask("qet_live_show_folio", {{"folio", 2}}, "{\"id\":1,\"ok\":true}\n");
+			ask("qet_live_show_folio", {{"folio", 2}},
+					"{\"id\":1,\"ok\":true}\n");
 			QCOMPARE(asked["cmd"].toString(), QString("show_folio"));
 			QCOMPARE(asked["folio"].toInt(), 2);
 			QCOMPARE(asked["token"].toString(), QString("secret"));
 			QCOMPARE(text(result), QString("{\"ok\":true}"));
 
-			ask("qet_live_screenshot", {}, "{\"ok\":true,\"png_base64\":\"AAAA\"}\n");
-			QCOMPARE(std::as_const(result)["content"][0]["type"].toString(), QString("image"));
-			QCOMPARE(std::as_const(result)["content"][0]["data"].toString(), QString("AAAA"));
+			ask("qet_live_screenshot", {},
+					"{\"ok\":true,\"png_base64\":\"AAAA\"}\n");
+			QCOMPARE(std::as_const(result)["content"][0]["type"].toString(),
+					QString("image"));
+			QCOMPARE(std::as_const(result)["content"][0]["data"].toString(),
+					QString("AAAA"));
 
 			ask("qet_live_status", {}, "half an answer");
 			QVERIFY(text(result).contains("without answering"));
@@ -388,7 +494,8 @@ class tst_mcpserver : public QObject
 			McpServer s = server();
 			QVERIFY(!text(call(s, "qet_about", {})).contains("secret"));
 			window.close();
-			QVERIFY(text(call(s, "qet_live_status", {})).contains("could not reach"));
+			QVERIFY(text(call(s, "qet_live_status", {}))
+							.contains("could not reach"));
 		}
 
 		void liveChangesNeedConsent_data()
@@ -409,42 +516,64 @@ class tst_mcpserver : public QObject
 			qunsetenv("QET_ENABLE_SCRIPTING");
 			liveInfo("nowhere");
 			McpServer s = server();
-			QVERIFY(text(call(s, QLatin1String("qet_live_") + QLatin1String(QTest::currentDataTag()),
-					  arguments)).contains("consent"));
+			QVERIFY(text(call(s,
+								 QLatin1String("qet_live_") +
+										 QLatin1String(QTest::currentDataTag()),
+								 arguments))
+							.contains("consent"));
 		}
 };
 
-namespace {
-	void behave(const QString &project)
-	{
-		if (project.endsWith("crash.qet")) abort();
-		if (project.endsWith("hang.qet")) for (;;) QThread::sleep(1);
-	}
-
-	int fakeWorker()
-	{
-		std::string line;
-		while (std::getline(std::cin, line)) {
-			const QJsonObject q = QJsonDocument::fromJson(QByteArray::fromStdString(line)).object();
-			if (q["project"].toString().endsWith("noise.qet")) printf("{\"ok\":false}\n");
-			behave(q["project"].toString());
-			const QByteArray log = QJsonDocument(QJsonObject{{"rows",
-				QJsonArray{QJsonObject{{"script", q["script"]}}}}, {"error", ""}}).toJson();
-			printf("%s%s\n", McpWorker::marker, QJsonDocument(QJsonObject{{"log",
-				QJsonArray{QString::fromUtf8(log)}}}).toJson(QJsonDocument::Compact).constData());
-			fflush(stdout);
-			if (q["project"].toString().endsWith("later.qet")) abort();
-		}
-		return 0;
-	}
+namespace
+{
+void behave(const QString &project)
+{
+	if (project.endsWith("crash.qet")) abort();
+	if (project.endsWith("hang.qet"))
+		for (;;) QThread::sleep(1);
 }
+
+int fakeWorker()
+{
+	std::string line;
+	while (std::getline(std::cin, line)) {
+		const QJsonObject q =
+				QJsonDocument::fromJson(QByteArray::fromStdString(line))
+						.object();
+		if (q["project"].toString().endsWith("noise.qet"))
+			printf("{\"ok\":false}\n");
+		printf("%s\n", McpWorker::marker);
+		fflush(stdout);
+		QFile asked(QFileInfo(q["project"].toString()).path() + "/asked.txt");
+		if (asked.open(QIODevice::Append)) asked.write("x");
+		asked.close();
+		behave(q["project"].toString());
+		const QByteArray log = QJsonDocument(
+				QJsonObject{
+						{"rows", QJsonArray{QJsonObject{{"script", q["script"]},
+										 {"args", QCoreApplication::arguments()
+														  .mid(1)
+														  .join(' ')}}}},
+						{"error", ""}})
+									   .toJson();
+		printf("%s%s\n", McpWorker::marker,
+				QJsonDocument(QJsonObject{{"result", QString::fromUtf8(log)}})
+						.toJson(QJsonDocument::Compact)
+						.constData());
+		fflush(stdout);
+		if (q["project"].toString().endsWith("later.qet")) abort();
+	}
+	return 0;
+}
+} // namespace
 
 int main(int argc, char **argv)
 {
 	QCoreApplication app(argc, argv);
 	const QStringList args = app.arguments();
 	// What the user set must not reach the QElectroTech the server starts
-	const bool users_settings = qEnvironmentVariable("QET_SETTINGS_DIR") == "the user's";
+	const bool users_settings =
+			qEnvironmentVariable("QET_SETTINGS_DIR") == "the user's";
 	if (args.contains("--mcp-worker")) return users_settings ? 1 : fakeWorker();
 	for (const char *flag : {"--export-pdf", "--info"}) {
 		const int at = int(args.indexOf(QLatin1String(flag)));

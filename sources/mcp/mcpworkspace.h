@@ -18,29 +18,30 @@
 	it really means, links included, and refused outside the workspace:
 	QET_MCP_WORKSPACE, or the folder the server was started in.
 */
-namespace McpWorkspace {
+namespace McpWorkspace
+{
 
-	/// "~" and "~/..." as the user's home folder
-	QString expandUser(const QString &path);
+/// "~" and "~/..." as the user's home folder
+QString expandUser(const QString &path);
 
-	/**
+/**
 		@brief The absolute path @p path really leads to: "..", and links
 		followed one after another as the system does it, also a link to
 		a file that does not exist yet, which writing would create.
 		Empty when the links go in a circle.
 	*/
-	QString resolve(const QString &path);
+QString resolve(const QString &path);
 
-	/// True if the resolved @p path is one of @p roots or below one
-	bool isWithin(const QString &path, const QStringList &roots);
+/// True if the resolved @p path is one of @p roots or below one
+bool isWithin(const QString &path, const QStringList &roots);
 
-	/// The resolved folders listed in an environment variable
-	QStringList foldersFromEnvironment(const char *name);
+/// The resolved folders listed in an environment variable
+QStringList foldersFromEnvironment(const char *name);
 
-	/// The workspace's folders; empty means no limit, which the user
-	/// must ask for with QET_MCP_ALLOW_ANY_PATH=1
-	QStringList roots();
-	bool isUnlimited();
-}
+/// The workspace's folders; empty means no limit, which the user
+/// must ask for with QET_MCP_ALLOW_ANY_PATH=1
+QStringList roots();
+bool isUnlimited();
+} // namespace McpWorkspace
 
 #endif // MCPWORKSPACE_H

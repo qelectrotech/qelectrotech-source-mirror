@@ -9,41 +9,39 @@
 #include <QDir>
 #include <QFileInfo>
 
+#ifndef Q_OS_WIN
 #include <deque>
 #include <filesystem>
 
 namespace fs = std::filesystem;
-
-namespace {
-	fs::path toPath(const QString &s)
-	{
-#ifdef Q_OS_WIN
-		return fs::path(s.toStdWString());
-#else
-		return fs::path(QFile::encodeName(s).toStdString());
 #endif
-	}
 
-	QString toString(const fs::path &p)
-	{
-#ifdef Q_OS_WIN
-		return QDir::fromNativeSeparators(QString::fromStdWString(p.wstring()));
-#else
-		return QFile::decodeName(QByteArray::fromStdString(p.string()));
-#endif
-	}
-
-	constexpr int kMaxLinks = 40;	// as Linux
+#ifndef Q_OS_WIN
+namespace
+{
+fs::path toPath(const QString &s)
+{
+	return fs::path(QFile::encodeName(s).toStdString());
 }
 
-namespace McpWorkspace {
+QString toString(const fs::path &p)
+{
+	return QFile::decodeName(QByteArray::fromStdString(p.string()));
+}
+
+constexpr int kMaxLinks = 40; // as Linux
+} // namespace
+#endif
+
+namespace McpWorkspace
+{
 
 QString expandUser(const QString &path)
 {
 	if (path == QLatin1String("~")) return QDir::homePath();
 	if (path.startsWith(QLatin1String("~/"))
 #ifdef Q_OS_WIN
-		|| path.startsWith(QLatin1String("~\\"))
+			|| path.startsWith(QLatin1String("~\\"))
 #endif
 	) {
 		return QDir::homePath() + QLatin1Char('/') + path.mid(2);
@@ -53,6 +51,31 @@ QString expandUser(const QString &path)
 
 QString resolve(const QString &path)
 {
+#ifdef Q_OS_WIN
+	// Windows takes ".." off the text before it looks at any link, and drops
+	// dots and spaces at the end of a name
+	const QString plain = QDir::cleanPath(
+			QFileInfo(QDir::fromNativeSeparators(expandUser(path)))
+					.absoluteFilePath());
+	const QStringList names = plain.split(QLatin1Char('/'));
+	for (const QString &name : names)
+		if (name.endsWith(QLatin1Char('.')) || name.endsWith(QLatin1Char(' ')))
+			return QString();
+	// The system follows links and junctions, and knows the long names and
+	// the letter case, for as much of the path as exists
+	QString tail;
+	for (QString head = plain;;) {
+		const QFileInfo info(head);
+		const QString real = info.canonicalFilePath();
+		if (!real.isEmpty()) return QDir::cleanPath(real + tail);
+		// A link to what does not exist: writing would create it there
+		if (info.isSymbolicLink() || info.isJunction()) return QString();
+		const QString parent = info.path();
+		if (parent == head) return QString();
+		tail.prepend(QLatin1Char('/') + info.fileName());
+		head = parent;
+	}
+#else
 	std::error_code error;
 	const fs::path start = fs::absolute(toPath(expandUser(path)), error);
 	if (error) return QString();
@@ -84,19 +107,8 @@ QString resolve(const QString &path)
 		rest.insert(rest.begin(), parts.begin(), parts.end());
 	}
 
-	QString result = toString(done);
-#ifdef Q_OS_WIN
-	// Junctions, short names (PROGRA~1) and letter case: ask the system,
-	// for as much of the path as exists
-	QString tail;
-	for (QFileInfo info(result); ; info.setFile(info.path())) {
-		const QString real = info.canonicalFilePath();
-		if (!real.isEmpty()) return QDir::cleanPath(real + tail);
-		if (info.path() == info.filePath()) break;
-		tail.prepend(QLatin1Char('/') + info.fileName());
-	}
+	return toString(done);
 #endif
-	return result;
 }
 
 bool isWithin(const QString &path, const QStringList &roots)
@@ -109,7 +121,9 @@ bool isWithin(const QString &path, const QStringList &roots)
 	if (path.isEmpty()) return false;
 	for (const QString &root : roots) {
 		if (!path.compare(root, cs)) return true;
-		const QString folder = root.endsWith(QLatin1Char('/')) ? root : root + QLatin1Char('/');
+		const QString folder = root.endsWith(QLatin1Char('/'))
+									   ? root
+									   : root + QLatin1Char('/');
 		if (path.startsWith(folder, cs)) return true;
 	}
 	return false;
@@ -118,7 +132,8 @@ bool isWithin(const QString &path, const QStringList &roots)
 QStringList foldersFromEnvironment(const char *name)
 {
 	QStringList folders;
-	const QStringList parts = qEnvironmentVariable(name).split(QDir::listSeparator());
+	const QStringList parts =
+			qEnvironmentVariable(name).split(QDir::listSeparator());
 	for (const QString &part : parts) {
 		if (part.trimmed().isEmpty()) continue;
 		const QString folder = resolve(part);
@@ -136,11 +151,14 @@ QStringList roots()
 {
 	if (isUnlimited()) return {};
 	QStringList folders;
-	if (qEnvironmentVariable("QET_MCP_WORKSPACE").remove(QDir::listSeparator()).trimmed().isEmpty())
+	if (qEnvironmentVariable("QET_MCP_WORKSPACE")
+					.remove(QDir::listSeparator())
+					.trimmed()
+					.isEmpty())
 		folders << resolve(QDir::currentPath());
 	else
 		folders = foldersFromEnvironment("QET_MCP_WORKSPACE");
 	return folders;
 }
 
-}
+} // namespace McpWorkspace

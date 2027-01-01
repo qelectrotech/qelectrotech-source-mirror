@@ -24,7 +24,7 @@
 */
 class tst_mcpprogram : public QObject
 {
-	Q_OBJECT
+		Q_OBJECT
 
 	private:
 		QTemporaryDir m_dir;
@@ -32,25 +32,36 @@ class tst_mcpprogram : public QObject
 
 		const QJsonObject send(const QJsonObject &message)
 		{
-			m_server.write(QJsonDocument(message).toJson(QJsonDocument::Compact) + '\n');
+			m_server.write(
+					QJsonDocument(message).toJson(QJsonDocument::Compact) +
+					'\n');
 			QElapsedTimer timer;
 			timer.start();
-			while (!m_server.canReadLine() && timer.elapsed() < QetTest::timeout(60000)
-					&& m_server.state() == QProcess::Running)
+			while (!m_server.canReadLine() &&
+					timer.elapsed() < QetTest::timeout(60000) &&
+					m_server.state() == QProcess::Running)
 				m_server.waitForReadyRead(200);
 			return QJsonDocument::fromJson(m_server.readLine()).object();
 		}
-		const QJsonObject call(const QString &tool, const QJsonObject &arguments)
+		const QJsonObject call(
+				const QString &tool, const QJsonObject &arguments)
 		{
-			const QJsonObject r = send({{"jsonrpc", "2.0"}, {"id", 1}, {"method", "tools/call"},
-				{"params", QJsonObject{{"name", tool}, {"arguments", arguments}}}});
-			return QJsonDocument::fromJson(r["result"]["content"].toArray().last()["text"]
-				.toString().toUtf8()).object();
+			const QJsonObject r = send(
+					{{"jsonrpc", "2.0"}, {"id", 1}, {"method", "tools/call"},
+							{"params", QJsonObject{{"name", tool},
+											   {"arguments", arguments}}}});
+			return QJsonDocument::fromJson(r["result"]["content"]
+												   .toArray()
+												   .last()["text"]
+												   .toString()
+												   .toUtf8())
+					.object();
 		}
 		QString titleOfFolio(const QString &project)
 		{
-			const QJsonObject a = call("qet_query", {{"project", project},
-				{"sql", "SELECT title FROM project_summary_view"}});
+			const QJsonObject a = call("qet_query",
+					{{"project", project},
+							{"sql", "SELECT title FROM project_summary_view"}});
 			if (!a["ok"].toBool()) qWarning() << a;
 			return a["rows"][0]["title"].toString();
 		}
@@ -58,9 +69,13 @@ class tst_mcpprogram : public QObject
 		{
 			QFile f(path);
 			QVERIFY(f.open(QIODevice::WriteOnly));
-			f.write(QStringLiteral("<project version=\"0.100.0\" title=\"t\">\n<diagram title=\"%1\" "
-				"cols=\"17\" colsize=\"60\" rows=\"8\" rowsize=\"80\" height=\"660\"/>\n</project>\n")
-				.arg(title).toUtf8());
+			f.write(QStringLiteral(
+					"<project version=\"0.100.0\" title=\"t\">\n<diagram "
+					"title=\"%1\" "
+					"cols=\"17\" colsize=\"60\" rows=\"8\" rowsize=\"80\" "
+					"height=\"660\"/>\n</project>\n")
+							.arg(title)
+							.toUtf8());
 		}
 
 	private slots:
@@ -84,9 +99,11 @@ class tst_mcpprogram : public QObject
 
 		void answers()
 		{
-			const QJsonObject r = send({{"jsonrpc", "2.0"}, {"id", "é"}, {"method", "initialize"}});
+			const QJsonObject r = send({{"jsonrpc", "2.0"}, {"id", "é"},
+					{"method", "initialize"}});
 			QCOMPARE(r["id"].toString(), QString("é"));
-			QCOMPARE(r["result"]["serverInfo"]["name"].toString(), QString("qelectrotech"));
+			QCOMPARE(r["result"]["serverInfo"]["name"].toString(),
+					QString("qelectrotech"));
 		}
 
 		/// The project stays open, and is read again once it has changed
@@ -109,7 +126,8 @@ class tst_mcpprogram : public QObject
 			QVERIFY(f.open(QIODevice::WriteOnly));
 			f.write("<project");
 			f.close();
-			const QJsonObject a = call("qet_query", {{"project", "broken.qet"}});
+			const QJsonObject a =
+					call("qet_query", {{"project", "broken.qet"}});
 			QCOMPARE(a["ok"].toBool(true), false);
 			QVERIFY(a["stderr"].toString().contains("Failed to open project"));
 			QVERIFY(call("qet_query", {{"project", "a.qet"}})["ok"].toBool());
@@ -117,12 +135,14 @@ class tst_mcpprogram : public QObject
 
 		void exportProject()
 		{
-			const QJsonObject a = call("qet_export", {{"project", "a.qet"}, {"format", "pdf"},
-				{"output", "a.pdf"}, {"reproducible", true}});
+			const QJsonObject a = call("qet_export",
+					{{"project", "a.qet"}, {"format", "pdf"},
+							{"output", "a.pdf"}, {"reproducible", true}});
 			QVERIFY(a["ok"].toBool());
 			QFile pdf(m_dir.path() + "/a.pdf");
 			QVERIFY(pdf.open(QIODevice::ReadOnly));
-			QVERIFY(pdf.readAll().contains("/CreationDate (D:19700101000000Z)"));
+			QVERIFY(pdf.readAll().contains(
+					"/CreationDate (D:19700101000000Z)"));
 		}
 
 		/// It ends when the assistant closes stdin, and saved nothing
@@ -132,8 +152,8 @@ class tst_mcpprogram : public QObject
 			QVERIFY(m_server.waitForFinished(QetTest::timeout(20000)));
 			QCOMPARE(m_server.exitStatus(), QProcess::NormalExit);
 			QCOMPARE(m_server.exitCode(), 0);
-			QDirIterator files(m_dir.path() + "/home", QDir::Files | QDir::Hidden,
-					   QDirIterator::Subdirectories);
+			QDirIterator files(m_dir.path() + "/home",
+					QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
 			QVERIFY2(!files.hasNext(), qPrintable(files.next()));
 		}
 
@@ -143,14 +163,16 @@ class tst_mcpprogram : public QObject
 			const QString python = QStandardPaths::findExecutable("python3");
 			if (python.isEmpty()) QSKIP("no python3");
 			QProcess p;
-			p.start(python, {QET_SOURCE "/misc/qet-mcp/qet_mcp.py", "--describe"});
+			p.start(python,
+					{QET_SOURCE "/misc/qet-mcp/qet_mcp.py", "--describe"});
 			QVERIFY(p.waitForFinished(QetTest::timeout(30000)));
 			if (p.exitCode()) QSKIP("python3 did not run");
 			QFile f(QET_SOURCE "/misc/qet-mcp/tools.json");
 			QVERIFY(f.open(QIODevice::ReadOnly));
-			QVERIFY2(QJsonDocument::fromJson(f.readAll())
-					== QJsonDocument::fromJson(p.readAllStandardOutput()),
-				 "run: python3 misc/qet-mcp/qet_mcp.py --describe > misc/qet-mcp/tools.json");
+			QVERIFY2(QJsonDocument::fromJson(f.readAll()) ==
+							 QJsonDocument::fromJson(p.readAllStandardOutput()),
+					"run: python3 misc/qet-mcp/qet_mcp.py --describe > "
+					"misc/qet-mcp/tools.json");
 		}
 };
 

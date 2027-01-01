@@ -28,107 +28,118 @@
 #include <string>
 #include <thread>
 
-namespace {
-	constexpr size_t kProjectsKept = 3;
-	constexpr auto kTimeToEnd = std::chrono::seconds(10);
+namespace
+{
+constexpr size_t kProjectsKept = 3;
+constexpr auto kTimeToEnd = std::chrono::seconds(10);
 
-	/// What QElectroTech logged, for the answer
-	std::mutex s_messages_mutex;
-	QStringList s_messages;
-	QtMessageHandler s_next_handler = nullptr;
+/// What QElectroTech logged, for the answer
+std::mutex s_messages_mutex;
+QStringList s_messages;
+QtMessageHandler s_next_handler = nullptr;
 
-	void collectMessage(QtMsgType type, const QMessageLogContext &context, const QString &text)
-	{
-		{
-			std::lock_guard<std::mutex> lock(s_messages_mutex);
-			s_messages << qFormatLogMessage(type, context, text);
-		}
-		if (s_next_handler) s_next_handler(type, context, text);
-	}
-
-	QStringList takeMessages()
+void collectMessage(
+		QtMsgType type, const QMessageLogContext &context, const QString &text)
+{
 	{
 		std::lock_guard<std::mutex> lock(s_messages_mutex);
-		return std::exchange(s_messages, {});
+		s_messages << qFormatLogMessage(type, context, text);
 	}
+	if (s_next_handler) s_next_handler(type, context, text);
+}
 
-	/**
-		stdin, read on a thread of its own: when it closes, the server is
-		gone, and a question still being worked on must not keep this
-		process alive for ever.
-	*/
-	class Input
-	{
-		public:
-			Input()
-			{
-				std::thread([this] {
-					std::string line;
-					while (std::getline(std::cin, line)) {
-						std::lock_guard<std::mutex> lock(m_mutex);
-						m_lines.push_back(line);
-						m_changed.notify_one();
-					}
-					{
-						std::lock_guard<std::mutex> lock(m_mutex);
-						m_closed = true;
-						m_changed.notify_one();
-					}
-					std::this_thread::sleep_for(kTimeToEnd);
-					std::_Exit(1);
-				}).detach();
-			}
+QStringList takeMessages()
+{
+	std::lock_guard<std::mutex> lock(s_messages_mutex);
+	return std::exchange(s_messages, {});
+}
 
-			bool next(std::string &line)
-			{
-				std::unique_lock<std::mutex> lock(m_mutex);
-				m_changed.wait(lock, [this] { return m_closed || !m_lines.empty(); });
-				if (m_lines.empty()) return false;
-				line = m_lines.front();
-				m_lines.pop_front();
-				return true;
-			}
+/**
+	stdin, read on a thread of its own: when it closes, the server is gone,
+	and a question still being worked on must not keep this process alive
+	for ever.
+*/
+class Input
+{
+	public:
+		Input()
+		{
+			std::thread([this] {
+				std::string line;
+				while (std::getline(std::cin, line)) {
+					std::lock_guard<std::mutex> lock(m_mutex);
+					m_lines.push_back(line);
+					m_changed.notify_one();
+				}
+				{
+					std::lock_guard<std::mutex> lock(m_mutex);
+					m_closed = true;
+					m_changed.notify_one();
+				}
+				std::this_thread::sleep_for(kTimeToEnd);
+				std::_Exit(1);
+			}).detach();
+		}
 
-		private:
-			std::mutex m_mutex;
-			std::condition_variable m_changed;
-			std::deque<std::string> m_lines;
-			bool m_closed = false;
-	};
+		bool next(std::string &line)
+		{
+			std::unique_lock<std::mutex> lock(m_mutex);
+			m_changed.wait(
+					lock, [this] { return m_closed || !m_lines.empty(); });
+			if (m_lines.empty()) return false;
+			line = m_lines.front();
+			m_lines.pop_front();
+			return true;
+		}
 
-	struct OpenProject {
+	private:
+		std::mutex m_mutex;
+		std::condition_variable m_changed;
+		std::deque<std::string> m_lines;
+		bool m_closed = false;
+};
+
+void say(const QByteArray &text)
+{
+	const QByteArray line = McpWorker::marker + text + '\n';
+	fwrite(line.constData(), 1, size_t(line.size()), stdout);
+	fflush(stdout);
+}
+
+struct OpenProject {
 		QString path;
 		qint64 size;
 		QDateTime modified;
 		std::unique_ptr<QETProject> project;
-		QStringList messages;	///< logged while it was opened
-	};
+		QStringList messages; ///< logged while it was opened
+};
 
-	/// The project at @p path, opened unless it is and has not changed
-	OpenProject &open(std::list<OpenProject> &projects, const QString &path)
-	{
-		const QFileInfo info(path);
-		const QString file = info.absoluteFilePath();
-		for (auto it = projects.begin(); it != projects.end(); ++it) {
-			if (it->path != file) continue;
-			if (it->size == info.size() && it->modified == info.lastModified()) {
-				projects.splice(projects.end(), projects, it);
-				return projects.back();
-			}
-			projects.erase(it);
-			break;
+/// The project at @p path, opened unless it is and has not changed
+OpenProject &open(std::list<OpenProject> &projects, const QString &path)
+{
+	const QFileInfo info(path);
+	const QString file = info.absoluteFilePath();
+	for (auto it = projects.begin(); it != projects.end(); ++it) {
+		if (it->path != file) continue;
+		if (it->size == info.size() && it->modified == info.lastModified()) {
+			projects.splice(projects.end(), projects, it);
+			return projects.back();
 		}
-		while (projects.size() >= kProjectsKept) projects.pop_front();
-		takeMessages();
-		OpenProject opened{file, info.size(), info.lastModified(), nullptr, {}};
-		opened.project = std::make_unique<QETProject>(path);
-		opened.messages = takeMessages();
-		projects.push_back(std::move(opened));
-		return projects.back();
+		projects.erase(it);
+		break;
 	}
+	while (projects.size() >= kProjectsKept) projects.pop_front();
+	takeMessages();
+	OpenProject opened{file, info.size(), info.lastModified(), nullptr, {}};
+	opened.project = std::make_unique<QETProject>(path);
+	opened.messages = takeMessages();
+	projects.push_back(std::move(opened));
+	return projects.back();
 }
+} // namespace
 
-namespace McpWorker {
+namespace McpWorker
+{
 
 int exec()
 {
@@ -140,39 +151,45 @@ int exec()
 	std::string line;
 	while (input.next(line)) {
 		const QJsonObject question =
-				QJsonDocument::fromJson(QByteArray::fromStdString(line)).object();
+				QJsonDocument::fromJson(QByteArray::fromStdString(line))
+						.object();
+		// Received: if this process stops now, the question was the reason
+		say(QByteArray());
 		const QString path = question[QStringLiteral("project")].toString();
 		QJsonObject answer;
 		{
 			OpenProject &p = open(projects, path);
 			QStringList messages = p.messages;
 			if (p.project->state() != QETProject::Ok) {
-				messages << QStringLiteral("Failed to open project: %1 (state %2)")
-						.arg(path).arg(int(p.project->state()));
+				messages << QStringLiteral(
+						"Failed to open project: %1 (state %2)")
+									.arg(path)
+									.arg(int(p.project->state()));
 				answer[QStringLiteral("failed")] = true;
 				projects.pop_back();
 			} else {
 				QetScripting::LiveRun run;
-				QetScripting::runSource(question[QStringLiteral("script")].toString(),
-							QStringLiteral("qet-mcp"), QStringLiteral("qet-mcp"),
-							p.project.get(), nullptr, &run);
+				QetScripting::runSource(
+						question[QStringLiteral("script")].toString(),
+						QStringLiteral("qet-mcp"), QStringLiteral("qet-mcp"),
+						p.project.get(), nullptr, &run);
 				messages += takeMessages();
 				if (!run.error.isEmpty()) {
 					messages << run.error;
 					answer[QStringLiteral("failed")] = true;
 				}
-				answer[QStringLiteral("log")] = QJsonArray::fromStringList(run.log);
+				messages += run.log;
+				answer[QStringLiteral("result")] = run.result;
 			}
-			answer[QStringLiteral("messages")] = QJsonArray::fromStringList(messages);
+			answer[QStringLiteral("messages")] =
+					QJsonArray::fromStringList(messages);
 		}
 		QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 		QCoreApplication::processEvents();
 
-		const QByteArray out = marker + QJsonDocument(answer).toJson(QJsonDocument::Compact) + '\n';
-		fwrite(out.constData(), 1, size_t(out.size()), stdout);
-		fflush(stdout);
+		say(QJsonDocument(answer).toJson(QJsonDocument::Compact));
 	}
 	return 0;
 }
 
-}
+} // namespace McpWorker

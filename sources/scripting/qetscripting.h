@@ -67,14 +67,15 @@ namespace QetScripting {
 	/**
 		@brief What a live run (an assistant acting on the open project,
 		see LiveServer) reports instead of showing: what the script
-		logged, the error if it threw, and the undo step it left, empty
-		if it changed nothing.
+		logged, the error if it threw, the undo step it left, empty if it
+		changed nothing, and the value it ended with.
 	*/
 	struct LiveRun
 	{
 		QStringList log;
 		QString error;
 		QString undoText;
+		QString result;		///< the script's last value, if it is a text
 	};
 
 	/**

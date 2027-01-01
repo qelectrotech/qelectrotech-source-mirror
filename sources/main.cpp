@@ -18,7 +18,8 @@
 #include "cli_export.h"
 #ifdef QET_HAS_SCRIPTING
 #include "scripting/qetscripting.h"
-#ifndef Q_OS_WASM
+#if QT_CONFIG(process)
+#define QET_HAS_MCP
 #include "mcp/mcpserver.h"
 #include "mcp/mcpworker.h"
 #endif
@@ -244,11 +245,15 @@ int main(int argc, char **argv)
 		QStringList raw_args;
 		for (int i = 0; i < argc; ++i)
 			raw_args << QString::fromLocal8Bit(argv[i]);
-#if defined(QET_HAS_SCRIPTING) && !defined(Q_OS_WASM)
 		// The MCP server for AI assistants, and the process it starts to
 		// open projects in (see McpServer). Before the exports, and before
 		// SingleApplication: it never talks to an open window by accident.
 		if (raw_args.contains(QStringLiteral("--mcp"))) {
+#ifndef QET_HAS_MCP
+			fprintf(stderr, "This QElectroTech was built without the Qt "
+					"Qml module, which --mcp needs.\n");
+			return 1;
+#else
 			installHeadlessMessageHandler();
 			QCoreApplication mcp_app(argc, argv);
 			const QStringList args = mcp_app.arguments().mid(1);
@@ -259,7 +264,9 @@ int main(int argc, char **argv)
 			for (const QString &arg : args)
 				if (isFolderOption(arg)) options.arguments << arg;
 			return McpServer(options).exec();
+#endif
 		}
+#ifdef QET_HAS_MCP
 		if (raw_args.contains(QStringLiteral("--mcp-worker"))) {
 			installHeadlessMessageHandler();
 			QApplication worker_app(argc, argv);

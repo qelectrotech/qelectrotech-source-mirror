@@ -34,9 +34,9 @@ class McpServer
 {
 	public:
 		struct Options {
-			QString program;	///< the QElectroTech to start
-			QStringList arguments;	///< folder options to pass on to it
-			QString collection;	///< the installed element collection
+				QString program;       ///< the QElectroTech to start
+				QStringList arguments; ///< folder options to pass on to it
+				QString collection;    ///< the installed element collection
 		};
 
 		explicit McpServer(const Options &options);
@@ -49,7 +49,10 @@ class McpServer
 		int exec();
 
 	private:
-		struct Failure { QString text; };	///< a call refused, and why
+		/// A call refused, and why
+		struct Failure {
+				QString text;
+		};
 
 		QJsonValue handle(const QJsonObject &message);
 		QJsonValue handleAnyVersion(const QJsonObject &message);
@@ -57,24 +60,30 @@ class McpServer
 		QJsonObject run(const QString &name, const QJsonObject &arguments);
 
 		void checkTypes(const QJsonObject &tool, QJsonObject &arguments) const;
-		void checkPaths(const QString &name, const QJsonObject &arguments) const;
+		void checkPaths(
+				const QString &name, const QJsonObject &arguments) const;
 
 		QJsonObject about() const;
 		QJsonObject drawingGuide(const QJsonValue &section) const;
 		QJsonObject exportProject(const QJsonObject &arguments);
 		QJsonObject query(const QJsonObject &arguments);
 
-		QJsonObject liveTool(const QString &name, const QJsonObject &arguments) const;
+		QJsonObject liveTool(
+				const QString &name, const QJsonObject &arguments) const;
 		QJsonObject liveCall(QJsonObject request, int timeout_s = 60) const;
 
-		QJsonObject askWorker(const QJsonObject &question, const QString &elements_dir, int timeout_s);
+		QJsonObject askWorker(const QJsonObject &question,
+				const QString &elements_dir, int timeout_s,
+				bool may_retry = true);
 		void stopWorker();
-		bool prepareHome(const QString &home, const QString &elements_dir) const;
+		bool prepareHome(
+				const QString &home, const QString &elements_dir) const;
 		QProcessEnvironment childEnvironment(const QString &home) const;
 
 		Options m_options;
-		QJsonObject m_description;	///< tools.json
-		QJsonArray m_tools;	///< the ones this server has
+		QJsonObject m_description; ///< tools.json
+		QString m_instructions;
+		QJsonArray m_tools; ///< the ones this server has
 		std::unique_ptr<QProcess> m_worker;
 		std::unique_ptr<QTemporaryDir> m_worker_home;
 		QString m_worker_elements;
