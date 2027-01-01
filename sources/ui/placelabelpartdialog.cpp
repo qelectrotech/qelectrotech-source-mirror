@@ -70,7 +70,8 @@ namespace
 		/// end: kept on the project itself, so they go with it
 	const char *LastStrip = "placeLabelPartLastStrip";
 	const char *LastNumbers = "placeLabelPartLastNumbers";
-		/// The label of the last device given a type here, kept the same way
+		/// The symbol of the last device with a type asked about here, kept
+		/// the same way
 	const char *LastDevice = "placeLabelPartLastDevice";
 		/// The auxiliary articles of an element
 	const int AuxiliaryCount = 4;
@@ -176,12 +177,22 @@ namespace
 		return names;
 	}
 
+		/// Of several devices with one label, which one is meant: the one at
+		/// the place of @p symbol, else the one placed last
+	int nearness(Element *symbol, Element *element)
+	{
+		if (DuplicateLabels::place(symbol) == DuplicateLabels::place(element)) return 2;
+		return projectOf(symbol)->property(LastDevice).toUuid() == element->uuid() ? 1 : 0;
+	}
+
 		/// The device type of another symbol of the project labelled @p label
 	QString typeOfDevice(Element *symbol, const QString &label, Element **other)
 	{
 		QETProject *project = projectOf(symbol);
 		const QString wanted = withoutSign(label);
 		if (!project || wanted.isEmpty()) return QString();
+		QString found;
+		int nearest = -1;
 		for (Diagram *diagram : project->diagrams()) {
 			for (Element *element : diagram->elements()) {
 				if (element == symbol) continue;
@@ -190,11 +201,14 @@ namespace
 					continue;
 				const QString type = DeviceTypeCheck::typeNameOf(info);
 				if (type.isEmpty()) continue;
+				const int near = nearness(symbol, element);
+				if (near <= nearest) continue;
+				nearest = near;
+				found = type;
 				if (other) *other = element;
-				return type;
 			}
 		}
-		return QString();
+		return found;
 	}
 
 		/// The symbol of the project, another than @p symbol, whose label is
@@ -215,7 +229,7 @@ namespace
 				const DiagramContext info = element->elementInformations();
 				if (withoutSign(info.value(QETInformation::ELMT_LABEL).toString()).compare(wanted, Qt::CaseInsensitive) != 0)
 					continue;
-				const int score = 1 + (element->linkType() & Element::Master ? 1 : 0)
+				const int score = 1 + 4 * nearness(symbol, element) + (element->linkType() & Element::Master ? 1 : 0)
 						+ (DeviceTypeCheck::typeNameOf(info).isEmpty() ? 0 : 2);
 				if (score > best_score) {
 					best = element;
@@ -226,6 +240,12 @@ namespace
 		return best;
 	}
 
+		/// A label a symbol has by itself (autonumbering): "_" is none
+	QString ownLabel(Element *symbol)
+	{
+		const QString label = symbol->elementInformations().value(QETInformation::ELMT_LABEL).toString().trimmed();
+		return label == QLatin1String("_") ? QString() : label;
+	}
 		/// The label of the device placed last, when @p symbol draws a part
 		/// it still lacks: the lamp of a lit button. Not for a second symbol
 		/// of a drawing the device has already, which more often begins
@@ -233,9 +253,17 @@ namespace
 	QString deviceToComplete(Element *symbol)
 	{
 		QETProject *project = projectOf(symbol);
-		const QString label = project ? project->property(LastDevice).toString() : QString();
+		const QUuid last = project ? project->property(LastDevice).toUuid() : QUuid();
+		if (last.isNull()) return QString();
 		Element *other = nullptr;
-		if (label.isEmpty() || typeOfDevice(symbol, label, &other).isEmpty()) return QString();
+		for (Diagram *diagram : project->diagrams())
+			for (Element *element : diagram->elements())
+				if (element != symbol && element->uuid() == last) other = element;
+		const QString label = other ? ownLabel(other) : QString();
+		if (label.isEmpty()) return QString();
+			//Another device of that label, here, is the one it would join
+		Element *joined = deviceHead(symbol, label);
+		if (joined && DuplicateLabels::place(joined) != DuplicateLabels::place(other)) return QString();
 		const QString file = QFileInfo(symbol->location().originalPath()).fileName();
 		const DeviceTypeCheck::Device device = DeviceTypeCheck::checkDevice(other);
 		if (file.isEmpty() || !device.known()) return QString();
@@ -259,12 +287,6 @@ namespace
 		return text.trimmed();
 	}
 
-		/// A label a symbol has by itself (autonumbering): "_" is none
-	QString ownLabel(Element *symbol)
-	{
-		const QString label = symbol->elementInformations().value(QETInformation::ELMT_LABEL).toString().trimmed();
-		return label == QLatin1String("_") ? QString() : label;
-	}
 }
 
 /**
@@ -863,7 +885,15 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 	QUndoCommand *undo = apply(symbol, label, part, more);
 	const QString typed = label.trimmed();
 	const Pins pins = pinsFor(symbol, typed.isEmpty() ? ownLabel(symbol) : typed, part);
-	if (!undo && pins.type.isEmpty()) return symbol;
+		//A part placed as such has its type already
+	const auto remember = [project](Element *device) {
+		if (!DeviceTypeCheck::typeNameOf(device->elementInformations()).isEmpty())
+			project->setProperty(LastDevice, device->uuid());
+	};
+	if (!undo && pins.type.isEmpty()) {
+		remember(symbol);
+		return symbol;
+	}
 	const QString text = QObject::tr("Set the label and the part");
 	diagram->undoStack().beginMacro(text);
 	if (undo) diagram->undoStack().push(undo);
@@ -880,7 +910,7 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 		}
 	}
 	diagram->undoStack().endMacro();
-	if (!pins.type.isEmpty()) project->setProperty(LastDevice, ownLabel(result));
+	remember(result);
 	return result;
 }
 

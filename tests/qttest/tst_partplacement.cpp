@@ -83,6 +83,7 @@ class tst_partplacement : public QObject
 		void contactsComeWithThePart();
 		void drawnSymbolsAreFoundFirst();
 		void secondSymbolJoinsTheDevice();
+		void lampOfAPlacedPart();
 		void severalPartsForOneDevice();
 		void shortcutBar();
 		void panelFindsParts();
@@ -736,6 +737,56 @@ void tst_partplacement::secondSymbolJoinsTheDevice()
 	info.addValue(QETInformation::ELMT_MANUFACTURER_REF, QString());
 	button->setElementInformations(info);
 	QVERIFY(listed(lamp));
+}
+
+	/// The button placed from the Parts panel, its part accepted as it is:
+	/// its lamp is offered its label. Not when another device of that label
+	/// is where the lamp goes
+void tst_partplacement::lampOfAPlacedPart()
+{
+	Diagram *folio = QetAppTest::diagram();
+	const auto added = [folio](const QList<Element *> &before) {
+		for (Element *element : placed(folio))
+			if (!before.contains(element)) return element;
+		return static_cast<Element *>(nullptr);
+	};
+	MaterialRecord lit = part(QStringLiteral("SWITCH"));
+	lit.setValue(QStringLiteral("device_type"), QStringLiteral("PP-LIT"));
+	QVERIFY(QetAppTest::view()->startPartPlacement(lit, QPointF(100, 100)));
+	click(folio, QPointF(200, 200));
+	folio->clearEventInterface();
+	Element *button = added({});
+	QVERIFY(button);
+	button = PlaceLabelPartDialog::applyAndPush(button, QStringLiteral("S7"), MaterialRecord());
+
+	QList<Element *> before = placed(folio);
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_lamp.elmt")), QPointF(100, 100));
+	click(folio, QPointF(400, 200));
+	folio->clearEventInterface();
+	Element *lamp = added(before);
+	QVERIFY(lamp);
+	QCOMPARE(PlaceLabelPartDialog::proposedLabel(lamp), QStringLiteral("S7"));
+
+		//Another S7 in =A, where the lamp is then drawn
+	before = placed(folio);
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_no.elmt")), QPointF(100, 100));
+	click(folio, QPointF(600, 200));
+	folio->clearEventInterface();
+	Element *other = added(before);
+	QVERIFY(other);
+	DiagramContext infos = other->elementInformations();
+	infos.addValue(QETInformation::ELMT_LABEL, QStringLiteral("S7"));
+	infos.addValue(QETInformation::ELMT_DEVICE_TYPE, QStringLiteral("PP-LIT"));
+	infos.addValue(QETInformation::ELMT_PLANT, QStringLiteral("A"));
+	other->setElementInformations(infos);
+	QCOMPARE(PlaceLabelPartDialog::proposedLabel(lamp), QStringLiteral("S7"));
+	QCOMPARE(PlaceLabelPartDialog::placeToJoin(lamp, QStringLiteral("S7")), QString());
+	infos = lamp->elementInformations();
+	infos.addValue(QETInformation::ELMT_PLANT, QStringLiteral("A"));
+	lamp->setElementInformations(infos);
+	QVERIFY(PlaceLabelPartDialog::proposedLabel(lamp).isEmpty());
 }
 
 	/// A device made of three parts: each has its line in the parts list,
