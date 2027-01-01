@@ -49,6 +49,8 @@ namespace DeviceRenumber
 		QList<Element *> frozen;
 		QList<Element *> held; ///< a part of it keeps its label
 		QList<Element *> followed; ///< a scheme or a formula gives it
+			/// Of a strip, or of a device that is not drawn
+		QList<Element *> outside;
 		QList<Element *> unnumbered; ///< it does not end with a number
 	};
 

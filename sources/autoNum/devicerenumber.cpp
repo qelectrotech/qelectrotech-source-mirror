@@ -195,13 +195,13 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 			left = &plan.held;
 		else if (strips.contains(it.key())
 				 || strips.contains(withoutSign(labelOf(device.first))))
-			left = &plan.unnumbered;
+			left = &plan.outside;
 		else if (const Part part = partOf(it.key(), device); !part.id.isEmpty()) {
 			if (devices.contains(part.device)) {
 				parts << part;
 				continue;
 			}
-			left = &plan.unnumbered;
+			left = &plan.outside;
 		}
 		else if (!match.hasMatch() || match.captured(1).isEmpty())
 			left = &plan.unnumbered;
@@ -289,7 +289,8 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 	std::sort(plan.changes.begin(), plan.changes.end(), [order](const auto &a, const auto &b) {
 		return isBefore(a.element, b.element, order);
 	});
-	for (auto *left : {&plan.frozen, &plan.held, &plan.followed, &plan.unnumbered})
+	for (auto *left : {&plan.frozen, &plan.held, &plan.followed,
+					   &plan.outside, &plan.unnumbered})
 		std::sort(left->begin(), left->end(), [order](const Element *a, const Element *b) {
 			return isBefore(a, b, order);
 		});

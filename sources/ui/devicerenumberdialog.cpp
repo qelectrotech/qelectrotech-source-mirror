@@ -69,6 +69,8 @@ void DeviceRenumberDialog::run(QETProject *project, QWidget *parent)
 		left.append({element, tr("(a part of it keeps its label)")});
 	for (Element *element : plan.followed)
 		left.append({element, tr("(numbered by a formula)")});
+	for (Element *element : plan.outside)
+		left.append({element, tr("(of a terminal strip, or of a device not drawn)")});
 	for (Element *element : plan.unnumbered)
 		left.append({element, tr("(no number at the end)")});
 	const QString intro = plan.changes.isEmpty()
