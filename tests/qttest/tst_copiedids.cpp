@@ -410,6 +410,57 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(frozen, 3);
 		}
 
+			/// Wires of one net with other texts: the numbers among them are
+			/// counted up together, whatever else is there
+		void mixedNetsAreNumbered_data()
+		{
+			QTest::addColumn<QStringList>("texts"); // "!" before it: frozen
+			QTest::addColumn<QStringList>("copied");
+			QTest::newRow("name and number") << QStringList({"L1", "1"}) << QStringList({"2", "L1"});
+			QTest::newRow("frozen name") << QStringList({"!L1", "1"}) << QStringList({"2", "L1"});
+			QTest::newRow("name, number, none") << QStringList({"L1", "1", ""}) << QStringList({"2", "2", "L1"});
+			QTest::newRow("name, number, frozen none") << QStringList({"L1", "!1", "!"}) << QStringList({"", "2", "L1"});
+			QTest::newRow("name and none") << QStringList({"L1", ""}) << QStringList({"", "L1"});
+			QTest::newRow("number and none") << QStringList({"1", "_"}) << QStringList({"2", "2"});
+			QTest::newRow("none and frozen none") << QStringList({"", "!"}) << QStringList({"", ""});
+			QTest::newRow("none") << QStringList({"", ""}) << QStringList({"2", "2"});
+			QTest::newRow("foreign number and name") << QStringList({"25.01", "L1"}) << QStringList({"2", "L1"});
+		}
+		void mixedNetsAreNumbered()
+		{
+			QFETCH(QStringList, texts);
+			QFETCH(QStringList, copied);
+			Diagram *source = m_project->folios().first();
+			WireNumberPattern::setSettings(m_project, WireNumberPattern::oneCount());
+			QList<Element *> net;
+			for (int i = 0 ; i <= texts.size() ; ++i)
+				net << symbol(source, QStringLiteral("terminal"), QStringLiteral("X1:%1").arg(i + 1), {100.0 * i, 100});
+				//Named first: setting one text may set it for the net
+			for (int i = 0 ; i < texts.size() ; ++i)
+				wire(net.at(i), net.at(i + 1), QStringLiteral("at%1").arg(i));
+			for (Conductor *conductor : source->conductors()) {
+				ConductorProperties properties = conductor->properties();
+				QString text = texts.at(properties.text.mid(2).toInt());
+				const bool frozen = text.startsWith(QLatin1Char('!'));
+				if (frozen) text.remove(0, 1);
+				properties.text = text;
+				conductor->setProperties(properties);
+				conductor->setFreezeLabel(frozen);
+			}
+			const QString key = QStringLiteral("diagramcommands/erase-label-on-copy");
+			const auto back = qScopeGuard([&key]() {QSettings().remove(key);});
+			const QStringList before = numbers(source->conductors());
+			for (const bool erase : {true, false}) {
+				QSettings().setValue(key, erase);
+				const Diagram *copy = duplicated(source);
+				QVERIFY(copy);
+				QStringList got = numbers(copy->conductors());
+				if (!erase) got.replaceInStrings(QStringLiteral("3"), QStringLiteral("2"));
+				QCOMPARE(got, copied);
+				QCOMPARE(numbers(source->conductors()), before);
+			}
+		}
+
 			/// A spare terminal is on no folio; its number is taken
 		void sparesAreCounted()
 		{
