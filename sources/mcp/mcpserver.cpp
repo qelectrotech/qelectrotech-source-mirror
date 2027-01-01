@@ -280,11 +280,9 @@ QByteArray McpServer::reply(const QByteArray &line)
 		return compact(error(QJsonValue(), -32600,
 				QStringLiteral("a message must be one JSON object")));
 	const Json message = doc.object();
-	// A notification is never answered, whatever its method
-	if (!message.contains("id") && message["method"].isString()) {
-		handleAnyVersion(message);
-		return {};
-	}
+	// A notification is never answered, so no tool is run for one either:
+	// nobody would be told what it did
+	if (!message.contains("id") && message["method"].isString()) return {};
 	const QJsonValue answer = handleAnyVersion(message);
 	return answer.isObject() ? compact(answer.toObject()) : QByteArray();
 }
@@ -547,12 +545,42 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		return McpWorkspace::onSameDrive(path, given);
 	};
 
+	// A symbol is named by its collection, or by a file: both can lead out
+	auto checkSymbol = [&](const QString &argument, const QString &symbol) {
+		static const QRegularExpression drawn(
+				QStringLiteral("^(project\\d+\\+)?embed://"));
+		static const QRegularExpression in_collection(
+				QStringLiteral("^(common|company|custom|macros)://"));
+		if (unlimited || symbol.contains(drawn)) return;
+		const QRegularExpressionMatch match = in_collection.match(symbol);
+		if (!match.hasMatch()) {
+			check(argument, symbol, collections);
+			return;
+		}
+		// QElectroTech takes the name out wherever it is
+		const QString rest = QString(symbol).remove(match.captured());
+		static const QRegularExpression separator(QStringLiteral("[/\\\\]"));
+		const QString folder = arguments["elements_dir"].toString();
+		if (rest.split(separator).contains(QLatin1String("..")) ||
+				(match.captured(1) == QLatin1String("common") &&
+						!folder.isEmpty() &&
+						!McpWorkspace::isWithin(
+								McpWorkspace::resolve(folder), collections) &&
+						leadsOut(folder + '/' + rest)))
+			throw Failure{QStringLiteral("'%1' leads out of its collection: %2")
+							.arg(argument, symbol)};
+	};
+
 	const PathArguments paths = pathArguments().value(name);
 	if (name == QLatin1String("qet_edit")) {
 		// An operation can name a file of its own: a picture, a PDF
 		QJsonArray operations = arguments["operations"].toArray();
 		for (int i = 0; i < operations.size(); ++i) {
 			Json operation = operations[i].toObject();
+			if (operation["op"] == QLatin1String("add_element") &&
+					operation["path"].isString())
+				checkSymbol(QStringLiteral("operations[%1].path").arg(i),
+						operation["path"].toString());
 			if (!operation.contains("file")) continue;
 			operation["file"] =
 					check(QStringLiteral("operations[%1].file").arg(i),
@@ -810,10 +838,18 @@ Json McpServer::exportProject(const Json &arguments)
 		throw Failure{QStringLiteral("no such project: ") + project};
 	const QString output = arguments["output"].toString();
 	// "overwrite" is for an export made before, not for the drawing itself
-	if (QFileInfo(output) == QFileInfo(project))
+	if (sameFile(output, project))
 		throw Failure{QStringLiteral(
 				"output must differ from project: the export would replace "
 				"the project")};
+	// These write a file per folio into a folder, and would follow a link
+	if (QFileInfo(output).isDir()) {
+		const QString link = linkOutIn(output, format);
+		if (!link.isEmpty())
+			throw Failure{QStringLiteral(
+					"%1 is a link that leads out of the workspace")
+							.arg(link)};
+	}
 
 	QTemporaryDir home;
 	if (!prepareHome(home.path(), collections(QString())))

@@ -3209,6 +3209,28 @@ class PathPolicy(unittest.TestCase):
     def test_read_inside_the_workspace_is_allowed(self):
         m.enforce_path_policy("qet_project_info", {"path": str(self.root / "ok.qet")})
 
+    def test_a_symbol_from_outside_is_refused(self):
+        lib = self.root / "lib"
+        lib.mkdir()
+        (self.outside / "a.elmt").write_text("<definition/>")
+
+        def edit(path):
+            m.enforce_path_policy("qet_edit", {
+                "project": str(self.root / "ok.qet"), "output": str(self.root / "new.qet"),
+                "elements_dir": str(lib), "operations": [{"op": "add_element", "path": path}]})
+        with self.assertRaisesRegex(ValueError, "outside the workspace"):
+            edit(str(self.outside / "a.elmt"))
+        for path in ("common://../../outside/a.elmt", "custom://x/../../a.elmt",
+                     "common://..\\a.elmt", "common://.common://./a.elmt"):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "leads out"):
+                edit(path)
+        for path in (str(lib / "a.elmt"), "common://x/a..b.elmt", "embed://import/a.elmt"):
+            edit(path)
+        if os.name != "nt":
+            (lib / "out.elmt").symlink_to(self.outside / "a.elmt")
+            with self.assertRaisesRegex(ValueError, "leads out"):
+                edit("common://out.elmt")
+
     def test_read_outside_the_workspace_is_refused(self):
         with self.assertRaisesRegex(ValueError, "outside the workspace"):
             m.enforce_path_policy("qet_project_info",
@@ -6531,6 +6553,10 @@ class Protocol(unittest.TestCase):
             {"method": "tools/call", "params": {"name": "nonsense"}},
             {"id": 7, "method": "ping"}))), out)
         self.assertEqual([json.loads(x)["id"] for x in out.getvalue().splitlines()], [7])
+        with unittest.mock.patch.object(m, "handle") as run:     # nor is a tool run for one
+            m.serve(io.StringIO('{"jsonrpc": "2.0", "method": "tools/call", "params": {"name": "qet_about"}}\n'),
+                    io.StringIO())
+        run.assert_not_called()
 
     def test_params_of_the_wrong_kind_do_not_end_the_server(self):
         for method, params in (("tools/call", [1]), ("initialize", "x"), ("server/discover", [1]),
@@ -9870,6 +9896,11 @@ class TestLinksThatLeadOut(unittest.TestCase):
                                               "QET_MCP_ALLOW_ANY_PATH": ""}):
                 with self.assertRaisesRegex(ValueError, "leads out"):
                     m.tool_fluidsim_import("/no/qet", str(ws), str(ws / "o.qet"))
+                # an export that writes a file per folio into a folder
+                (ws / "p.qet").write_text("<project/>")
+                (ws / "01.png").symlink_to(other)
+                with self.assertRaisesRegex(ValueError, "leads out"):
+                    m.tool_export("/no/qet", str(ws / "p.qet"), "png", str(ws))
 
 
 class TestKeepTail(unittest.TestCase):

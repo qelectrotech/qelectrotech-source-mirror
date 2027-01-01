@@ -1326,6 +1326,15 @@ def _source_date_epoch(value) -> int:
     return seconds
 
 
+def _refuse_links_out(folder: Path, suffix: str) -> None:
+    """Refuse a folder with a file of this kind that is really elsewhere."""
+    if not folder.is_dir():
+        return
+    for f in sorted(folder.iterdir()):
+        if f.suffix.lower() == "." + suffix and _leads_out(f, folder, workspace_roots()):
+            raise ValueError(f"{f} is a link that leads out of the workspace")
+
+
 def _same_file(a: Path, b: Path) -> bool:
     try:
         return a.resolve() == b.resolve() or a.samefile(b)
@@ -1348,6 +1357,8 @@ def tool_export(binary: str, project: str, format: str, output: str,
     # "overwrite" is for an export made before, not for the drawing itself
     if _same_file(Path(output).expanduser(), proj):
         raise ValueError("output must differ from project: the export would replace the project")
+    # These write a file per folio into a folder, and would follow a link
+    _refuse_links_out(Path(output).expanduser(), format)
     # The CLI matches its flags by exact string (cli_export.cpp:828) and takes
     # the project and output as the two positional arguments after the flag
     # (:862, :882). A "--export-bom=out.csv" form is NOT recognised: it fails
@@ -5873,9 +5884,7 @@ def tool_fluidsim_import(binary: str, circuit: str, output: str,
         raise ValueError(f"no such circuit or folder: {src}")
     if src.is_dir():
         # the import takes every circuit of a folder, and follows links
-        for f in sorted(src.glob("*.circ")):
-            if _leads_out(f, src, workspace_roots()):
-                raise ValueError(f"{f} is a link that leads out of the workspace")
+        _refuse_links_out(src, "circ")
     out = Path(output).expanduser()
     if out.suffix.lower() != ".qet":
         raise ValueError("output must end in .qet")
@@ -8470,6 +8479,25 @@ def _check_path(raw, arg: str, mode: str, roots: list) -> Path:
     return resolved
 
 
+def _check_symbol(symbol: str, arg: str, elements_dir, roots: list) -> None:
+    """A symbol is named by its collection, or by a file: both can lead out."""
+    if not roots or re.match(r"(project\d+\+)?embed://", symbol):
+        return
+    scheme = re.match(r"(common|company|custom|macros)://", symbol)
+    if not scheme:
+        _check_path(symbol, arg, "read", roots + _collection_roots())
+        return
+    # QElectroTech takes the name out wherever it is
+    rest = symbol.replace(scheme[0], "")
+    out = ".." in re.split(r"[/\\]", rest)
+    if not out and scheme[1] == "common" and elements_dir:
+        folder = Path(elements_dir).expanduser().resolve()
+        if not _within_workspace(folder, _collection_roots()):
+            out = _leads_out(folder / rest.lstrip("/"), folder, roots)
+    if out:
+        raise ValueError(f"{arg!r} leads out of its collection: {symbol}")
+
+
 def enforce_path_policy(tool_name: str, arguments: dict) -> None:
     """Apply the workspace, executable and overwrite policy to one tool call.
 
@@ -8512,6 +8540,9 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
         for i, op in enumerate(arguments.get("operations") or []):
             if not isinstance(op, dict):
                 continue
+            if op.get("op") == "add_element" and isinstance(op.get("path"), str):
+                _check_symbol(op["path"], f"operations[{i}].path",
+                              arguments.get("elements_dir"), roots)
             key = _DATA_PATH_OPS.get(op.get("op"))
             if key and key in op:
                 _check_path(op[key], f"operations[{i}].{key}", "read", roots)
@@ -8669,6 +8700,10 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             continue
         # No message may end the server: the requests after it would go
         # unanswered.
+        if isinstance(msg, dict) and "id" not in msg and isinstance(msg.get("method"), str):
+            # A notification is never answered, so no tool is run for one
+            # either: nobody would be told what it did
+            continue
         try:
             reply = handle(msg)
             line = None if reply is None else json.dumps(reply, ensure_ascii=False)
@@ -8677,8 +8712,6 @@ def serve(stdin=sys.stdin, stdout=sys.stdout) -> None:
             if not isinstance(mid, (str, int, float)):
                 mid = None  # lists nested too deep to write are one way here
             line = json.dumps(_err(mid, -32603, f"{type(exc).__name__}: {exc}"), ensure_ascii=False)
-        if isinstance(msg, dict) and "id" not in msg and isinstance(msg.get("method"), str):
-            continue  # a notification, whatever its method: never answered
         if line is not None:
             print(_whole_characters(line), file=stdout, flush=True)
 

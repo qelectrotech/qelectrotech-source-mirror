@@ -297,7 +297,7 @@ QJsonObject McpServer::edit(const Json &arguments)
 		throw Failure{QStringLiteral("no such project: ") + project};
 	if (operations.isEmpty())
 		throw Failure{QStringLiteral("operations must be a non-empty list")};
-	if (QFileInfo(output) == QFileInfo(project))
+	if (sameFile(output, project))
 		throw Failure{
 				QStringLiteral("output must differ from project; this tool "
 							   "does not edit a project in place")};
@@ -602,14 +602,11 @@ QJsonObject McpServer::importFluidSim(const Json &arguments)
 		throw Failure{QStringLiteral("no such circuit or folder: ") + circuit};
 	// The import takes every circuit of a folder, and follows links
 	if (QFileInfo(circuit).isDir()) {
-		const QDir folder(circuit);
-		const QStringList files = folder.entryList(
-				{"*.circ"}, QDir::AllEntries | QDir::Hidden | QDir::System);
-		for (const QString &file : files)
-			if (leadsOut(folder.filePath(file)))
-				throw Failure{QStringLiteral("%1 is a link that leads out of "
-											 "the workspace")
-								.arg(folder.filePath(file))};
+		const QString link = linkOutIn(circuit, QStringLiteral("circ"));
+		if (!link.isEmpty())
+			throw Failure{QStringLiteral(
+					"%1 is a link that leads out of the workspace")
+							.arg(link)};
 	}
 	if (QFileInfo(output).suffix().toLower() != QLatin1String("qet"))
 		throw Failure{QStringLiteral("output must end in .qet")};

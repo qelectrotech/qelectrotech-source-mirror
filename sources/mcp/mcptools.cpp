@@ -21,6 +21,7 @@
 #include <QSet>
 
 #include <algorithm>
+#include <filesystem>
 
 using Json = QJsonObject;
 using namespace McpCommon;
@@ -43,6 +44,24 @@ bool McpCommon::leadsOut(const QString &file)
 	return !McpWorkspace::isUnlimited() &&
 		   !McpWorkspace::isWithin(
 				   McpWorkspace::resolve(file), McpWorkspace::roots());
+}
+
+bool McpCommon::sameFile(const QString &a, const QString &b)
+{
+	std::error_code unknown; // one that is not there is no other file
+	return QFileInfo(a) == QFileInfo(b) ||
+		   std::filesystem::equivalent(QFileInfo(a).filesystemFilePath(),
+				   QFileInfo(b).filesystemFilePath(), unknown);
+}
+
+QString McpCommon::linkOutIn(const QString &folder, const QString &suffix)
+{
+	const QDir dir(folder);
+	const QStringList files = dir.entryList({QStringLiteral("*.") + suffix},
+			QDir::AllEntries | QDir::Hidden | QDir::System);
+	for (const QString &file : files)
+		if (leadsOut(dir.filePath(file))) return dir.filePath(file);
+	return {};
 }
 
 namespace

@@ -183,7 +183,7 @@ QJSValue McpCommon::evaluateWithin(
 
 /// Reads the folios and applies the rules to them; no fix is tried
 QJsonObject McpServer::scoreLayout(
-		const QString &project, const Json &arguments, int limit)
+		const QString &project, const Json &arguments, int limit, bool keep)
 {
 #ifdef QET_HAS_SCRIPTING
 	const Json table = m_description["layout"].toObject();
@@ -195,7 +195,7 @@ QJsonObject McpServer::scoreLayout(
 							QString::number(
 									arguments["folio"].toInteger() - 1)) +
 					QStringLiteral("\nJSON.stringify(found);\n"),
-			arguments, read, limit > 0);
+			arguments, read, keep);
 	QJsonArray folios = read.toArray();
 	if (folios.isEmpty()) {
 		Json answer{{"ok", false}, {"hint", result["hint"]}};
@@ -251,12 +251,14 @@ QJsonObject McpServer::scoreLayout(
 	Q_UNUSED(project)
 	Q_UNUSED(arguments)
 	Q_UNUSED(limit)
+	Q_UNUSED(keep)
 	throw Failure{
 			QStringLiteral("this QElectroTech was built without scripting")};
 #endif
 }
 
-QJsonObject McpServer::layoutCheck(const Json &arguments, bool verify)
+QJsonObject McpServer::layoutCheck(
+		const Json &arguments, bool verify, bool keep)
 {
 	const QString project = arguments["project"].toString();
 	const int limit = arguments["limit"].toInt(50);
@@ -278,7 +280,7 @@ QJsonObject McpServer::layoutCheck(const Json &arguments, bool verify)
 			throw Failure{
 					QStringLiteral("%1 must be >= 0").arg(QLatin1String(key))};
 
-	Json answer = scoreLayout(project, arguments, limit);
+	Json answer = scoreLayout(project, arguments, limit, keep);
 	const QJsonArray split_rows = answer.take("split_rows").toArray();
 	if (verify && answer["ok"].toBool())
 		verifyFixes(answer, arguments, split_rows);
@@ -328,7 +330,7 @@ void McpServer::verifyFixes(
 						arguments, saved, false);
 				if (!saved.toBool()) return {};
 			}
-			const Json again = scoreLayout(copy, arguments, 0);
+			const Json again = scoreLayout(copy, arguments, 0, false);
 			return again["ok"].toBool() ? again : Json();
 		} catch (const Failure &) {
 			return {};
@@ -481,7 +483,7 @@ QJsonObject McpServer::liveLayoutCheck(const Json &arguments)
 	else if (folio != QLatin1String("all"))
 		throw Failure{QStringLiteral("'folio' is \"current\", \"all\" or a "
 									 "folio number counted from 1")};
-	Json answer = layoutCheck(a, false);
+	Json answer = layoutCheck(a, false, false);
 	answer["checked"] =
 			"the open project, as on screen (unsaved changes included)";
 	return answer;

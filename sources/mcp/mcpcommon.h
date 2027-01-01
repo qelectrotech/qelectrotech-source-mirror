@@ -40,6 +40,12 @@ int timeoutOf(const QJsonObject &arguments, int fallback = kAnswerTimeoutS);
 /// True if @p file is a link, or in one, that leads out of the workspace
 bool leadsOut(const QString &file);
 
+/// True if both are the same file, by another name or a hard link too
+bool sameFile(const QString &a, const QString &b);
+
+/// A file in @p folder that ends in @p suffix, but leads out of the workspace
+QString linkOutIn(const QString &folder, const QString &suffix);
+
 #ifdef QET_HAS_SCRIPTING
 /// What @p source gives; stopped, and @p engine interrupted, after @p ms
 QJSValue evaluateWithin(QJSEngine &engine, const QString &source, int ms);

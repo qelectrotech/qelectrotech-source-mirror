@@ -87,10 +87,11 @@ class McpServer
 		QJsonObject importFluidSim(const QJsonObject &arguments);
 
 		// mcplayout.cpp
-		QJsonObject layoutCheck(const QJsonObject &arguments, bool verify);
+		QJsonObject layoutCheck(
+				const QJsonObject &arguments, bool verify, bool keep = true);
 		QJsonObject liveLayoutCheck(const QJsonObject &arguments);
 		QJsonObject scoreLayout(const QString &project,
-				const QJsonObject &arguments, int limit);
+				const QJsonObject &arguments, int limit, bool keep);
 		void verifyFixes(QJsonObject &answer, const QJsonObject &arguments,
 				const QJsonArray &split_rows);
 
