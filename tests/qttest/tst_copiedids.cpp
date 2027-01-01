@@ -27,6 +27,7 @@
 #include "ElementsCollection/xmlelementcollection.h"
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
+#include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstripautoimport.h"
 #include "autoNum/wirenumberpattern.h"
 #include "diagram.h"
@@ -44,6 +45,8 @@
 #include "utils/qetsettings.h"
 
 #include <QDomDocument>
+#include <QScopeGuard>
+#include <QSettings>
 #include <QTreeWidgetItem>
 #include <QUndoStack>
 #include <QUuid>
@@ -320,6 +323,85 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			const Diagram *copy = duplicated(source);
 			QVERIFY(copy);
 			QCOMPARE(labels(copy->elements()), QStringList({"X1:2a", "X1:PE1"}));
+		}
+
+			/// A name typed for a wire and a frozen number stay, whether
+			/// copies lose their labels otherwise or not
+		void namedWiresKeepTheirNames_data()
+		{
+			QTest::addColumn<bool>("erase");
+			QTest::newRow("erased") << true;
+			QTest::newRow("kept") << false;
+		}
+		void namedWiresKeepTheirNames()
+		{
+			QFETCH(bool, erase);
+			const QString key = QStringLiteral("diagramcommands/erase-label-on-copy");
+			QSettings().setValue(key, erase);
+			const auto back = qScopeGuard([&key]() {QSettings().remove(key);});
+			Diagram *source = draw();
+			Element *from = symbol(source, QStringLiteral("simple"), QStringLiteral("F1"), {500, 100});
+			Element *to = symbol(source, QStringLiteral("simple"), QStringLiteral("F2"), {600, 100});
+			wire(from, to, QStringLiteral("+24V"));
+			Element *locked = symbol(source, QStringLiteral("simple"), QStringLiteral("F3"), {700, 100});
+			Element *end = symbol(source, QStringLiteral("simple"), QStringLiteral("F4"), {800, 100});
+			wire(locked, end, QStringLiteral("L1"));
+			for (Conductor *conductor : source->conductors())
+				if (conductor->properties().text == QLatin1String("L1")) conductor->setFreezeLabel(true);
+
+			const Diagram *copy = duplicated(source);
+			QVERIFY(copy);
+				//A folio starts after as many numbers as the one before has wires
+			QCOMPARE(numbers(copy->conductors()), QStringList({"+24V", "5", "6", "L1"}));
+
+			for (QGraphicsItem *item : source->items()) item->setSelected(true);
+			QDomDocument clipboard = source->toXml(false, true);
+			source->clearSelection();
+			Diagram *target = m_project->addNewDiagram();
+			DiagramContent content;
+			target->fromXml(clipboard, QPointF(300, 300), false, &content);
+			m_project->undoStack()->push(new PasteDiagramCommand(target, content));
+			QCOMPARE(numbers(target->conductors()), QStringList({"+24V", "10", "9", "L1"}));
+		}
+
+			/// A spare terminal is on no folio; its number is taken
+		void sparesAreCounted()
+		{
+			Diagram *source = draw();
+			ElementData spare;
+			spare.m_informations.addValue(QStringLiteral("label"), QStringLiteral("X1:3"));
+			m_project->terminalStrip().first()->addTerminal(RealTerminal::createSpare(spare));
+			const Diagram *copy = duplicated(source);
+			QVERIFY(copy);
+			QCOMPARE(labels(copy->elements()), QStringList({QString(), "K2", "S3", "S3", "X1:4", "X1:5"}));
+		}
+
+		void zerosBeforeTheNumberStay()
+		{
+			Diagram *source = m_project->folios().first();
+			symbol(source, QStringLiteral("simple"), QStringLiteral("K09"), {100, 100});
+			symbol(source, QStringLiteral("terminal"), QStringLiteral("X1:01"), {200, 100});
+			const Diagram *copy = duplicated(source);
+			QVERIFY(copy);
+			QCOMPARE(labels(copy->elements()), QStringList({"K10", "X1:02"}));
+		}
+
+			/// On the same folio the formula gives the label there is already
+		void formulaOfTheSamePlaceIsCounted()
+		{
+			Diagram *source = m_project->folios().first();
+			Element *element = symbol(source, QStringLiteral("simple"), QString(), {100, 100});
+			DiagramContext info = element->elementInformations();
+			info.addValue(QStringLiteral("formula"), QStringLiteral("K%id"));
+			element->setElementInformations(info);
+			QCOMPARE(element->actualLabel(), QStringLiteral("K1"));
+			element->setSelected(true);
+			QDomDocument clipboard = source->toXml(false, true);
+			source->clearSelection();
+			DiagramContent content;
+			source->fromXml(clipboard, QPointF(300, 300), false, &content);
+			m_project->undoStack()->push(new PasteDiagramCommand(source, content));
+			QCOMPARE(labels(source->elements()), QStringList({"K1", "K2"}));
 		}
 };
 

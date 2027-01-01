@@ -273,6 +273,8 @@ void PasteDiagramCommand::redo()
 		QList<Element *> renumbered;
 		const bool next_ids = m_autonumber && !m_move && project
 				&& QetSettings::copiesGetNextIds();
+		std::function<bool (const Conductor *)> kept_wire;
+		if (next_ids) kept_wire = CopiedIds::keptWires(project);
 
 		//this is the first paste, we do some actions for the new element
 		for (Element *e : elmts_list)
@@ -368,6 +370,7 @@ void PasteDiagramCommand::redo()
 				const QList <Conductor *> conductors_list = content.m_conductors_to_move;
 				for (Conductor *c : conductors_list)
 				{
+					if (kept_wire && kept_wire(c)) continue;
 					ConductorProperties cp = c -> properties();
 					cp.text = "";
 					c -> setProperties(cp);

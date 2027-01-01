@@ -707,6 +707,8 @@ void ElementsPanelWidget::duplicateDiagram()
 			// The new folio and the terminals of the copy which go in their
 			// strips are one step: undone, the strips let go of them
 		const bool next_ids = QetSettings::copiesGetNextIds();
+		std::function<bool (const Conductor *)> kept_wire;
+		if (next_ids) kept_wire = CopiedIds::keptWires(project);
 		if (next_ids) project->undoStack()->beginMacro(tr("Duplicate a sheet"));
 		const auto end_step = qScopeGuard([project, next_ids]() {
 			if (next_ids) project->undoStack()->endMacro();
@@ -926,7 +928,7 @@ void ElementsPanelWidget::duplicateDiagram()
 				// active, matching PasteDiagramCommand::redo() —
 				// "erase on copy" means erase, not "replace with the
 				// project's default new-conductor text" (see issue #413).
-				if (erase_labels) {
+				if (erase_labels && !(kept_wire && kept_wire(cond))) {
 					ConductorProperties cp = cond->properties();
 					cp.text = "";
 					cond->setProperties(cp);

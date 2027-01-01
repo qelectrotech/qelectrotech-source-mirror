@@ -836,7 +836,7 @@
             <string>Give copied elements and wires the next free labels and numbers</string>
            </property>
            <property name="toolTip">
-            <string>Pasted, or on a duplicated folio, the copy of K1 is K2 when that is the next free label; symbols that shared a label share the new one. A terminal gets the next free number of its strip, and a wire the next number when the project numbers its wires by a pattern. This goes before the option above, and leaves out elements that follow an element numbering.</string>
+            <string>Pasted, or on a duplicated folio, the copy of K1 is K2 when that is the next free label; symbols that shared a label share the new one. A terminal gets the next free number of its strip, and a wire the next number when the project numbers its wires by a pattern. This goes before the option above, and leaves out elements that follow an element numbering. Names typed for a wire, such as L1, are kept. Multi-paste has a numbering of its own.</string>
            </property>
           </widget>
          </item>

@@ -17,6 +17,8 @@
 */
 #include "copiedids.h"
 
+#include "TerminalStrip/realterminal.h"
+#include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/terminalstripautoimport.h"
 #include "autoNum/wirenumberpattern.h"
 #include "diagram.h"
@@ -26,6 +28,7 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/structureboxitem.h"
 #include "qetinformation.h"
+#include "qetproject.h"
 #include "utils/qetsettings.h"
 
 #include <QCollator>
@@ -54,10 +57,16 @@ namespace
 				&& !element->isFreezeLabel();
 	}
 
-	void numberWires(Diagram *folio, const QList<Conductor *> &wires)
+	void numberWires(Diagram *folio, QList<Conductor *> wires)
 	{
 		const auto pattern = WireNumberPattern::settings(folio->project());
-		if (!pattern.active || wires.isEmpty()) return;
+		if (!pattern.active) return;
+			//A pipe or a signal line has a designation, no number
+		const auto kept = CopiedIds::keptWires(folio->project());
+		wires.removeIf([&kept](const Conductor *wire) {
+			return wire->medium() != TerminalData::Electrical || kept(wire);
+		});
+		if (wires.isEmpty()) return;
 		for (Conductor *wire : wires) {
 			ConductorProperties properties = wire->properties();
 			properties.text.clear();
@@ -74,6 +83,19 @@ namespace
 			}
 		}
 	}
+}
+
+std::function<bool (const Conductor *)> CopiedIds::keptWires(QETProject *project)
+{
+	const auto pattern = WireNumberPattern::settings(project);
+	if (!QetSettings::copiesGetNextIds() || !pattern.active)
+		return [](const Conductor *) {return false;};
+	return [given = WireNumberPattern::givenTexts(project, pattern)](const Conductor *wire) {
+		const QString text = wire->properties().text.trimmed();
+		return wire->medium() == TerminalData::Electrical
+				&& !text.isEmpty() && text != QLatin1String("_")
+				&& (wire->isFreezeLabel() || !given(text));
+	};
 }
 
 bool CopiedIds::keepsInformation(const Element *element)
@@ -111,10 +133,38 @@ void CopiedIds::renumber(Diagram *folio, QList<Element *> copies,
 	for (const Element *copy : std::as_const(copies)) own << copy->uuid();
 	QSet<QString> taken = MacroLabels::taken(folio, nullptr, own);
 
+		//The place names of the strips of the spare terminals, which are on
+		//no folio, and their labels
+	QList<QPair<QString, QString>> spares;
+	for (TerminalStrip *strip : folio->project()->terminalStrip()) {
+		for (const auto &terminal : strip->realTerminals()) {
+			if (!terminal->isSpare()) continue;
+			QString label = terminal->label().trimmed();
+			if (label.startsWith(QLatin1Char('-'))) label.remove(0, 1);
+			spares.append({MacroLabels::placeOf(strip->installation().trimmed(),
+												strip->location().trimmed()), label});
+		}
+	}
+	const QString no_place = MacroLabels::placeOf(QString(), QString());
+
+		//Right by itself when nothing else has the label it gives here
+	QSet<QString> followed;
+	copies.removeIf([&](const Element *copy) {
+		if (!followsItsPlace(copy)) return false;
+		QString label = copy->actualLabel().trimmed();
+		if (label.startsWith(QLatin1Char('-'))) label.remove(0, 1);
+		const auto at = StructureBoxItem::placeOf(copy);
+		const QString id = MacroLabels::placeOf(at.plant.trimmed(), at.location.trimmed())
+				+ QLatin1Char('-') + label;
+		if (taken.contains(id) && !followed.contains(id)) return false;
+		followed << id;
+		taken << id;
+		return true;
+	});
+
 	QHash<QString, QString> given;
 	for (Element *copy : std::as_const(copies))
 	{
-		if (followsItsPlace(copy)) continue;
 		QString label = labelOf(copy);
 			//The sign is not part of the ID, as for MacroLabels::taken()
 		const QString sign = label.startsWith(QLatin1Char('-'))
@@ -124,6 +174,10 @@ void CopiedIds::renumber(Diagram *folio, QList<Element *> copies,
 		const QString place = MacroLabels::placeOf(at.plant.trimmed(), at.location.trimmed());
 		const QString id = place + QLatin1Char('-') + label;
 		if (!given.contains(id)) {
+			if (copy->linkType() == Element::Terminale)
+				for (const auto &spare : std::as_const(spares))
+					if (spare.first == place || spare.first == no_place || place == no_place)
+						taken << place + QLatin1Char('-') + spare.second;
 			given.insert(id, MacroLabels::nextFree(label, place, taken));
 			taken << place + QLatin1Char('-') + given.value(id);
 		}

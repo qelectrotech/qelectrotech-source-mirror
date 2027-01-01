@@ -20,9 +20,12 @@
 
 #include <QList>
 
+#include <functional>
+
 class Conductor;
 class Diagram;
 class Element;
+class QETProject;
 class QUndoCommand;
 
 /**
@@ -40,6 +43,10 @@ namespace CopiedIds
 		/// a label, not what names no device of its own (a contact, a
 		/// folio report, a footprint)
 	bool keepsInformation(const Element *element);
+		/// Tells the wires whose copy keeps its text, in a project which
+		/// numbers by a pattern: a name typed by hand (L1, +24V) or a
+		/// number frozen. Made once for all the copies
+	std::function<bool (const Conductor *)> keptWires(QETProject *project);
 	void renumber(Diagram *folio, QList<Element *> copies,
 				  const QList<Conductor *> &wires, QUndoCommand *parent);
 }

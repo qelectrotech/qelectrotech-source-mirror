@@ -22,6 +22,8 @@
 #include <QList>
 #include <QString>
 
+#include <functional>
+
 class Conductor;
 class DiagramContext;
 class QETProject;
@@ -119,6 +121,10 @@ namespace WireNumberPattern
 	Plan plan(QETProject *project, const Settings &settings,
 		  const QList<Conductor *> &drawn = {},
 		  const QList<Conductor *> &leaving = {});
+		/// Tells whether the pattern can have given a text in @p project;
+		/// any other was typed by hand (L1, +24V, PE)
+	std::function<bool (const QString &)> givenTexts(QETProject *project,
+							 const Settings &settings);
 	QUndoCommand *command(const Plan &plan, QUndoCommand *parent = nullptr);
 }
 
