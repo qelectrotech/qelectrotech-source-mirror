@@ -10,7 +10,8 @@
 #include <scripting/qetscripting.h>
 
 #include <QCoreApplication>
-#include <QDateTime>
+#include <QCryptographicHash>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -109,20 +110,28 @@ void say(const QByteArray &text)
 
 struct OpenProject {
 		QString path;
-		qint64 size;
-		QDateTime modified;
+		QByteArray contents; ///< hash of the file it was opened from
 		std::unique_ptr<QETProject> project;
 		QStringList messages; ///< logged while it was opened
 };
 
+QByteArray hashOf(const QString &path)
+{
+	QFile file(path);
+	QCryptographicHash hash(QCryptographicHash::Sha256);
+	return file.open(QIODevice::ReadOnly) && hash.addData(&file) ? hash.result()
+																 : QByteArray();
+}
+
 /// The project at @p path, opened unless it is and has not changed
 OpenProject &open(std::list<OpenProject> &projects, const QString &path)
 {
-	const QFileInfo info(path);
-	const QString file = info.absoluteFilePath();
+	const QString file = QFileInfo(path).absoluteFilePath();
+	// Not the time and size: two saves can have the same
+	const QByteArray contents = hashOf(path);
 	for (auto it = projects.begin(); it != projects.end(); ++it) {
 		if (it->path != file) continue;
-		if (it->size == info.size() && it->modified == info.lastModified()) {
+		if (!contents.isEmpty() && it->contents == contents) {
 			projects.splice(projects.end(), projects, it);
 			return projects.back();
 		}
@@ -131,7 +140,7 @@ OpenProject &open(std::list<OpenProject> &projects, const QString &path)
 	}
 	while (projects.size() >= kProjectsKept) projects.pop_front();
 	takeMessages();
-	OpenProject opened{file, info.size(), info.lastModified(), nullptr, {}};
+	OpenProject opened{file, contents, nullptr, {}};
 	opened.project = std::make_unique<QETProject>(path);
 	opened.messages = takeMessages();
 	projects.push_back(std::move(opened));

@@ -6,10 +6,12 @@
 */
 #include "qettesttimeout.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -112,8 +114,17 @@ class tst_mcpprogram : public QObject
 			writeProject(m_dir.path() + "/a.qet", "first é Ω");
 			QCOMPARE(titleOfFolio("a.qet"), QString("first é Ω"));
 			QCOMPARE(titleOfFolio("a.qet"), QString("first é Ω"));
-			QTest::qWait(20);
-			writeProject(m_dir.path() + "/a.qet", "other é Ω");
+			// as long as before, and with the time it had before
+			const QString path = m_dir.path() + "/a.qet";
+			const QDateTime time = QFileInfo(path).lastModified();
+			const qint64 size = QFileInfo(path).size();
+			writeProject(path, "other é Ω");
+			QFile f(path);
+			QVERIFY(f.open(QIODevice::ReadWrite));
+			QVERIFY(f.setFileTime(time, QFileDevice::FileModificationTime));
+			f.close();
+			QCOMPARE(QFileInfo(path).lastModified(), time);
+			QCOMPARE(QFileInfo(path).size(), size);
 			QCOMPARE(titleOfFolio("a.qet"), QString("other é Ω"));
 			writeProject(m_dir.path() + "/b.qet", "b");
 			QCOMPARE(titleOfFolio("b.qet"), QString("b"));
