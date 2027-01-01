@@ -19,7 +19,9 @@
 #include <TerminalStrip/UndoCommand/jointerminalscommand.h>
 
 #include <diagram.h>
+#include <duplicatelabels.h>
 #include <elementprovider.h>
+#include <qetgraphicsitem/structureboxitem.h>
 #include <qetgraphicsitem/terminalelement.h>
 #include <qetinformation.h>
 #include <qetproject.h>
@@ -106,6 +108,61 @@ namespace
 				//holding terminals over an empty one
 			const int score_ = (same_ ? 4 : 0)
 					+ (strip_->realTerminals().isEmpty() ? 0 : 1);
+			if (score_ > best_score_) {
+				best_ = strip_;
+				best_score_ = score_;
+			}
+		}
+		return best_;
+	}
+
+	QString withoutSign(const QString &text, QLatin1Char sign)
+	{
+		const auto value_ = text.trimmed();
+		return value_.startsWith(sign) ? value_.mid(1).trimmed() : value_;
+	}
+
+	/**
+	 * @brief stripAround
+	 * The strip for a terminal being labelled: the name whatever its case
+	 * and sign, as the Label and part window counts its numbers. One that
+	 * holds terminals of another place only is another strip.
+	 * @return null when none has to exist yet.
+	 */
+	TerminalStrip *stripAround(TerminalElement *element, const QString &name,
+							   const QString &plant, const QString &location)
+	{
+		const auto wanted_ = withoutSign(name, QLatin1Char('-'));
+		const auto here_ = DuplicateLabels::place(element);
+		TerminalStrip *best_ = nullptr;
+		int best_score_ = 0;
+		for (auto strip_ : element->diagram()->project()->terminalStrip())
+		{
+			if (!strip_ || withoutSign(strip_->name(), QLatin1Char('-'))
+					.compare(wanted_, Qt::CaseInsensitive) != 0) {
+				continue;
+			}
+			const auto strip_plant_ = withoutSign(strip_->installation(), QLatin1Char('='));
+			const auto strip_location_ = withoutSign(strip_->location(), QLatin1Char('+'));
+			const bool same_ = strip_plant_ == withoutSign(plant, QLatin1Char('='))
+					&& strip_location_ == withoutSign(location, QLatin1Char('+'));
+			const bool placeless_ = strip_plant_.isEmpty() && strip_location_.isEmpty();
+			const auto terminals_ = strip_->realTerminals();
+			bool holds_ = false, elsewhere_ = false;
+			for (const auto &terminal_ : terminals_) {
+				if (!terminal_ || !terminal_->element()) {
+					continue;
+				}
+				(DuplicateLabels::place(terminal_->element()) == here_ ? holds_ : elsewhere_) = true;
+			}
+			if (!holds_ && elsewhere_ && (placeless_ || !same_)) {
+				continue;
+			}
+			if (!holds_ && !same_ && !placeless_ && !here_.isEmpty()) {
+				continue;
+			}
+			const int score_ = 1 + (same_ ? 4 : 0) + (holds_ ? 2 : 0)
+					+ (strip_->name() == name ? 1 : 0);
 			if (score_ > best_score_) {
 				best_ = strip_;
 				best_score_ = score_;
@@ -626,33 +683,40 @@ TerminalStripAutoImport::ImportResult TerminalStripAutoImport::importFreeTermina
 	return result_;
 }
 
-bool TerminalStripAutoImport::addToStripOfLabel(TerminalElement *element)
+bool TerminalStripAutoImport::namesStrip(TerminalElement *element, const QString &label)
 {
 	if (!element || !element->diagram()) {
 		return false;
 	}
 	const auto real_ = element->realTerminal();
-	if (!real_ || real_->parentStrip()
-		|| !real_->label().contains(QLatin1Char(':'))) {
+	if (!real_ || real_->parentStrip()) {
 		return false;
 	}
-	const auto name_ = stripNameForLabel(real_->label());
-	if (name_.isEmpty()) {
-		return false;
-	}
+	const auto label_ = label.trimmed().isEmpty() ? real_->label() : label;
+	return label_.contains(QLatin1Char(':')) && !stripNameForLabel(label_).isEmpty();
+}
 
+bool TerminalStripAutoImport::addToStripOfLabel(TerminalElement *element)
+{
+	if (!namesStrip(element)) {
+		return false;
+	}
+	const auto real_ = element->realTerminal();
+	const auto name_ = stripNameForLabel(real_->label());
 	auto project_ = element->diagram()->project();
-	const auto place_ = RealTerminal::placeOf(element);
-	const auto plant_ = normalizedPlant(place_.first);
-	const auto location_ = normalizedLocation(place_.second);
+	const auto place_ = StructureBoxItem::placeOf(element);
+	const auto plant_ = normalizedPlant(place_.plant);
+	const auto location_ = normalizedLocation(place_.location);
 	auto undo_ = project_->undoStack();
-	auto strip_ = stripOf(project_, name_, plant_, location_);
+	auto strip_ = stripAround(element, name_, plant_, location_);
 	if (!strip_) {
 		strip_ = project_->newTerminalStrip(plant_, location_, name_);
 		undo_->push(new AddTerminalStripCommand(strip_, project_));
 	}
 	auto add_ = new AddTerminalToStripCommand(real_, strip_);
 	add_->setJoinByLabel(project_->terminalsJoinByLabel());
+		//Joined with one that has another wire number, which one stays
+	add_->askForNumbers(QApplication::activeWindow());
 	undo_->push(add_);
 	return true;
 }

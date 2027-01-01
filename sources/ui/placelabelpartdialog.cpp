@@ -971,12 +971,8 @@ PlaceLabelPartDialog::Pins PlaceLabelPartDialog::pinsFor(Element *symbol, const 
 */
 void PlaceLabelPartDialog::giveSides(Element *symbol)
 {
-	const QETProject *project = projectOf(symbol);
-	if (!project || !project->terminalSides() || !(symbol->linkType() & Element::Terminale)) return;
+	if (!needsSides(symbol)) return;
 	const QList<Terminal *> points = symbol->terminals();
-	if (points.size() != 2) return;
-	for (const Terminal *point : points)
-		if (RealTerminal::sideOf(point) != RealTerminal::Side::Automatic) return;
 	const DiagramContext old_info = symbol->elementInformations();
 	DiagramContext new_info = old_info;
 	new_info.addValue(RealTerminal::sidesInfoKey(), RealTerminal::sidesText({
@@ -984,6 +980,16 @@ void PlaceLabelPartDialog::giveSides(Element *symbol)
 		{points.last()->stableUuid(), RealTerminal::Side::External}}));
 	symbol->diagram()->undoStack().push(
 				new ChangeElementInformationCommand(symbol, old_info, new_info));
+}
+
+bool PlaceLabelPartDialog::needsSides(Element *symbol)
+{
+	const QETProject *project = projectOf(symbol);
+	if (!project || !project->terminalSides() || !(symbol->linkType() & Element::Terminale)) return false;
+	const QList<Terminal *> points = symbol->terminals();
+	return points.size() == 2 && std::all_of(points.cbegin(), points.cend(), [](const Terminal *point) {
+		return RealTerminal::sideOf(point) == RealTerminal::Side::Automatic;
+	});
 }
 
 /**
@@ -1009,7 +1015,10 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 		if (!DeviceTypeCheck::typeNameOf(device->elementInformations()).isEmpty())
 			project->setProperty(LastDevice, device->uuid());
 	};
-	if (!undo && pins.type.isEmpty()) {
+	const bool sides = QetSettings::terminalsPlacedWithSides() && needsSides(symbol);
+	const bool strip = QetSettings::terminalsJoinStripOfLabel()
+			&& TerminalStripAutoImport::namesStrip(qobject_cast<TerminalElement *>(symbol), typed);
+	if (!undo && pins.type.isEmpty() && !sides && !strip) {
 		remember(symbol);
 		return symbol;
 	}
@@ -1028,10 +1037,9 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 			break;
 		}
 	}
-	if (QetSettings::terminalsPlacedWithSides())
-		giveSides(result);
+	if (sides) giveSides(result);
 		//In the same step: one undo takes the strip away too
-	if (QetSettings::terminalsJoinStripOfLabel())
+	if (strip)
 		TerminalStripAutoImport::addToStripOfLabel(qobject_cast<TerminalElement *>(result));
 	diagram->undoStack().endMacro();
 	remember(result);

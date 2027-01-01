@@ -109,11 +109,19 @@ namespace TerminalStripAutoImport
 									 bool resort_existing = false);
 
 	/**
+	 * @return true if @a element is a terminal in no strip yet, and
+	 * @a label, or its own when that is empty, names one
+	 */
+	bool namesStrip(TerminalElement *element, const QString &label = QString());
+
+	/**
 	 * @brief addToStripOfLabel
 	 * Put @a element, a terminal in no strip yet whose label names one
 	 * ("X1:2", not "2"), at the end of that strip, creating the strip
 	 * when it does not exist. For a terminal just labelled: the steps go
-	 * on the undo stack one by one, the caller opens the macro.
+	 * on the undo stack one by one, the caller opens the macro. The strip
+	 * is the one of its plant and location, its folio's when it has none:
+	 * the terminals the Label and part window counts together.
 	 * @return true if it is in a strip now which it was not in before
 	 */
 	bool addToStripOfLabel(TerminalElement *element);

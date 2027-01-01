@@ -132,6 +132,7 @@ class PlaceLabelPartDialog : public QDialog
 							  const MaterialRecord &given = MaterialRecord());
 
 	private:
+		static bool needsSides(Element *symbol);
 		static void giveSides(Element *symbol);
 		static QString labelAfter(Element *symbol, const QString &label);
 		void partEdited(const QString &text);
