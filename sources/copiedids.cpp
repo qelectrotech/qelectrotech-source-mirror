@@ -63,9 +63,8 @@ namespace
 		const auto pattern = WireNumberPattern::settings(folio->project());
 		if (!pattern.active) return;
 			//A pipe or a signal line has a designation, no number
-		const auto kept = CopiedIds::keptWires(folio->project());
-		wires.removeIf([&kept](const Conductor *wire) {
-			return wire->medium() != TerminalData::Electrical || kept(wire);
+		wires.removeIf([](const Conductor *wire) {
+			return wire->medium() != TerminalData::Electrical;
 		});
 		if (wires.isEmpty()) return;
 		for (Conductor *wire : wires) {
@@ -104,9 +103,11 @@ std::function<bool (const Conductor *)> CopiedIds::keptWires(QETProject *project
 	static const QRegularExpression foreign(QStringLiteral("^(?!0$)\\d+([./:-]\\d+)*$"));
 	return [given = WireNumberPattern::givenTexts(project, pattern)](const Conductor *wire) {
 		const QString text = wire->properties().text.trimmed();
-		return wire->medium() == TerminalData::Electrical
-				&& !text.isEmpty() && text != QLatin1String("_")
-				&& !given(text) && !foreign.match(text).hasMatch();
+		if (wire->medium() != TerminalData::Electrical) return false;
+			//Frozen without a number: it is to have none
+		if (text.isEmpty() || text == QLatin1String("_"))
+			return wire->isFreezeLabel();
+		return !given(text) && !foreign.match(text).hasMatch();
 	};
 }
 
@@ -124,7 +125,7 @@ bool CopiedIds::keepsInformation(const Element *element)
 	@param folio : where the copies are
 	@param copies : those which kept their information (keepsInformation()),
 	with their own uuids
-	@param wires : the copied wires
+	@param wires : the copied wires, without those of keptWires()
 	@param parent : gets the command, not done yet, which puts the terminals
 	in their strips (QetSettings::terminalsJoinStripOfLabel()); the IDs are
 	given at once, as the copies have never had others

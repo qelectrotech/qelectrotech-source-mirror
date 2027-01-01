@@ -922,13 +922,14 @@ void ElementsPanelWidget::duplicateDiagram()
 				// so a duplicated uuid fails and the wire silently disappears
 				// from the wiring list and the per-element wire count.
 				cond->newUuid();
-				copied_wires << cond;
+				const bool kept = kept_wire && kept_wire(cond);
+				if (!kept) copied_wires << cond;
 
 				// Reset conductor labels when "erase-label-on-copy" is
 				// active, matching PasteDiagramCommand::redo() —
 				// "erase on copy" means erase, not "replace with the
 				// project's default new-conductor text" (see issue #413).
-				if (erase_labels && !(kept_wire && kept_wire(cond))) {
+				if (erase_labels && !kept) {
 					ConductorProperties cp = cond->properties();
 					cp.text = "";
 					cond->setProperties(cp);

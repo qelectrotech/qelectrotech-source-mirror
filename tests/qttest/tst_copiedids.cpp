@@ -325,7 +325,7 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(labels(copy->elements()), QStringList({"X1:2a", "X1:PE1"}));
 		}
 
-			/// A name typed for a wire and a frozen number stay, whether
+			/// A name typed for a wire stays, and none where none is to be, whether
 			/// copies lose their labels otherwise or not
 		void namedWiresKeepTheirNames_data()
 		{
@@ -346,13 +346,17 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			Element *locked = symbol(source, QStringLiteral("simple"), QStringLiteral("F3"), {700, 100});
 			Element *end = symbol(source, QStringLiteral("simple"), QStringLiteral("F4"), {800, 100});
 			wire(locked, end, QStringLiteral("L1"));
-			for (Conductor *conductor : source->conductors())
-				if (conductor->properties().text == QLatin1String("L1")) conductor->setFreezeLabel(true);
+			Element *bare = symbol(source, QStringLiteral("simple"), QStringLiteral("F5"), {900, 100});
+			wire(bare, symbol(source, QStringLiteral("simple"), QStringLiteral("F6"), {1000, 100}), QString());
+			for (Conductor *conductor : source->conductors()) {
+				const QString text = conductor->properties().text;
+				if (text.isEmpty() || text == QLatin1String("L1")) conductor->setFreezeLabel(true);
+			}
 
 			const Diagram *copy = duplicated(source);
 			QVERIFY(copy);
 				//A folio starts after as many numbers as the one before has wires
-			QCOMPARE(numbers(copy->conductors()), QStringList({"+24V", "5", "6", "L1"}));
+			QCOMPARE(numbers(copy->conductors()), QStringList({"", "+24V", "6", "7", "L1"}));
 
 			for (QGraphicsItem *item : source->items()) item->setSelected(true);
 			QDomDocument clipboard = source->toXml(false, true);
@@ -361,7 +365,7 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			DiagramContent content;
 			target->fromXml(clipboard, QPointF(300, 300), false, &content);
 			m_project->undoStack()->push(new PasteDiagramCommand(target, content));
-			QCOMPARE(numbers(target->conductors()), QStringList({"+24V", "10", "9", "L1"}));
+			QCOMPARE(numbers(target->conductors()), QStringList({"", "+24V", "11", "12", "L1"}));
 		}
 
 			/// A frozen number is counted up with its whole net, and stays
