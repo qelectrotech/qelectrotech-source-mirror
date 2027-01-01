@@ -33,6 +33,7 @@
 
 #include <QCollator>
 #include <QHash>
+#include <QRegularExpression>
 #include <QSet>
 #include <QUuid>
 
@@ -73,7 +74,15 @@ namespace
 			properties.m_formula.clear();
 			wire->setProperties(properties);
 		}
+			//Freezing keeps a number on its wire, not on the copy of it
+		QList<Conductor *> frozen;
+		for (Conductor *wire : std::as_const(wires)) {
+			if (!wire->isFreezeLabel()) continue;
+			frozen << wire;
+			wire->setFreezeLabel(false);
+		}
 		const auto plan = WireNumberPattern::plan(folio->project(), pattern, wires);
+		for (Conductor *wire : std::as_const(frozen)) wire->setFreezeLabel(true);
 		for (const auto &change : plan.changes) {
 			for (Conductor *wire : change.wires) {
 				ConductorProperties properties = wire->properties();
@@ -90,11 +99,14 @@ std::function<bool (const Conductor *)> CopiedIds::keptWires(QETProject *project
 	const auto pattern = WireNumberPattern::settings(project);
 	if (!QetSettings::copiesGetNextIds() || !pattern.active)
 		return [](const Conductor *) {return false;};
+		//The number of another project, or of an earlier pattern: no name has
+		//digits alone, but 0
+	static const QRegularExpression foreign(QStringLiteral("^(?!0$)\\d+([./:-]\\d+)*$"));
 	return [given = WireNumberPattern::givenTexts(project, pattern)](const Conductor *wire) {
 		const QString text = wire->properties().text.trimmed();
 		return wire->medium() == TerminalData::Electrical
 				&& !text.isEmpty() && text != QLatin1String("_")
-				&& (wire->isFreezeLabel() || !given(text));
+				&& !given(text) && !foreign.match(text).hasMatch();
 	};
 }
 

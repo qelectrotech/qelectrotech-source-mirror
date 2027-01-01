@@ -364,6 +364,27 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(numbers(target->conductors()), QStringList({"+24V", "10", "9", "L1"}));
 		}
 
+			/// A frozen number is counted up with its whole net, and stays
+			/// frozen; so is a number another project gave
+		void frozenAndForeignNumbersGoOn()
+		{
+			Diagram *source = m_project->folios().first();
+			QList<Element *> row;
+			for (int i = 0 ; i < 5 ; ++i)
+				row << symbol(source, QStringLiteral("terminal"), QStringLiteral("X1:%1").arg(i + 1), {100.0 * i, 100});
+			wire(row.at(0), row.at(1), QStringLiteral("1"));
+			wire(row.at(1), row.at(2), QStringLiteral("1"));
+			wire(row.at(3), row.at(4), QStringLiteral("25.01"));
+			source->conductors().first()->setFreezeLabel(true);
+			WireNumberPattern::setSettings(m_project, WireNumberPattern::oneCount());
+			const Diagram *copy = duplicated(source);
+			QVERIFY(copy);
+			QCOMPARE(numbers(copy->conductors()), QStringList({"3", "3", "4"}));
+			int frozen = 0;
+			for (const Conductor *conductor : copy->conductors()) frozen += conductor->isFreezeLabel();
+			QCOMPARE(frozen, 1);
+		}
+
 			/// A spare terminal is on no folio; its number is taken
 		void sparesAreCounted()
 		{
