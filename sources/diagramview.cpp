@@ -512,6 +512,7 @@ bool DiagramView::startPartPlacement(const MaterialRecord &part,
 		return false;
 	}
 	diagram()->setEventInterface(event);
+	emit partPlacementStarted(part);
 	setFocus();
 	return true;
 }

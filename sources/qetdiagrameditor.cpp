@@ -142,6 +142,7 @@
 #include "undocommand/drawinglayerscommand.h"
 #include "ui/layersdialog.h"
 #include "materiallist/materiallist.h"
+#include "materiallist/partsearch.h"
 #include "materiallist/materialselectiondialog.h"
 #include "ui/parttypesdialog.h"
 #include "ui/reportsdialog.h"
@@ -5173,7 +5174,8 @@ void QETDiagramEditor::slot_updateActions()
 	m_zoom_actions_group.           setEnabled(opened_diagram);
 	m_select_actions_group.         setEnabled(opened_diagram);
 	m_add_item_actions_group.       setEnabled(editable_project);
-	m_insert_last_element->         setEnabled(opened_diagram && editable_project && !m_last_inserted_element.isNull());
+	m_insert_last_element->         setEnabled(opened_diagram && editable_project
+			&& (m_last_inserted_part || !m_last_inserted_element.isNull()));
 	for (QAction *action : std::as_const(m_connection_actions))
 		action->setEnabled(opened_diagram && editable_project);
 	m_show_element_picker->         setEnabled(opened_diagram && editable_project);
@@ -6456,6 +6458,7 @@ void QETDiagramEditor::diagramWasAdded(DiagramView *dv)
 		&QETDiagramEditor::slot_updateComplexActions);
 	connect(dv, &DiagramView::modeChanged, this, &QETDiagramEditor::slot_updateModeActions);
 	connect(dv, &DiagramView::elementPlacementStarted, this, &QETDiagramEditor::rememberPlacedElement);
+	connect(dv, &DiagramView::partPlacementStarted, this, &QETDiagramEditor::rememberPlacedPart);
 	connect(dv, &DiagramView::zoomChanged, this, &QETDiagramEditor::updateZoomLabel);
 	connect(dv, &DiagramView::pointedItemChanged, this, &QETDiagramEditor::updateItemInfo);
 }
@@ -6714,7 +6717,21 @@ void QETDiagramEditor::updateConnectionAction(int kind)
 */
 void QETDiagramEditor::rememberPlacedElement(const ElementsLocation &location)
 {
+	m_last_inserted_part.reset();
 	m_last_inserted_element = location;
+	m_insert_last_element->setEnabled(true);
+	setLastCommand(m_insert_last_element);
+}
+
+/**
+	@brief QETDiagramEditor::rememberPlacedPart
+	As rememberPlacedElement(), for a part of the materials lists: it is
+	placed again as that part.
+	@param part
+*/
+void QETDiagramEditor::rememberPlacedPart(const MaterialRecord &part)
+{
+	m_last_inserted_part = std::make_unique<MaterialRecord>(part);
 	m_insert_last_element->setEnabled(true);
 	setLastCommand(m_insert_last_element);
 }
@@ -6729,7 +6746,8 @@ void QETDiagramEditor::setLastCommand(QAction *action)
 	m_last_command = action;
 	m_repeat_last_command->setText(
 		action == m_insert_last_element
-		? tr("Repeat: insert \"%1\"").arg(m_last_inserted_element.name())
+		? tr("Repeat: insert \"%1\"").arg(m_last_inserted_part
+			? PartSearch::partNumber(*m_last_inserted_part) : m_last_inserted_element.name())
 		: tr("Repeat: %1").arg(action->text().remove(QLatin1Char('&'))));
 	slot_updateActions();
 }
@@ -6760,6 +6778,12 @@ bool QETDiagramEditor::repeatLastCommand()
 */
 void QETDiagramEditor::insertLastElement()
 {
+	if (m_last_inserted_part) {
+			//Placing it sets it anew
+		const MaterialRecord part = *m_last_inserted_part;
+		placePart(part);
+		return;
+	}
 	if (!m_last_inserted_element.isElement()
 	    || !m_last_inserted_element.exist()) {
 		return;

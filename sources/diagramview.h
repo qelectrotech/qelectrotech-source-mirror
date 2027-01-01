@@ -349,6 +349,8 @@ class DiagramView : public PaletteGraphicsView
 			/// Signal emitted when the placement mode is entered for an
 			/// element (not a macro), whether from a drop or not.
 		void elementPlacementStarted(const ElementsLocation &);
+			/// The same, for a part of the materials lists
+		void partPlacementStarted(const MaterialRecord &);
 			/// The view's scale changed: 1 is 100 %
 		void zoomChanged(qreal factor);
 			/// The mouse came over another item, or left it

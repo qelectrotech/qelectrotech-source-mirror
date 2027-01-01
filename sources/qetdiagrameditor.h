@@ -32,6 +32,7 @@
 #include <QPointer>
 #include <QSignalMapper>
 #include <QUndoGroup>
+#include <memory>
 
 class QToolButton;
 class QLabel;
@@ -201,6 +202,7 @@ class QETDiagramEditor : public QETMainWindow
 		void insertLastElement();
 		void placeConnectionSymbol(int kind);
 		void rememberPlacedElement(const ElementsLocation &location);
+		void rememberPlacedPart(const MaterialRecord &part);
 		void showElementPicker();
 		void showShortcutBar();
 		void rebuildToolBars();
@@ -483,6 +485,8 @@ class QETDiagramEditor : public QETMainWindow
 		ElementsCollectionWidget *m_element_collection_widget;
 			/// Last element placed from the collection, for "insert last"
 		ElementsLocation m_last_inserted_element;
+			/// Set instead when a part of the materials lists came last
+		std::unique_ptr<MaterialRecord> m_last_inserted_part;
 			
 		DiagramPropertiesEditorDockWidget *m_selection_properties_editor;
 			/// Information of the one element on the clipboard, read when

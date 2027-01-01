@@ -70,6 +70,7 @@ class tst_partplacement : public QObject
 		void headComesFirst();
 		void projectTypeWithAnOldSymbolPath();
 		void placedInOneStep();
+		void lastCommandPlacesThePartAgain();
 		void everyClickPlacesThePart();
 		void withoutPartNothingChanges();
 		void idsNameParts();
@@ -332,6 +333,23 @@ void tst_partplacement::placedInOneStep()
 	QVERIFY(placed(folio).isEmpty());
 	QVERIFY(folio->project()->deviceType(QStringLiteral("PP-CONTACTOR")).isNull());
 	folio->undoStack().redo();
+	QCOMPARE(placed(folio).size(), 1);
+	QCOMPARE(info(placed(folio).first(), QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("CON-9"));
+}
+
+	/// Enter, or "insert last", after a part: that part again, not the
+	/// symbol placed before it
+void tst_partplacement::lastCommandPlacesThePartAgain()
+{
+	Diagram *folio = QetAppTest::diagram();
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_lamp.elmt")), QPointF(100, 100));
+	folio->clearEventInterface();
+	QVERIFY(QetAppTest::view()->startPartPlacement(part(QStringLiteral("CON-9")), QPointF(100, 100)));
+	folio->clearEventInterface();
+	QVERIFY(QMetaObject::invokeMethod(QetAppTest::editor(), "insertLastElement"));
+	click(folio, QPointF(200, 200));
+	folio->clearEventInterface();
 	QCOMPARE(placed(folio).size(), 1);
 	QCOMPARE(info(placed(folio).first(), QETInformation::ELMT_MANUFACTURER_REF), QStringLiteral("CON-9"));
 }
