@@ -61,7 +61,8 @@ namespace PartPlacement
 
 		/// The parts of all the lists in use, read again when a file changes
 	const MaterialListData &parts();
-		/// What names @p record on the shortcut bar ("part://ifm/SM7000");
+		/// What names @p record on the shortcut bar ("part://ifm/SM7000",
+		/// then its article when it has another one);
 		/// empty for a part without a number
 	QString idOf(const MaterialRecord &record);
 	MaterialRecord recordOf(const QString &id);

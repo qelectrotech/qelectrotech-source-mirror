@@ -73,6 +73,7 @@ class tst_partplacement : public QObject
 		void everyClickPlacesThePart();
 		void withoutPartNothingChanges();
 		void idsNameParts();
+		void duplicateHasItsOwnId();
 		void managerPlaces();
 		void doubleClickStillEdits();
 		void symbolFirst();
@@ -375,6 +376,32 @@ void tst_partplacement::idsNameParts()
 	QVERIFY(PartPlacement::recordOf(QStringLiteral("part://Acme/GONE")).values.isEmpty());
 	QVERIFY(PartPlacement::recordOf(QStringLiteral("custom://pp_box.elmt")).values.isEmpty());
 	QVERIFY(PartPlacement::idOf(MaterialRecord()).isEmpty());
+}
+
+	/// "Duplicate" keeps the order number: the copy, pinned or dragged, is
+	/// still itself
+void tst_partplacement::duplicateHasItsOwnId()
+{
+	QFile file(MaterialList::configuredPath());
+	QVERIFY(file.open(QIODevice::ReadOnly));
+	const QByteArray before = file.readAll();
+	file.close();
+	QVERIFY(file.open(QIODevice::WriteOnly));
+	file.write("manufacturer;manufacturer_reference;designation;device_type\n"
+			   "Acme;CON-9;C9;PP-CONTACTOR\nAcme;CON-9;C9/2;PP-SENSOR\n");
+	file.close();
+	MaterialRecord copy;
+	for (const MaterialRecord &record : PartPlacement::parts().records)
+		if (record.value(QStringLiteral("designation")) == QLatin1String("C9/2")) copy = record;
+	const QString id = PartPlacement::idOf(copy);
+	const MaterialRecord found = PartPlacement::recordOf(id);
+	const MaterialRecord renamed = PartPlacement::recordOf(QStringLiteral("part://Acme/CON-9/GONE"));
+	QVERIFY(file.open(QIODevice::WriteOnly));
+	file.write(before);
+	file.close();
+	QCOMPARE(found.value(QStringLiteral("device_type")), QStringLiteral("PP-SENSOR"));
+	QCOMPARE(PartPlacement::numberOf(id), QStringLiteral("CON-9"));
+	QCOMPARE(renamed.value(QStringLiteral("device_type")), QStringLiteral("PP-CONTACTOR"));
 }
 
 void tst_partplacement::managerPlaces()

@@ -165,8 +165,13 @@ QString PartPlacement::idOf(const MaterialRecord &record)
 	const QString number = PartSearch::partNumber(record).trimmed();
 	if (number.isEmpty()) return QString();
 	const QString maker = record.value(QStringLiteral("manufacturer")).trimmed();
-	return Scheme + QString::fromLatin1(QUrl::toPercentEncoding(maker)) + QLatin1Char('/')
+	QString id = Scheme + QString::fromLatin1(QUrl::toPercentEncoding(maker)) + QLatin1Char('/')
 			+ QString::fromLatin1(QUrl::toPercentEncoding(number));
+		//A duplicated part keeps its order number: its article tells it apart
+	const QString article = record.value(QStringLiteral("designation")).trimmed();
+	if (!article.isEmpty() && article != number)
+		id += QLatin1Char('/') + QString::fromLatin1(QUrl::toPercentEncoding(article));
+	return id;
 }
 
 /**
@@ -178,13 +183,17 @@ MaterialRecord PartPlacement::recordOf(const QString &id)
 	if (!id.startsWith(Scheme)) return MaterialRecord();
 	for (const MaterialRecord &record : parts().records)
 		if (idOf(record).compare(id, Qt::CaseInsensitive) == 0) return record;
+		//Its article was changed since: the number still names it
+	const auto named = [](const QString &name) {return name.section(QLatin1Char('/'), 0, 3);};
+	for (const MaterialRecord &record : parts().records)
+		if (named(idOf(record)).compare(named(id), Qt::CaseInsensitive) == 0) return record;
 	return MaterialRecord();
 }
 
 /// @return the part number in @p id
 QString PartPlacement::numberOf(const QString &id)
 {
-	return QUrl::fromPercentEncoding(id.section(QLatin1Char('/'), -1).toLatin1());
+	return QUrl::fromPercentEncoding(id.section(QLatin1Char('/'), 3, 3).toLatin1());
 }
 
 /// @return the number of @p record, then its description and manufacturer
