@@ -618,18 +618,24 @@ namespace DuplicateLabels
 				 std::as_const(devices))
 			{
 				QSet<int>	  same;
+				QSet<int>	  beyond;
 				QSet<QString> parts;
 				for (const Occurrence& occurrence : std::as_const(it.value()))
 				{
 					const int i = device.symbols.indexOf(
 						qobject_cast<Element*>(occurrence.item.data()));
-					if (i < 0 || device.drawn.value(i, -1) < 0
-						|| occurrence.entity < 0)
-						continue;
+					if (i < 0 || occurrence.entity < 0) continue;
+					// A second coil is a second contactor, whatever its
+					// contacts draw; an added contact block is not
+					if (device.drawn.value(i) == DeviceTypeCheck::Beyond
+						&& device.symbols.at(i)->linkType() != Element::Slave)
+						beyond.insert(occurrence.entity);
+					if (device.drawn.value(i, -1) < 0) continue;
 					same.insert(occurrence.entity);
 					if (! occurrence.part.isEmpty())
 						parts.insert(occurrence.part);
 				}
+				same.subtract(beyond);
 				if (same.size() < 2 || parts.size() > 1) continue;
 				const int first = *std::min_element(same.cbegin(), same.cend());
 				for (Occurrence& occurrence : it.value())

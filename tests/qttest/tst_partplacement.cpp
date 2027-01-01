@@ -82,6 +82,7 @@ class tst_partplacement : public QObject
 		void symbolFirst();
 		void symbolOnThePointerIsNotSaved();
 		void contactsComeWithThePart();
+		void secondCoilIsADuplicate();
 		void drawnSymbolsAreFoundFirst();
 		void secondSymbolJoinsTheDevice();
 		void lampOfAPlacedPart();
@@ -660,6 +661,50 @@ void tst_partplacement::contactsComeWithThePart()
 	QCOMPARE(int(with_block.contains(contact->uuid())) + int(with_block.contains(block->uuid())), 1);
 	block->unlinkAllElements();
 	contact->unlinkAllElements();
+}
+
+	/// Two contactors with one label are two devices, also when the contact
+	/// of each draws another contact of their type
+void tst_partplacement::secondCoilIsADuplicate()
+{
+	saveType(QStringLiteral("PP-TWO"),
+			 {drawn(QStringLiteral("master"), QStringLiteral("coil"), QStringLiteral("pp_coil"),
+					{QStringLiteral("A1"), QStringLiteral("A2")}),
+			  drawn(QStringLiteral("slave"), QStringLiteral("simple"), QStringLiteral("pp_contact"),
+					{QStringLiteral("13"), QStringLiteral("14")}),
+			  drawn(QStringLiteral("slave"), QStringLiteral("simple"), QStringLiteral("pp_contact"),
+					{QStringLiteral("23"), QStringLiteral("24")})});
+	Diagram *folio = QetAppTest::diagram();
+	folio->project()->setDeviceType(DeviceTypeLibrary::load(QStringLiteral("PP-TWO")));
+	const auto place = [folio](const QString &name, const QPointF &pos) {
+		const QList<Element *> before = placed(folio);
+		QetAppTest::view()->startElementPlacement(
+					ElementsLocation(QStringLiteral("custom://") + name), QPointF(100, 100));
+		click(folio, pos);
+		folio->clearEventInterface();
+		for (Element *element : placed(folio))
+			if (!before.contains(element)) return element;
+		return static_cast<Element *>(nullptr);
+	};
+	QList<Element *> contacts;
+	for (int i = 0 ; i < 2 ; ++i) {
+		Element *coil = place(QStringLiteral("pp_coil.elmt"), QPointF(200 + 200 * i, 200));
+		Element *contact = place(QStringLiteral("pp_contact.elmt"), QPointF(200 + 200 * i, 400));
+		QVERIFY(coil && contact);
+		DiagramContext infos = coil->elementInformations();
+		infos.addValue(QETInformation::ELMT_LABEL, QStringLiteral("K1"));
+		infos.addValue(QETInformation::ELMT_DEVICE_TYPE, QStringLiteral("PP-TWO"));
+		coil->setElementInformations(infos);
+		infos = contact->elementInformations();
+		infos.addValue(QETInformation::ELMT_LABEL, QStringLiteral("K1"));
+		contact->setElementInformations(infos);
+		contact->linkToElement(coil);
+		contacts << contact;
+	}
+	folio->project()->dataBase()->updateDB();
+	const auto found = ProjectCheck::run(folio->project(), ProjectCheck::Kind::DuplicateLabels).findings.size();
+	for (Element *contact : std::as_const(contacts)) contact->unlinkAllElements();
+	QCOMPARE(found, 1);
 }
 
 	/// Of symbols found equally well, one a device type draws is offered
