@@ -137,6 +137,32 @@ private slots:
 		QVERIFY(QetSettings::foliosListedByGroup());
 	}
 
+	/// Each box of wires and terminal blocks is on with it, and is tied
+	/// to its own setting
+	void theBoxesOfWiresAndTerminalBlocks()
+	{
+		const QList<QPair<const char *, bool (*)()>> boxes {
+			{"m_symbol_turns_cb", &QetSettings::symbolTurnsToWire},
+			{"m_drawn_wire_cut_cb", &QetSettings::drawnWireCutBySymbols},
+			{"m_strip_move_cb", &QetSettings::stripTerminalsMovedByHand},
+			{"m_strip_part_cb", &QetSettings::stripTerminalsGivenPart},
+			{"m_strip_filter_cb", &QetSettings::stripListFiltered}};
+		for (const auto &box : boxes)
+			QVERIFY2(!box.second(), box.first);
+		WorkflowPresets::use(Kind::PartsDriven);
+		GeneralConfigurationPage page;
+		for (const auto &box : boxes) {
+			auto *check = page.findChild<QCheckBox *>(QLatin1String(box.first));
+			QVERIFY2(check && check->isChecked() && box.second(), box.first);
+			check->setChecked(false);
+			page.applyConf();
+			for (const auto &other : boxes)
+				QCOMPARE(other.second(), other.first != box.first);
+			check->setChecked(true);
+			page.applyConf();
+		}
+	}
+
 	void usedThenBack_data()
 	{
 		QTest::addColumn<int>("kind");
