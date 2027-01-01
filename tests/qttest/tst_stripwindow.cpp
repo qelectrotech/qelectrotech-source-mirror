@@ -43,6 +43,7 @@
 #include <QTableView>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeWidgetItemIterator>
 #include <QUndoStack>
 #include <QUuid>
@@ -358,6 +359,24 @@ private slots:
 		QCOMPARE(comment->text(), QString());
 	}
 
+		/// Nor is a manufacturer that was undone written again
+	void theManufacturerFollowsAnUndo()
+	{
+		Strip s;
+		auto *box = s.window->findChild<QComboBox *>(QStringLiteral("m_manufacturer_cb"));
+		box->setCurrentIndex(1);
+		s.window->apply();
+		QVERIFY(!s.strip->manufacturer().isEmpty());
+		s.project.undoStack()->undo();
+		QCOMPARE(box->currentIndex(), 0);
+		s.window->findChild<QLineEdit *>(QStringLiteral("m_comment_le"))
+				->setText(QStringLiteral("typed"));
+		s.select(QStringLiteral("1"));
+		s.button("stripMoveDown")->click();
+		QCOMPARE(s.strip->comment(), QStringLiteral("typed"));
+		QCOMPARE(s.strip->manufacturer(), QString());
+	}
+
 		/// "Move after..." closed with Cancel changes nothing
 	void cancelAppliesNothing()
 	{
@@ -510,6 +529,32 @@ private slots:
 		QCOMPARE(partOf(s.terminals.at(2)->realTerminal()), QStringLiteral("T-40"));
 	}
 
+		/// The terminal chosen in the Width column goes when a part is given,
+		/// on a folio or not: it would write its reference again
+	void thePartReplacesTheWidthColumnsTerminal()
+	{
+		Strip s;
+		ElementData data;
+		data.m_informations.addValue(QStringLiteral("label"), QStringLiteral("X1:8"));
+		data.m_informations.addValue(RealTerminal::catalogEntryInfoKey(), QStringLiteral("some"));
+		s.project.undoStack()->push(new AddSpareTerminalsCommand(
+				s.strip, 5, {RealTerminal::createSpare(data)}));
+		DiagramContext info = s.terminals.at(1)->elementInformations();
+		info.addValue(RealTerminal::catalogEntryInfoKey(), QStringLiteral("some"));
+		s.terminals.at(1)->setElementInformations(info);
+		s.window->reload();
+		s.select(QStringLiteral("28"));
+		const int steps = s.project.undoStack()->index();
+		givePart(s, QStringLiteral("T-25"));
+		QCOMPARE(s.project.undoStack()->index(), steps + 1);
+		for (const auto &real : {s.terminals.at(1)->realTerminal(),
+				s.strip->physicalTerminal(5)->realTerminals().first()}) {
+			QCOMPARE(partOf(real), QStringLiteral("T-25"));
+			QVERIFY(!real->terminalData().m_informations
+					.contains(RealTerminal::catalogEntryInfoKey()));
+		}
+	}
+
 		/// A part known by its article number only goes too, with the
 		/// terminal of the Width column and the device type; a description
 		/// typed for a level without a part stays
@@ -621,6 +666,8 @@ private slots:
 		name->setText(QStringLiteral("x9"));
 		dock.setProject(&two);
 		QCOMPARE(name->text(), QString());
+			//Its cross goes with it, when it has faded
+		QTRY_COMPARE(name->findChild<QToolButton *>()->property("opacity").toDouble(), 0.0);
 		QCOMPARE(listed(dock), QStringLiteral("A1 C1 X1"));
 		auto *tree = dock.findChild<QTreeWidget *>(QStringLiteral("m_tree_view"));
 		name->setText(QStringLiteral("x"));

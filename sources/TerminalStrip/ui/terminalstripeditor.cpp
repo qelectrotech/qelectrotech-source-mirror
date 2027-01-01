@@ -535,6 +535,10 @@ void TerminalStripEditor::showData(bool keep_typed)
 	if (follows_(ui->m_device_type_le->text(), before_.m_device_type, now_.m_device_type)) {
 		ui->m_device_type_le->setText(now_.m_device_type);
 	}
+		//It also narrows the Width column: a reload leaves it as it is
+	if (keep_typed && follows_(edited_.m_manufacturer, before_.m_manufacturer, now_.m_manufacturer)) {
+		setManufacturerFilter(now_.m_manufacturer);
+	}
 }
 
 /**
@@ -1596,7 +1600,15 @@ void TerminalStripEditor::givePart(
 				push_(new ChangeSpareTerminalDataCommand(level_, data_));
 			}
 		}
+			//The terminal chosen in the Width column would write its
+			//reference again where the part has none
+		const QString catalog_ = RealTerminal::catalogEntryInfoKey();
 		if (Element *element_ = real_->element()) {
+			auto data_ = element_->elementData();
+			if (data_.m_informations.contains(catalog_)) {
+				data_.m_informations.remove(catalog_);
+				push_(new ChangeElementDataCommand(element_, data_));
+			}
 			if (auto *undo_ = PlaceLabelPartDialog::apply(
 						element_, QString(), part)) {
 				push_(undo_);
@@ -1604,6 +1616,7 @@ void TerminalStripEditor::givePart(
 		} else if (real_->isSpare()) {
 			const auto old_ = real_->spareData();
 			auto data_ = old_;
+			data_.m_informations.remove(catalog_);
 			const auto values_ = MaterialList::elementInfoFor(part, 0);
 			for (auto it = values_.cbegin() ; it != values_.cend() ; ++it) {
 				data_.m_informations.addValue(it.key(), it.value());

@@ -39,7 +39,6 @@
 #include <QLineEdit>
 #include <QMimeData>
 #include <QRegularExpression>
-#include <QSignalBlocker>
 #include <QToolButton>
 #include <QTreeWidgetItemIterator>
 #include <QMouseEvent>
@@ -166,7 +165,6 @@ void TerminalStripTreeDockWidget::setProject(QETProject *project)
 			//What was looked for, and was folded, is of the other project
 		for (auto field_ : {m_plant_filter, m_location_filter, m_name_filter}) {
 			if (field_) {
-				const QSignalBlocker blocker_(field_);
 				field_->clear();
 			}
 		}
