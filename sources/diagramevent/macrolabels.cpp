@@ -268,7 +268,8 @@ namespace MacroLabels
 			}
 		}
 		if (isFree(label)) return label;
-		static const QRegularExpression last_number(QStringLiteral("(\\d+)(\\D*)$"));
+			//Not one before a colon: X1:PE is a pin of X1, its copy no pin of X2
+		static const QRegularExpression last_number(QStringLiteral("(\\d+)([^\\d:]*)$"));
 		const auto match = last_number.match(label);
 		if (!match.hasMatch()) {
 			for (int n = 1 ; ; ++n)

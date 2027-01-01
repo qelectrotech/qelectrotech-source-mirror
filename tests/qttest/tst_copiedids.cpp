@@ -310,6 +310,17 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(numbers(target->conductors()), QStringList({"3", "4"}));
 			QCOMPARE(strip->realTerminals().size(), 4);
 		}
+
+			/// The pin has no number to count up: the copy stays in the strip
+		void aPinWithoutNumberKeepsItsStrip()
+		{
+			Diagram *source = m_project->folios().first();
+			symbol(source, QStringLiteral("terminal"), QStringLiteral("X1:PE"), {100, 100});
+			symbol(source, QStringLiteral("terminal"), QStringLiteral("X1:1a"), {200, 100});
+			const Diagram *copy = duplicated(source);
+			QVERIFY(copy);
+			QCOMPARE(labels(copy->elements()), QStringList({"X1:2a", "X1:PE1"}));
+		}
 };
 
 QET_APP_TEST_MAIN(tst_copiedids)
