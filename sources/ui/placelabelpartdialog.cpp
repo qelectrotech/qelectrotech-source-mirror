@@ -1039,6 +1039,24 @@ Element *PlaceLabelPartDialog::applyAndPush(Element *symbol, const QString &labe
 }
 
 /**
+	@return the label of @p symbol, placed in a row after one labelled
+	@p label: the next free number after it, in its strip for a terminal
+*/
+QString PlaceLabelPartDialog::labelAfter(Element *symbol, const QString &label)
+{
+	if (label.isEmpty()) return QString();
+	if (symbol->linkType() & Element::Terminale) {
+		const int colon = label.lastIndexOf(QLatin1Char(':'));
+		if (colon <= 0) return QString();
+		const QString strip = label.left(colon).trimmed();
+		return strip + QLatin1Char(':') + nextFreeTerminal(symbol, strip);
+	}
+	const QString prefix = withoutNumber(label);
+	const QString number = label.mid(prefix.size());
+	return freeLabel(symbol, prefix, number.toLongLong() + 1, qMax(1, int(number.size())));
+}
+
+/**
 	Ask the label and the part of the first of @p symbols, placed together
 	in a row: the others are given the same part, and each the next free
 	label. One undo step for all. Cancel leaves them as they were placed.
@@ -1057,19 +1075,37 @@ void PlaceLabelPartDialog::askForRow(const QList<QPointer<Element>> &symbols, QW
 	if (!given.values.isEmpty()) dialog.setRecord(given);
 	if (dialog.exec() != QDialog::Accepted || !diagram) return;
 		//A part the symbols have already is not given twice
-	const MaterialRecord part = !given.values.isEmpty() && dialog.record() == given
-			? MaterialRecord() : dialog.record();
+	const bool same = !given.values.isEmpty() && dialog.record() == given;
+	const MaterialRecord part = same ? MaterialRecord() : dialog.record();
+	const QString typed = dialog.label().trimmed();
+		//One left as a numbering gave it: the others keep theirs too
+	const bool numbered = !typed.isEmpty() && typed == ownLabel(first);
 	diagram->undoStack().beginMacro(QObject::tr("Set the label and the part"));
 	QList<QPointer<Element>> placed;
 	for (const QPointer<Element> &symbol : symbols) {
 		if (!symbol || symbol->diagram() != diagram) continue;
-		const QString label = placed.isEmpty() && symbol == symbols.first()
-				? dialog.label() : proposedLabel(symbol);
-		placed << applyAndPush(symbol, label, part, nullptr, dialog.moreParts());
+		QString label = typed;
+		if (symbol != symbols.first()) {
+			label = numbered ? ownLabel(symbol) : QString();
+			if (label.isEmpty()) label = labelAfter(symbol, typed);
+		}
+		placed << applyAndPush(symbol, label, part, nullptr, dialog.moreParts(),
+							   same ? MaterialRecord() : given);
 	}
 	diagram->undoStack().endMacro();
+		//The device type is asked once as well
+	const QPointer<Element> head = placed.value(0);
+	if (!head || !asksDeviceType(head)) return;
+	DeviceTypeChooser::askFor(head, parent);
+	const QString type = head && diagram
+			? DeviceTypeCheck::typeNameOf(head->elementInformations()) : QString();
+	if (type.isEmpty()) return;
+	diagram->undoStack().beginMacro(QObject::tr("Give the device type %1").arg(type));
 	for (const QPointer<Element> &symbol : std::as_const(placed))
-		if (symbol && asksDeviceType(symbol)) DeviceTypeChooser::askFor(symbol, parent);
+		if (symbol && asksDeviceType(symbol))
+			if (QUndoCommand *undo = DeviceTypeChooser::give(symbol, type))
+				diagram->undoStack().push(undo);
+	diagram->undoStack().endMacro();
 }
 
 /**

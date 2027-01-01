@@ -133,6 +133,7 @@ class PlaceLabelPartDialog : public QDialog
 
 	private:
 		static void giveSides(Element *symbol);
+		static QString labelAfter(Element *symbol, const QString &label);
 		void partEdited(const QString &text);
 		void suggest(const QString &text);
 		void suggestionChosen(const QModelIndex &index);
