@@ -389,8 +389,10 @@ void tst_partplacement::otherProjectsKnowItToo()
 	bool saved = false;
 	QTimer timer;
 	QObject::connect(&timer, &QTimer::timeout, &timer, [&saved]() {
+			//"The template has been successfully saved"
+		if (auto *told = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) told->accept();
 		auto *dialog = qobject_cast<ElementDialog *>(QApplication::activeModalWidget());
-		if (!dialog) return;
+		if (!dialog || saved) return;
 		auto *tree = dialog->findChild<QTreeView *>();
 		auto *name = dialog->findChild<QFileNameEdit *>();
 		for (int row = 0 ; row < tree->model()->rowCount() ; ++row) {
