@@ -17,6 +17,7 @@
 */
 #include "devicerenumber.h"
 
+#include "../TerminalStrip/terminalstrip.h"
 #include "../devicebyid.h"
 #include "../diagram.h"
 #include "../diagramevent/macrolabels.h"
@@ -101,6 +102,16 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 
 	QHash<QString, Device> devices; // by place and label
 	QSet<QString> kept;             // labels no device may get
+	QSet<QString> strips;           // those of the terminal strips
+	for (const TerminalStrip *strip : project->terminalStrip()) {
+		const QString name = withoutSign(strip->name().trimmed());
+		if (name.isEmpty()) continue;
+		const QString place = MacroLabels::placeOf(strip->installation().trimmed(),
+												   strip->location().trimmed());
+			// One without a place is the strip of any
+		strips << (place == MacroLabels::placeOf(QString(), QString())
+				   ? name : place + QLatin1Char('-') + name);
+	}
 	for (Diagram *diagram : project->diagrams()) {
 		for (Element *element : diagram->elements()) {
 			const QString label = withoutSign(labelOf(element));
@@ -110,6 +121,11 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 				// A contact would be linked to a device given that ID
 			if (DeviceById::holdsKeptId(element)) {
 				kept << id << label;
+				continue;
+			}
+				// X1:1 and X1:2 are of a strip X1, which is no device
+			if (element->linkType() == Element::Terminale) {
+				strips << place + QLatin1Char('-') + label.section(QLatin1Char(':'), 0, 0);
 				continue;
 			}
 			if (!(element->linkType() & (Element::Master | Element::Simple))
@@ -126,6 +142,21 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 		// One count for each place and letters
 	static const QRegularExpression numbered(QStringLiteral("^(.*?)(\\d+)$"));
 	QHash<QString, QList<Device>> counts;
+		// X5:3 is a pin of X5, and K5.1 a part of K5 where there is one:
+		// they go with it
+	struct Part {
+		QString id, device, rest;
+	};
+	QList<Part> parts;
+	const auto partOf = [&devices](const QString &id, const Device &device) {
+		const QString label = withoutSign(labelOf(device.first));
+		const int colon = int(label.lastIndexOf(QLatin1Char(':')));
+		const int cut = colon >= 0 ? colon : int(label.lastIndexOf(QLatin1Char('.')));
+		if (cut <= 0) return Part();
+		const QString whole = device.place + QLatin1Char('-') + label.left(cut);
+		return colon >= 0 || devices.contains(whole)
+				? Part{id, whole, label.mid(cut)} : Part();
+	};
 	for (auto it = devices.begin() ; it != devices.end() ; ++it) {
 		Device &device = it.value();
 		const auto any = [&device](auto has) {
@@ -137,6 +168,18 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 			left = &plan.frozen;
 		else if (any(hasFormula))
 			left = &plan.followed;
+		else if (strips.contains(it.key())
+				 || strips.contains(withoutSign(labelOf(device.first))))
+			left = &plan.unnumbered;
+		else if (const Part part = partOf(it.key(), device); !part.id.isEmpty()) {
+			if (devices.contains(part.device)) {
+				parts << part;
+				continue;
+			}
+				// Its device is not drawn, and its label not free
+			kept << part.device;
+			left = &plan.unnumbered;
+		}
 		else if (!match.hasMatch() || match.captured(1).isEmpty())
 			left = &plan.unnumbered;
 		if (left) {
@@ -149,6 +192,23 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 		counts[device.place + QLatin1Char('-') + device.head] << device;
 	}
 
+	QHash<QString, QString> changed; // the new label of each device
+	const auto change = [&plan](const Device &device, const QString &label) {
+		for (Element *symbol : device.symbols) {
+			const QString old_label = labelOf(symbol);
+			if (withoutSign(old_label) == label) continue;
+			RenumberElementsCommand::ElementChange change;
+			change.element = symbol;
+			change.old_infos = symbol->elementInformations();
+			change.new_infos = change.old_infos;
+			change.new_infos.remove(QETInformation::ELMT_FORMULA);
+			change.new_infos.addValue(QETInformation::ELMT_LABEL,
+					old_label.startsWith(QLatin1Char('-')) ? QLatin1Char('-') + label : label,
+					change.old_infos.keyMustShow(QETInformation::ELMT_LABEL));
+			change.old_seq = change.new_seq = symbol->sequenceStruct();
+			plan.changes << change;
+		}
+	};
 	for (auto it = counts.begin() ; it != counts.end() ; ++it) {
 		auto &list = it.value();
 		std::sort(list.begin(), list.end(), [order](const Device &a, const Device &b) {
@@ -165,22 +225,22 @@ DeviceRenumber::Plan DeviceRenumber::plan(QETProject *project, Order order)
 			do {
 				label = device.head + QStringLiteral("%1").arg(++number, width, 10, QLatin1Char('0'));
 			} while (kept.contains(device.place + QLatin1Char('-') + label)
-					 || kept.contains(label));
-			for (Element *symbol : device.symbols) {
-				const QString old_label = labelOf(symbol);
-				if (withoutSign(old_label) == label) continue;
-				RenumberElementsCommand::ElementChange change;
-				change.element = symbol;
-				change.old_infos = symbol->elementInformations();
-				change.new_infos = change.old_infos;
-				change.new_infos.remove(QETInformation::ELMT_FORMULA);
-				change.new_infos.addValue(QETInformation::ELMT_LABEL,
-						old_label.startsWith(QLatin1Char('-')) ? QLatin1Char('-') + label : label,
-						change.old_infos.keyMustShow(QETInformation::ELMT_LABEL));
-				change.old_seq = change.new_seq = symbol->sequenceStruct();
-				plan.changes << change;
-			}
+					 || kept.contains(label) || strips.contains(label)
+					 || strips.contains(device.place + QLatin1Char('-') + label));
+			change(device, label);
+			changed.insert(device.place + QLatin1Char('-') + withoutSign(labelOf(device.first)), label);
 		}
+	}
+
+		// The shortest first: X5.1:3 goes with X5.1, which goes with X5
+	std::sort(parts.begin(), parts.end(), [](const Part &a, const Part &b) {
+		return a.id.size() < b.id.size();
+	});
+	for (const Part &part : std::as_const(parts)) {
+		const QString label = changed.value(part.device);
+		if (label.isEmpty()) continue;
+		change(devices.value(part.id), label + part.rest);
+		changed.insert(part.id, label + part.rest);
 	}
 
 	std::sort(plan.changes.begin(), plan.changes.end(), [order](const auto &a, const auto &b) {

@@ -187,6 +187,27 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(QStringList({of(a), of(b)}), QStringList({"K3", "K4"}));
 		}
 
+			/// Pins and parts go with their device; a strip's name is taken
+		void pinsPartsAndStrips()
+		{
+			Diagram *one = folio();
+			auto at = [&, x = 0](const char *link, const char *label) mutable {
+				return symbol(one, QLatin1String(link), QLatin1String(label), {qreal(x += 50), 100});
+			};
+			Element *alone = at("simple", "X5:3");
+			Element *relay = at("simple", "K5"), *part = at("simple", "K5.1"), *pin = at("simple", "K5.1:2");
+			Element *numbered = at("simple", "S3.7"), *second = at("simple", "S3.9");
+			at("terminal", "X1:1");
+			m_project->newTerminalStrip(QString(), QString(), QStringLiteral("-X2"));
+			Element *plug = at("simple", "X7");
+			renumber();
+			QCOMPARE(of(alone), QStringLiteral("X5:3"));
+			QCOMPARE(QStringList({of(relay), of(part), of(pin)}), QStringList({"K1", "K1.1", "K1.1:2"}));
+				// by folio and number, with no S3 drawn: numbered as before
+			QCOMPARE(QStringList({of(numbered), of(second)}), QStringList({"S3.1", "S3.2"}));
+			QCOMPARE(of(plug), QStringLiteral("X3"));
+		}
+
 			/// In the Numbering menu only with the setting; its windows
 			/// number the project
 		void theMenuEntry()
