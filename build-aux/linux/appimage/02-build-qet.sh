@@ -117,7 +117,7 @@ fi
 
 if [[ $QET_WITH_KF = 1 ]] ; then
 
-    if [[ ! -f "$KF_PREFIX/.built-$KF_VERSION" ]] ; then
+    if [[ ! -f "$KF_PREFIX/.built-$KF_VERSION-qt$QT_VERSION" ]] ; then
 
         echo -e "\n---------- Build KDE Frameworks $KF_VERSION in $KF_PREFIX\n"
 
@@ -148,7 +148,7 @@ if [[ $QET_WITH_KF = 1 ]] ; then
 
         done
 
-        touch "$KF_PREFIX/.built-$KF_VERSION"
+        touch "$KF_PREFIX/.built-$KF_VERSION-qt$QT_VERSION"
 
     fi
 
