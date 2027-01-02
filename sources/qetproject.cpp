@@ -1760,8 +1760,11 @@ void QETProject::setDefaultTitleBlockProperties(const TitleBlockProperties &titl
 	@brief QETProject::integrateTitleBlock
 	Put the title block template @a titleblock uses in this project
 	@param titleblock
+	@return the name the template has in this project, which can be another
+	one when the user keeps both; empty without a template, or when it was
+	not put in the project
 */
-void QETProject::integrateTitleBlock(const TitleBlockProperties &titleblock)
+QString QETProject::integrateTitleBlock(const TitleBlockProperties &titleblock)
 {
 	if (!titleblock.template_name.isEmpty())
 	{
@@ -1779,12 +1782,13 @@ void QETProject::integrateTitleBlock(const TitleBlockProperties &titleblock)
 				break;
 			case QET::Embedded :
 				//Titleblock is already embedded to project
-				return;
+				return titleblock.template_name;
 		}
 
 		IntegrationMoveTitleBlockTemplatesHandler m_;
-		integrateTitleBlockTemplate(collection -> location(titleblock.template_name), &m_);
+		return integrateTitleBlockTemplate(collection -> location(titleblock.template_name), &m_);
 	}
+	return QString();
 }
 
 /**
@@ -4687,7 +4691,8 @@ QList<ElementsLocation> QETProject::unusedElements() const
 /**
 	@param location Location of a title block template
 	@return true if the provided template is used by at least one diagram
-	within this project, false otherwise
+	within this project, or by the sheets its terminal plans get, false
+	otherwise
 */
 bool QETProject::usesTitleBlockTemplate(const TitleBlockTemplateLocation &location) {
 	// a diagram can only use a title block template embedded within its parent project
@@ -4699,7 +4704,10 @@ bool QETProject::usesTitleBlockTemplate(const TitleBlockTemplateLocation &locati
 			return(true);
 		}
 	}
-	return(false);
+	const auto plan_sheet = m_project_properties_handler
+			.terminalStripLayoutHandler().planSheet();
+	return plan_sheet
+			&& plan_sheet->title_block.template_name == location.name();
 }
 
 /**

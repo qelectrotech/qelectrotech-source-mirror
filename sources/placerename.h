@@ -64,6 +64,7 @@ namespace PlaceRename
 		QList<StructureBoxItem *> boxes;
 		QList<QUuid> symbols;               ///< hold the old name themselves
 		bool defaults = false;              ///< the new-folio title block
+		bool plan_sheet = false;            ///< the one of the terminal plan sheets
 		QStringList counter_schemes;        ///< numbering schemes with counters
 		int count() const;
 	};

@@ -202,9 +202,9 @@ TerminalPlanSheet AddTerminalStripItemDialog::newSheet() const
 
 /**
  * @brief AddTerminalStripItemDialog::addSheet
- * @param row : the plan the sheet is made for. The title and the values of
- * the project's own title block can name it with the variables of the title
- * typed in this dialog.
+ * @param row : the plan the sheet is made for. The texts of the title block
+ * the project has for its terminal plans can name it with the variables of
+ * the title typed in this dialog.
  * @return the new sheet
  */
 Diagram *AddTerminalStripItemDialog::addSheet(const PlanRow &row) const
@@ -218,7 +218,17 @@ Diagram *AddTerminalStripItemDialog::addSheet(const PlanRow &row) const
 	auto sheet_{newSheet()};
 	auto &title_block_{sheet_.title_block};
 	const auto values_{titleValues(row)};
-	title_block_.title = TableVariables::resolve(title_block_.title, values_);
+	for (QString *text_ : {&title_block_.title, &title_block_.author,
+						   &title_block_.filename, &title_block_.plant,
+						   &title_block_.locmach, &title_block_.folio_group,
+						   &title_block_.folio_subgroup,
+						   &title_block_.higher_plant,
+						   &title_block_.higher_location,
+						   &title_block_.document_kind,
+						   &title_block_.indexrev, &title_block_.version,
+						   &title_block_.folio}) {
+		*text_ = TableVariables::resolve(*text_, values_);
+	}
 	for (const QString &key_ : title_block_.context.keys())
 	{
 		const QString text_{title_block_.context.value(key_).toString()};
@@ -226,6 +236,24 @@ Diagram *AddTerminalStripItemDialog::addSheet(const PlanRow &row) const
 		if (resolved_ != text_) {
 			title_block_.context.addValue(key_, resolved_,
 										  title_block_.context.keyMustShow(key_));
+		}
+	}
+		//A group typed for these sheets comes before the one of the folio
+		//they follow
+	if (QetSettings::newFolioTakesPreviousGroup()
+		&& !project_->diagrams().isEmpty())
+	{
+		const auto &previous_{project_->diagrams().constLast()
+							  ->border_and_titleblock};
+		if (title_block_.folio_group.isEmpty()
+			&& title_block_.folio_subgroup.isEmpty()) {
+			title_block_.folio_group = previous_.folioGroup();
+			title_block_.folio_subgroup = previous_.folioSubgroup();
+		}
+		if (title_block_.higher_plant.isEmpty()
+			&& title_block_.higher_location.isEmpty()) {
+			title_block_.higher_plant = previous_.higherPlant();
+			title_block_.higher_location = previous_.higherLocation();
 		}
 	}
 	return project_->addNewDiagramWith(sheet_.border, title_block_);

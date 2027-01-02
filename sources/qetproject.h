@@ -234,7 +234,7 @@ class QETProject : public QObject
 
 		TitleBlockProperties defaultTitleBlockProperties() const;
 		void                 setDefaultTitleBlockProperties(const TitleBlockProperties &);
-		void integrateTitleBlock(const TitleBlockProperties &titleblock);
+		QString integrateTitleBlock(const TitleBlockProperties &titleblock);
 		Diagram *addNewDiagramWith(const BorderProperties &border,
 								   const TitleBlockProperties &titleblock,
 								   int pos = -1);

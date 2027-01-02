@@ -134,6 +134,17 @@ void TerminalStripProjectConfigPage::initWidgets()
 }
 
 /**
+ * @brief TerminalStripProjectConfigPage::setPaperPxPerMm
+ * @param px_per_mm : pixels per millimetre, 0 for 96 dpi
+ */
+void TerminalStripProjectConfigPage::setPaperPxPerMm(qreal px_per_mm)
+{
+	if (m_plan_border) {
+		m_plan_border->setPxPerMm(px_per_mm);
+	}
+}
+
+/**
  * @brief TerminalStripProjectConfigPage::planSheetTab
  * @return the tab of the format and the title block of the sheets made for
  * the terminal plans. Without one of their own, it starts out with those
@@ -155,15 +166,21 @@ QWidget *TerminalStripProjectConfigPage::planSheetTab()
 	if (px_per_mm_ > 0) {
 		m_plan_border->setPxPerMm(px_per_mm_);
 	}
+	auto title_block_ = sheet_ ? sheet_->title_block
+							   : project()->defaultTitleBlockProperties();
+		//The template comes from the project once it is in there: the
+		//collection it was taken from can be missing on this computer
+	if (project()->embeddedTitleBlockTemplatesCollection()->templates()
+			.contains(title_block_.template_name)) {
+		title_block_.collection = QET::Embedded;
+	}
 	m_plan_title_block = new TitleBlockPropertiesWidget(
 			QList<TitleBlockTemplatesCollection *>{
 				QETApp::commonTitleBlockTemplatesCollection(),
 				QETApp::companyTitleBlockTemplatesCollection(),
 				QETApp::customTitleBlockTemplatesCollection(),
 				project()->embeddedTitleBlockTemplatesCollection()},
-			sheet_ ? sheet_->title_block
-				   : project()->defaultTitleBlockProperties(),
-			false, project());
+			title_block_, true, project());
 		//The numberings are edited on another page
 	if (auto *numbering_ = m_plan_title_block->findChild<QWidget *>(
 				QStringLiteral("m_edit_autofolionum_pb"))) {
@@ -248,8 +265,21 @@ void TerminalStripProjectConfigPage::applyProjectConf()
 				: sheet_.has_value() == was_.has_value();
 		if (!same_)
 		{
-			if (sheet_) {
-				project()->integrateTitleBlock(sheet_->title_block);
+			if (sheet_ && !sheet_->title_block.template_name.isEmpty())
+			{
+				auto &title_block_ = sheet_->title_block;
+				const QString name_ = project()->integrateTitleBlock(title_block_);
+				if (!name_.isEmpty()) {
+					title_block_.template_name = name_;
+					title_block_.collection = QET::Embedded;
+				} else {
+						//The user kept it out of the project: the
+						//template stays the one it was
+					const auto before_ = was_ ? was_->title_block
+						: project()->defaultTitleBlockProperties();
+					title_block_.template_name = before_.template_name;
+					title_block_.collection = before_.collection;
+				}
 			}
 			handler_.setPlanSheet(sheet_);
 			project()->setModified(true);

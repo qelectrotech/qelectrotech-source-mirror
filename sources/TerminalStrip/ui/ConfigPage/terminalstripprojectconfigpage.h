@@ -37,6 +37,10 @@ class TerminalStripProjectConfigPage : public ProjectConfigPage
 
 		void applyProjectConf() override;
 
+			/// The paper sizes of the sheets follow the drawing scale
+			/// picked in the dialog, as those of the new folios
+		void setPaperPxPerMm(qreal px_per_mm);
+
 	protected:
 		void initWidgets() override;
 		void initLayout() override{}
