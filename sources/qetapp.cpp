@@ -2757,7 +2757,15 @@ void QETApp::settingsChosen()
 		editor->updateLiveCheck();
 	const auto projects = registeredProjects();
 	for (QETProject *project : projects)
+	{
 		emit project->settingsChanged();
+			//The size of a terminal plan can change with them
+		for (Diagram *diagram : project->builtFolios())
+		{
+			diagram->refreshTerminalStripPlans();
+			diagram->update();
+		}
+	}
 
 #ifdef QET_SPACEMOUSE_SUPPORT
 	if (m_space_mouse_listener) {

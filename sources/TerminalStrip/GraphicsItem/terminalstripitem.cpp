@@ -236,7 +236,8 @@ void TerminalStripItem::paint(QPainter *painter, const QStyleOptionGraphicsItem 
 QRectF TerminalStripItem::boundingRect() const
 {
 	auto br_ = m_drawer.boundingRect();
-	br_.adjust(-5,-5,5,5);
+	br_.adjust(-drawing_margin, -drawing_margin,
+			   drawing_margin, drawing_margin);
 
 	return br_;
 }
@@ -484,8 +485,10 @@ void TerminalStripItem::connectStrip(TerminalStrip *strip)
 			m_strip_connections << connect(project->dataBase(),
 				&projectDataBase::dataBaseUpdated, this, [this] {
 						//A side given to a terminal moves its wires and
-						//cables to the other edge of the plan
+						//cables to the other edge of the plan, and the
+						//list under it tells what the cables are
 					if (QetSettings::stripCableCoreTargetsShown()
+						|| QetSettings::stripCableDetailsShown()
 						|| (terminalStrip() && terminalStrip()->project()
 							&& terminalStrip()->project()->terminalSides())) {
 						stripChanged();
