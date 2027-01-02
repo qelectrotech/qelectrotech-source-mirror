@@ -2132,7 +2132,11 @@
     "properties": {
      "path": {
       "type": "string",
-      "description": "path to a .elmt file"
+      "description": "path to a .elmt file, or its name in a collection, e.g. common://... as qet_element_search gives it"
+     },
+     "elements_dir": {
+      "type": "string",
+      "description": "the collection that common:// stands for, if not the installed one: the directory you searched"
      }
     },
     "required": [

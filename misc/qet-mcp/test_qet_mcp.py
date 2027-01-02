@@ -3358,6 +3358,42 @@ class PathPolicy(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must be text"):
             m.enforce_path_policy("qet_edit", {"binary": None, "operations": [op]})
 
+    def test_a_symbol_is_read_by_its_collection_name(self):
+        installed = self.outside / "elements"
+        (installed / "sub").mkdir(parents=True)
+        (installed / "sub" / "a.elmt").write_text("<definition type='element'/>")
+        with mock.patch.object(m, "default_elements_dir", return_value=installed.resolve()), \
+             mock.patch.object(m, "_user_collections", return_value={}):
+            args = {"path": "common://sub/a.elmt"}
+            m.enforce_path_policy("qet_element_info", args)
+            self.assertEqual(m.tool_element_info(args["path"])["type"], "element")
+            for name, why in (("common://../secret.qet", "outside"), ("custom://a.elmt", "knows no")):
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, why):
+                    m.enforce_path_policy("qet_element_info", {"path": name})
+            # the collection that was searched, not the one installed
+            own = self.root / "own"
+            (own / "sub").mkdir(parents=True)
+            (own / "sub" / "a.elmt").write_text("<definition type='mine'/>")
+            args = {"path": "common://sub/a.elmt", "elements_dir": str(own)}
+            m.enforce_path_policy("qet_element_info", args)
+            self.assertEqual(m.tool_element_info(args["path"])["type"], "mine")
+            with self.assertRaisesRegex(ValueError, "outside"):
+                m.enforce_path_policy("qet_element_info",
+                                      {"path": "common://a.elmt", "elements_dir": str(self.outside)})
+            if os.name == "nt":     # making a link needs rights there
+                return
+            # links of an installed collection are followed, others are not
+            store = self.outside / "store.elmt"
+            store.write_text("<definition type='linked'/>")
+            (installed / "l.elmt").symlink_to(store)
+            (own / "l.elmt").symlink_to(store)
+            args = {"path": "common://l.elmt"}
+            m.enforce_path_policy("qet_element_info", args)
+            self.assertEqual(m.tool_element_info(args["path"])["type"], "linked")
+            with self.assertRaisesRegex(ValueError, "outside"):
+                m.enforce_path_policy("qet_element_info", dict(args, path="common://l.elmt",
+                                                               elements_dir=str(own)))
+
     def test_tools_without_data_paths_are_untouched(self):
         m.enforce_path_policy("qet_diff", {})
 

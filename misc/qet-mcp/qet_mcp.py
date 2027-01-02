@@ -7095,7 +7095,12 @@ TOOLS = [
                        "count of its drawing parts.",
         "inputSchema": {
             "type": "object",
-            "properties": {"path": {"type": "string", "description": "path to a .elmt file"}},
+            "properties": {"path": {"type": "string", "description":
+                                    "path to a .elmt file, or its name in a collection, "
+                                    "e.g. common://... as qet_element_search gives it"},
+                           "elements_dir": {"type": "string", "description":
+                                            "the collection that common:// stands for, if not "
+                                            "the installed one: the directory you searched"}},
             "required": ["path"],
         },
         "handler": lambda a: tool_element_info(a["path"]),
@@ -8498,6 +8503,29 @@ def _collection_roots() -> list:
 _COLLECTION_READS = {("qet_element_search", "directory")}
 
 
+def _symbol_file(name, elements_dir, roots: list) -> str:
+    """The file of a symbol, which may be named as qet_element_search names
+    it: common://..., custom://..., company://... The links of an installed
+    collection are followed, as the search does."""
+    scheme = re.match(r"(common|company|custom)://", name) if isinstance(name, str) else None
+    if not scheme:
+        return str(_check_path(name, "path", "read", roots and roots + _collection_roots()))
+    folder = elements_dir if scheme[1] == "common" else _user_collections().get(scheme[1])
+    if not folder:
+        raise ValueError(f"this server knows no {scheme[1]}:// collection: {name}"
+                         + (". Give the directory you searched as \"elements_dir\"."
+                            if scheme[1] == "common" else ""))
+    folder = Path(folder).expanduser().resolve()
+    rest = name[scheme.end():]
+    file = f"{folder}/{rest}"
+    # Windows takes ".. " for ".."
+    upward = any(part not in ("", ".") and not part.strip(" .")
+                 for part in re.split(r"[/\\]", rest))
+    if not upward and _within_workspace(folder, _collection_roots()):
+        return file
+    return str(_check_path(file, "path", "read", roots and roots + _collection_roots()))
+
+
 def _check_elements_dir(arguments: dict, roots: list) -> None:
     """Fill in "elements_dir" from the install, or confine a given one."""
     raw = arguments.get("elements_dir")
@@ -8573,6 +8601,12 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
     if spec is None:
         return
     roots = workspace_roots()
+
+    if tool_name == "qet_element_info":
+        _check_elements_dir(arguments, roots)
+        if "path" in arguments:
+            arguments["path"] = _symbol_file(arguments["path"], arguments.get("elements_dir"), roots)
+        return
 
     if tool_name in _LAUNCHES_QET or arguments.get(_LAUNCHES_QET_WITH.get(tool_name, "")):
         _check_binary(arguments)

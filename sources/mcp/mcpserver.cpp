@@ -603,14 +603,19 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		if (arguments.contains("operations"))
 			arguments["operations"] = operations;
 	}
+	const bool symbol_info = name == QLatin1String("qet_element_info");
+	bool followed = false; // a symbol of an installed collection
+	if (symbol_info && arguments.contains("path"))
+		arguments["path"] = collectionFile(arguments["path"].toString(),
+				arguments["elements_dir"].toString(), followed);
 	for (const QString &argument : paths.read)
-		if (arguments.contains(argument))
-			arguments[argument] =
-					check(argument, arguments[argument].toString(),
-							// it reads symbols, not projects
-							name == QLatin1String("qet_element_search")
-									? collections
-									: QStringList());
+		if (arguments.contains(argument) && !followed)
+			arguments[argument] = check(argument,
+					arguments[argument].toString(),
+					// it reads symbols, not projects
+					symbol_info || name == QLatin1String("qet_element_search")
+							? collections
+							: QStringList());
 	for (const QString &argument : paths.write) {
 		if (!arguments.contains(argument)) continue;
 		const QString path = check(argument, arguments[argument].toString());
@@ -752,6 +757,42 @@ QStringList McpServer::collectionRoots() const
 	if (!m_options.collection.isEmpty() && !installed.isEmpty())
 		roots << installed;
 	return roots;
+}
+
+/**
+	@brief The file of a symbol named as qet_element_search names it
+	("common://..."); any other path as it is.
+	@param elements_dir what common:// stands for, if not the installed one
+	@param installed set if the file is in an installed collection: its links
+	are followed, as the search does
+*/
+QString McpServer::collectionFile(
+		const QString &name, const QString &elements_dir, bool &installed) const
+{
+	static const QRegularExpression scheme(
+			QStringLiteral("^(common|company|custom)://"));
+	const QRegularExpressionMatch match = scheme.match(name);
+	if (!match.hasMatch()) return name;
+	const QString folder = collections(
+			elements_dir.isEmpty() ? m_options.collection : elements_dir)
+								   .value(match.captured(1));
+	if (folder.isEmpty())
+		throw Failure{
+				QStringLiteral("this server knows no %1:// collection: %2")
+						.arg(match.captured(1), name) +
+				(match.captured(1) == QLatin1String("common")
+								? QStringLiteral(". Give the directory you "
+												 "searched as "
+												 "\"elements_dir\".")
+								: QString())};
+	const QString rest = name.mid(match.capturedLength());
+	// Windows takes ".. " for ".."
+	static const QRegularExpression upward(
+			QStringLiteral("(^|[/\\\\])(?!\\.?([/\\\\]|$))[ .]+([/\\\\]|$)"));
+	installed = !rest.contains(upward) &&
+				McpWorkspace::isWithin(
+						McpWorkspace::resolve(folder), collectionRoots());
+	return folder + '/' + rest;
 }
 
 /// The settings a started QElectroTech is given: where the collections are

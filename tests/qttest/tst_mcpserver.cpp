@@ -819,6 +819,36 @@ JSON.parse(cases).map(function (c, i) {
 						{{"directory", folder}, {"query", "relay"}});
 			};
 			QCOMPARE(answer(search(collection))["total_matches"].toInt(), 1);
+			// and read by the name that the search gives
+			auto info = [&s](const QString &name, const QString &dir = {}) {
+				QJsonObject arguments{{"path", name}};
+				if (!dir.isEmpty()) arguments["elements_dir"] = dir;
+				return call(s, "qet_element_info", arguments);
+			};
+			// The collection that was searched, not the one installed
+			const QString own = m_ws + "/searched";
+			QVERIFY(QDir().mkpath(own));
+			write(own + "/relay.elmt", "<definition type='mine'/>");
+			QCOMPARE(
+					answer(info("common://relay.elmt", own))["type"].toString(),
+					QString("mine"));
+			QVERIFY(text(info("common://secret.qet", m_ws + "-other"))
+							.contains("outside"));
+#ifndef Q_OS_WIN
+			// Links of an installed collection are followed, others are not
+			write(m_ws + "-other/store.elmt", "<definition type='linked'/>");
+			QVERIFY(QFile::link(
+					m_ws + "-other/store.elmt", collection + "/l.elmt"));
+			QVERIFY(QFile::link(m_ws + "-other/store.elmt", own + "/l.elmt"));
+			QCOMPARE(answer(info("common://l.elmt"))["type"].toString(),
+					QString("linked"));
+			QVERIFY(text(info("common://l.elmt", own)).contains("outside"));
+			QVERIFY(QFile::remove(collection + "/l.elmt"));
+#endif
+			QVERIFY(text(info("common://relay.elmt")).contains("names"));
+			QVERIFY(text(info("common://../ws-other/secret.qet"))
+							.contains("outside"));
+			QVERIFY(text(info("company://relay.elmt")).contains("knows no"));
 			QVERIFY(text(search(m_ws + "-other")).contains("outside"));
 			// Named from the collection's own folder, wherever it was searched
 			QVERIFY(QDir().mkpath(collection + "/sub"));
