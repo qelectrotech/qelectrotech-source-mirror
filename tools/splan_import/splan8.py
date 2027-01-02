@@ -258,7 +258,7 @@ def read(path_or_bytes):
     sheets = []
     while True:                                       # section 3: sheets
         name = r.ws()
-        w, h = r.i32(), r.i32()
+        h, w = r.i32(), r.i32()                       # the height comes first
         r.i32(), r.i32(), r.i32(), r.f32()            # grid, scroll x/y, zoom
         n = r.i32()
         if n < -1 or n > 1000000:

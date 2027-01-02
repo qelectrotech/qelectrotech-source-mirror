@@ -96,7 +96,8 @@ def schematic(sheets):
     """sheets: [(name, [object bytes])]"""
     b = splan8.MAGIC + b"\x46\x40" + bytes(6) + b"\x00" + ws("") + ws("") + i32(0) + i32(0)
     for name, objects in sheets:
-        b += (ws(name) + i32(297) + i32(210) + i32(10) + i32(0) + i32(0) + f32(1.0)
+        # A4 landscape: the height comes first
+        b += (ws(name) + i32(210) + i32(297) + i32(10) + i32(0) + i32(0) + f32(1.0)
               + i32(len(objects) - 1) + b"".join(objects))
         b += b"\xff" * 104                             # the sheet footer (section 11)
     return b
@@ -127,6 +128,7 @@ class Reader(unittest.TestCase):
     def test_reads_what_was_written(self):
         pr = splan8.read(schematic([("Control", control_circuit()), ("Second", [text("x", 300, 300)])]))
         self.assertEqual([s.name for s in pr.sheets], ["Control", "Second"])
+        self.assertEqual([(s.width_mm, s.height_mm) for s in pr.sheets], [(297, 210)] * 2)
         kinds = [o["kind"] for o in pr.sheets[0].objects]
         self.assertEqual(kinds.count("line"), 7)
         self.assertEqual(kinds.count("part"), 2)

@@ -31,8 +31,8 @@ Tests: `test_splan_import.py` writes files in this format and reads them.
 - FACT: then `u8`, `ws`, `ws`, `i32`, `i32` (meaning unknown).
 
 ## 3. Sheet
-- FACT: `ws` sheet name, `i32` width in mm, `i32` height in mm (210 × 297;
-  portrait: swapped), `i32` grid, `i32`, `i32` (scroll position), `f32`
+- FACT: `ws` sheet name, `i32` height in mm, `i32` width in mm (A4
+  landscape: 210, then 297), `i32` grid, `i32`, `i32` (scroll position), `f32`
   zoom, `i32` **number of objects − 1**, then the objects.
 - FACT: the objects are followed by a sheet footer (8 × `FF`, `f64` 0.0
   and 1.0, sheet size 2800 × 1900 as `f32` …). Its length differs between
