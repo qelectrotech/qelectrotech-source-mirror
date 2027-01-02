@@ -162,6 +162,28 @@ class tst_mcpprogram : public QObject
 			QVERIFY(call("qet_query", {{"project", "a.qet"}})["ok"].toBool());
 		}
 
+		/// A project that cannot be opened takes the place of no other
+		void brokenLeavesOthersOpen()
+		{
+			auto query = [this](const QString &project) {
+				return call("qet_query",
+						{{"project", project}, {"sql", "SELECT 1"}});
+			};
+			QString first;
+			for (const char *name : {"k1", "k2", "k3"}) {
+				// Big enough that its times differ when it is opened again
+				QVERIFY(QFile::copy(QET_SOURCE "/examples/industrial.qet",
+						m_dir.path() + "/" + name + ".qet"));
+				const QJsonObject a = query(QString(name) + ".qet");
+				QVERIFY(a["ok"].toBool());
+				if (first.isEmpty()) first = a["stderr"].toString();
+			}
+			QVERIFY(first.contains("seconds"));
+			QCOMPARE(query("broken.qet")["ok"].toBool(true), false);
+			// The times are of when it was opened: the same, so not again
+			QCOMPARE(query("k1.qet")["stderr"].toString(), first);
+		}
+
 		void exportProject()
 		{
 			const QJsonObject a = call("qet_export",

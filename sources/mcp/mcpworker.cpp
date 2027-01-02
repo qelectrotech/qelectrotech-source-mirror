@@ -129,10 +129,8 @@ QByteArray hashOf(const QString &path)
 																 : QByteArray();
 }
 
-/// The project at @p path, opened unless it is and has not changed. One that
-/// is not to be kept takes the place of no other.
-OpenProject &open(
-		std::list<OpenProject> &projects, const QString &path, bool keep)
+/// The project at @p path, opened unless it is and has not changed
+OpenProject &open(std::list<OpenProject> &projects, const QString &path)
 {
 	const QString file = QFileInfo(path).absoluteFilePath();
 	// Not the time and size: two saves can have the same
@@ -146,7 +144,6 @@ OpenProject &open(
 		projects.erase(it);
 		break;
 	}
-	while (keep && projects.size() >= kProjectsKept) projects.pop_front();
 	takeMessages();
 	OpenProject opened{file, contents, nullptr, {}};
 	opened.project = std::make_unique<QETProject>(path);
@@ -178,7 +175,7 @@ int exec()
 		QJsonObject answer;
 		{
 			takeMessages(); // logged after the last answer
-			OpenProject &p = open(projects, path, keep);
+			OpenProject &p = open(projects, path);
 			QStringList messages = p.messages;
 			if (p.project->state() != QETProject::Ok) {
 				messages << QStringLiteral(
@@ -188,6 +185,10 @@ int exec()
 				answer[QStringLiteral("failed")] = true;
 				projects.pop_back();
 			} else {
+				// One that failed, or is not kept, takes the place of no other
+				while (keep && projects.size() > kProjectsKept)
+					projects.pop_front();
+				takeMessages(); // logged by that one
 				QetScripting::LiveRun run;
 				s_script_log = &run.log;
 				QetScripting::runSource(
