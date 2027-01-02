@@ -7098,7 +7098,9 @@ TOOLS = [
             "type": "object",
             "properties": {"path": {"type": "string", "description":
                                     "path to a .elmt file, or its name in a collection, "
-                                    "e.g. common://... as qet_element_search gives it"},
+                                    "e.g. common://... as qet_element_search gives it; "
+                                    "custom:// and company:// only if that collection is in "
+                                    "a folder this server may read"},
                            "elements_dir": {"type": "string", "description":
                                             "what common:// stands for: the directory you "
                                             "searched, if it is not in the installed collection"}},
