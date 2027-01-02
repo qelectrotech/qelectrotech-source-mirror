@@ -30,6 +30,7 @@
 
 #include <QGraphicsSceneMouseEvent>
 #include <QMenu>
+#include <QToolBar>
 #include <QtTest>
 
 /**
@@ -278,6 +279,87 @@ private slots:
 			DiagramToolbarSettings::defaultIds(QStringLiteral("diagram"));
 		QCOMPARE(ids.indexOf(QStringLiteral("widget:potential_type")),
 			ids.indexOf(QStringLiteral("widget:conductor_color")) + 1);
+	}
+
+		/// A long name takes no more room, and stands whole in the tooltip
+	void oneWidthWhateverTheName()
+	{
+		PotentialTypeToolButton button(QetAppTest::editor());
+		const int width = button.width();
+		QCOMPARE(button.minimumWidth(), button.maximumWidth());
+
+		const QString name =
+			QStringLiteral("Supply of the doors of the cabin");
+		PotentialTypes longer = types(PotentialTypes::Mode::PerWire, true);
+		QList<PotentialType> list = longer.types();
+		list.first().name = name;
+		longer.setTypes(list);
+		m_project->setPotentialTypes(longer);
+		m_project->setNextPotentialType(name);
+		button.updateState();
+		QCOMPARE(button.minimumWidth(), width);
+		QCOMPARE(button.maximumWidth(), width);
+		for (const QString &text : {name, QStringLiteral("RD"),
+				QStringLiteral("0.5"), QStringLiteral("H05V-K")}) {
+			QVERIFY2(button.toolTip().contains(text), qPrintable(text));
+		}
+
+			//Without the three columns the conductor gets the type alone
+		longer.setShowCores(false);
+		m_project->setPotentialTypes(longer);
+		QVERIFY(button.toolTip().contains(name));
+		QVERIFY(!button.toolTip().contains(QStringLiteral("H05V-K")));
+	}
+
+		/// A voltage and its AC or DC fit between the edges of the button
+	void voltagesFit()
+	{
+		PotentialTypeToolButton button(QetAppTest::editor());
+		for (const char *name : {"24V DC", "230V AC"}) {
+			QVERIFY2(button.fontMetrics().horizontalAdvance(
+				QLatin1String(name)) <= button.width() - 12, name);
+		}
+	}
+
+		/// As high as the button next to it, whatever the size of the icons
+	void heightOfTheToolbar()
+	{
+		QPixmap pixmap(32, 32);
+		pixmap.fill(Qt::black);
+		QToolBar bar;
+		QAction *action = bar.addAction(QIcon(pixmap), QString());
+		auto *button = new PotentialTypeToolButton(QetAppTest::editor());
+		bar.addWidget(button);
+		for (int size : {16, 24, 32}) {
+			bar.setIconSize(QSize(size, size));
+			QCOMPARE(button->sizeHint().height(),
+				bar.widgetForAction(action)->sizeHint().height());
+		}
+	}
+
+		/// The line at the bottom has the colour of the type
+	void lineOfTheColour()
+	{
+		PotentialTypeToolButton button(QetAppTest::editor());
+		const auto line = [&button]() {
+			const QImage image = button.grab().toImage();
+			return image.pixelColor(image.width() / 2, image.height()
+				- qRound(4 * image.devicePixelRatio()));
+		};
+		m_project->setPotentialTypes(types(PotentialTypes::Mode::PerWire, true));
+		m_project->setNextPotentialType(QStringLiteral("N"));
+		button.updateState();
+		QVERIFY(button.isEnabled());
+		QCOMPARE(line(), QColor(0, 0, 255));
+
+			//None while the button is greyed out, the type still chosen
+		button.setEnabled(false);
+		QCOMPARE(button.text(), QStringLiteral("N"));
+		QVERIFY(line() != QColor(0, 0, 255));
+
+		m_project->setNextPotentialType(QString());
+		button.updateState();
+		QVERIFY(line() != QColor(0, 0, 255));
 	}
 };
 
