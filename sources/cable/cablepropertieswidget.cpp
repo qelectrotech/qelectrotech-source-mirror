@@ -17,6 +17,7 @@
 */
 #include "cablepropertieswidget.h"
 
+#include "cable.h"
 #include "cabletextformatdialog.h"
 #include <qetapp.h>
 #include <qeticons.h>
@@ -25,6 +26,7 @@
 
 #include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -103,11 +105,33 @@ CablePropertiesWidget::CablePropertiesWidget(QWidget *parent) :
 		QETInformation::translatedInfoKey(QETInformation::ELMT_SUPPLIER));
 	m_ean = addPlainField(grid, row++,
 		QETInformation::translatedInfoKey(QETInformation::ELMT_EAN));
-		//Not drawn on the cable: its cores show it, like their colour
-	m_cross_section = addPlainField(grid, row++, tr("Cross-section"));
-	m_cross_section->setToolTip(
-		tr("The cross-section of each core, for example 1.5 mm². The wires "
-		   "which are cores of this cable take it as theirs."));
+		//Not drawn on the cable: its cores show it, like their colour.
+		//The usual sizes are offered, and any other can be typed
+	auto *sections = new QComboBox(this);
+	sections->setEditable(true);
+	sections->setInsertPolicy(QComboBox::NoInsert);
+		//"1" must not turn into "1.0 mm²" while "16" is being typed
+	sections->setCompleter(nullptr);
+	sections->addItems(Cable::usualSections());
+	sections->setCurrentIndex(-1);
+	sections->setSizeAdjustPolicy(
+				QComboBox::AdjustToMinimumContentsLengthWithIcon);
+	m_cross_section = sections->lineEdit();
+	m_cross_section->setObjectName(QStringLiteral("cross_section"));
+	m_cross_section->setClearButtonEnabled(true);
+	connect(m_cross_section, &QLineEdit::editingFinished,
+			this, &CablePropertiesWidget::propertiesEdited);
+	connect(m_cross_section, &QLineEdit::textChanged,
+			this, &CablePropertiesWidget::propertiesTyped);
+	connect(sections, &QComboBox::activated,
+			this, &CablePropertiesWidget::propertiesEdited);
+	sections->setToolTip(
+		tr("The cross-section of every core, for example 1.5 mm². The wires "
+		   "which are cores of this cable take it as theirs. When the cores "
+		   "differ, set each one in the table of cores of the cable."));
+	grid->addWidget(new QLabel(tr("Cross-section, all cores"), this), row, 0,
+					Qt::AlignRight | Qt::AlignVCenter);
+	grid->addWidget(sections, row++, 2);
 		//A note of the user's own, not drawn either: the cable list
 		//can show it as a column.
 	m_comment = addPlainField(grid, row++, tr("Comment"));
@@ -412,6 +436,16 @@ CableProperties CablePropertiesWidget::properties() const
 	properties.core_offset = QPointF(m_core_offset_x->value(),
 									 m_core_offset_y->value());
 	return properties;
+}
+
+/**
+	@brief CablePropertiesWidget::setCrossSection
+	Put this text in the cross-section field, as if it was typed there.
+	@param cross_section
+*/
+void CablePropertiesWidget::setCrossSection(const QString &cross_section)
+{
+	m_cross_section->setText(cross_section);
 }
 
 /**

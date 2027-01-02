@@ -71,6 +71,8 @@ class CablePropertiesWidget : public QWidget
 		CableProperties properties() const;
 			///Fill the form in
 		void setProperties(const CableProperties &properties);
+			///Write the cross-section field, for the table of cores
+		void setCrossSection(const QString &cross_section);
 			///True while one of the fields is being typed in
 		bool editing() const;
 

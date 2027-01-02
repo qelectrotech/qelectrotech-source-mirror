@@ -47,6 +47,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QUndoStack>
@@ -574,14 +575,14 @@ class tst_cablecoreroles : public QObject
 		QVERIFY(table->item(0, 0)->icon().isNull());
 			// A wired core cannot be ticked as a spare, a free one can
 		auto spareBox = [&](int row) {
-			return qobject_cast<QCheckBox *>(table->cellWidget(row, 3));
+			return qobject_cast<QCheckBox *>(table->cellWidget(row, 4));
 		};
 		QVERIFY(!spareBox(3)->isEnabled());
 		QVERIFY(spareBox(4)->isEnabled());
 		dialog.resize(520, 560);
 		dialog.grab().save(shot(QStringLiteral("core-table-before.png")));
 
-		auto *wires = qobject_cast<QComboBox *>(table->cellWidget(4, 2));
+		auto *wires = qobject_cast<QComboBox *>(table->cellWidget(4, 3));
 		QVERIFY(wires);
 		const int index = wires->findData(pe);
 		QVERIFY(index > 0);
@@ -618,10 +619,10 @@ class tst_cablecoreroles : public QObject
 			// free core, keeps the wire's mark
 		CablePropertiesDialog second(cable, folio);
 		auto *table2 = second.findChild<QTableWidget *>();
-		auto *gnye = qobject_cast<QComboBox *>(table2->cellWidget(4, 2));
+		auto *gnye = qobject_cast<QComboBox *>(table2->cellWidget(4, 3));
 		gnye->setCurrentIndex(0);
 		emit gnye->activated(0);
-		auto *grey = qobject_cast<QComboBox *>(table2->cellWidget(3, 2));
+		auto *grey = qobject_cast<QComboBox *>(table2->cellWidget(3, 3));
 		const int at = grey->findData(pe);
 		grey->setCurrentIndex(at);
 		emit grey->activated(at);
@@ -630,6 +631,164 @@ class tst_cablecoreroles : public QObject
 		QCOMPARE(cable->core(3).position, drawn.at(3).position);
 		QVERIFY(!cable->hasCore(4));
 		QVERIFY(cable->spareCores().isEmpty());
+	}
+
+		/// "2x0.75 + 6x0.22" says the section of each core (#2391)
+	void mixedSections_data()
+	{
+		QTest::addColumn<QString>("typed");
+		QTest::addColumn<int>("cores");
+		QTest::addColumn<QString>("expected");
+
+		const auto row = [](const char *typed, int cores, const char *expected) {
+			QTest::newRow(typed) << QString::fromUtf8(typed) << cores
+								 << QString::fromUtf8(expected);
+		};
+		row("2x0,75 + 6x0,22", 8, "0,75|0,75|0,22|0,22|0,22|0,22|0,22|0,22");
+		row("2x0.75+1x0.22", 3, "0.75|0.75|0.22");
+		row("3G1,5+2X0,5", 5, "1,5|1,5|1,5|0,5|0,5");
+		row("1x,75+1x,5", 2, "0,75|0,5");
+		row("2x2x0,5 + 1x1", 5, "0,5|0,5|0,5|0,5|1");
+		row("1x0.75 + 1x0.22 mm²", 2, "0.75 mm²|0.22 mm²");
+		row("1x0.75mm² + 1x0.22 mm²", 2, "0.75 mm²|0.22 mm²");
+		row("2x1.0 + 1x2.5 mm²", 3, "1.0 mm²|1.0 mm²|2.5 mm²");
+			// Not a list, or not one of this cable: left as typed
+		row("", 2, "");
+		row("1.5 mm²", 2, "");
+		row("2x0,75", 2, "");
+		row("2x0,75 + 6x0,22 ", 7, "");
+		row(" 2x0,75 + 6x0,22", 9, "");
+		row("2x0,75 + 6x0,22", 0, "");
+		row("2x0,75 + ", 2, "");
+		row("0x0,75 + 2x0,22", 2, "");
+		row("1x0,75 + 1x0,22 grey", 2, "");
+		row("1x18 AWG + 1x22 AWG", 2, "");
+		row("9999x9999x1 + 1x1", 2, "");
+			// 0 is a core with no section
+		row("1x0.75 mm² + 2x0", 3, "0.75 mm²||");
+	}
+	void mixedSections()
+	{
+		QFETCH(QString, typed);
+		QFETCH(int, cores);
+		QFETCH(QString, expected);
+		QCOMPARE(Cable::mixedSections(typed, cores).join(QLatin1Char('|')), expected);
+	}
+
+		/// What the table writes is what is read back
+	void joinedSections()
+	{
+		const QString a = QStringLiteral("0.75 mm²"), b = QStringLiteral("0.22 mm²");
+		QCOMPARE(Cable::joinedSections({}), QString());
+		QCOMPARE(Cable::joinedSections({a, a}), a);
+		QCOMPARE(Cable::joinedSections({QString(), QString()}), QString());
+		QCOMPARE(Cable::joinedSections({a, a, b}), QStringLiteral("2x0.75 mm² + 1x0.22 mm²"));
+		for (const QStringList &sections : {QStringList{a, a, b}, QStringList{b, a, b},
+											QStringList{a, QString(), QString()},
+											QStringList{QString(), b, a}})
+			QCOMPARE(Cable::mixedSections(Cable::joinedSections(sections), 3), sections);
+
+		QCOMPARE(Cable::plainSection(QStringLiteral("0,75")), QStringLiteral("0,75 mm²"));
+		QCOMPARE(Cable::plainSection(QStringLiteral("4G1.5 mm2")), QStringLiteral("1.5 mm²"));
+		for (const char *none : {"", "0", "grey", "18 AWG", "1.5 mm² grey", "2x0.75 + 1x1"})
+			QCOMPARE(Cable::plainSection(QString::fromUtf8(none)), QString());
+		for (const QString &usual : Cable::usualSections())
+			QCOMPARE(Cable::plainSection(usual), usual);
+	}
+
+		/// Each wire shows the section of its own core, follows it to
+		/// another core and through undo; the core table shows what is
+		/// typed before OK
+	void mixedSectionsOnWires()
+	{
+		QETProject project;
+		Diagram *folio = project.addNewDiagram();
+		const QList<CableCrossing> crossings = fourWires(folio);
+		QCOMPARE(crossings.size(), 4);
+		Cable *cable = drawFiveG(folio, crossings);
+		QVERIFY(cable);
+		const QString before = cable->crossSection();
+		const auto wires = [&]() {
+			QStringList sections;
+			for (const CableCrossing &crossing : crossings)
+				sections << crossing.conductor->properties().m_wire_section;
+			return sections.join(QLatin1Char('|'));
+		};
+		const QString wires_before = wires();
+		const QString typed = QStringLiteral("2x0.75 mm² + 3x0.22 mm²");
+
+		CablePropertiesDialog dialog(cable, folio);
+		auto *table = dialog.findChild<QTableWidget *>();
+		auto *field = dialog.findChild<QLineEdit *>(QStringLiteral("cross_section"));
+		QVERIFY(table && field);
+		const auto cell = [table](int row) {
+			return qobject_cast<QComboBox *>(table->cellWidget(row, 2));
+		};
+		const auto shown = [&]() {
+			QStringList sections;
+			for (int i = 0; i < table->rowCount(); ++i) sections << cell(i)->currentText();
+			return sections.join(QLatin1Char('|'));
+		};
+		const auto type = [&](int row, const QString &text) {
+			cell(row)->setEditText(text);
+			emit cell(row)->lineEdit()->editingFinished();
+		};
+			// One size for all, then the two which differ
+		field->setText(QStringLiteral("0.22 mm²"));
+		QCOMPARE(shown(), QStringLiteral("0.22 mm²|0.22 mm²|0.22 mm²|0.22 mm²|0.22 mm²"));
+		const int thick = cell(0)->findText(QStringLiteral("0.75 mm²"));
+		QVERIFY(thick >= 0);
+		cell(0)->setCurrentIndex(thick);
+		emit cell(0)->activated(thick);
+		type(1, QStringLiteral("0.75"));
+		QCOMPARE(shown(), QStringLiteral("0.75 mm²|0.75 mm²|0.22 mm²|0.22 mm²|0.22 mm²"));
+		QCOMPARE(field->text(), typed);
+			// What is no size is refused; an emptied core has none
+		type(2, QStringLiteral("grey"));
+		QCOMPARE(field->text(), typed);
+		QCOMPARE(cell(2)->currentText(), QStringLiteral("0.22 mm²"));
+		type(4, QString());
+		QCOMPARE(shown(), QStringLiteral("0.75 mm²|0.75 mm²|0.22 mm²|0.22 mm²|"));
+		type(4, QStringLiteral("0.22 mm²"));
+		QCOMPARE(field->text(), typed);
+		dialog.resize(560, 700);
+		dialog.grab().save(shot(QStringLiteral("core-table-mixed.png")));
+		QCOMPARE(cable->crossSection(), before);
+		dialog.accept();
+
+		const QString mixed = QStringLiteral("0.75 mm²|0.75 mm²|0.22 mm²|0.22 mm²");
+		QCOMPARE(cable->crossSection(), typed);
+		QCOMPARE(wires(), mixed);
+		folio->undoStack().undo();
+		QCOMPARE(wires(), wires_before);
+		folio->undoStack().redo();
+		QCOMPARE(wires(), mixed);
+
+			// The first wire moves to the free fifth core
+		CableCore moved = cable->core(0);
+		cable->removeCore(0);
+		moved.core = 4;
+		cable->setCore(moved);
+		QCOMPARE(wires(), QStringLiteral("0.22 mm²|0.75 mm²|0.22 mm²|0.22 mm²"));
+
+			// Opened again: the same sections, and the list as typed
+		QFile file(m_dir.filePath(QStringLiteral("mixed.qet")));
+		QVERIFY(file.open(QIODevice::WriteOnly));
+		file.write(project.toXml().toByteArray());
+		file.close();
+		QETProject again(file.fileName());
+		QCOMPARE(again.state(), QETProject::Ok);
+		QCOMPARE(again.cables().size(), 1);
+		QCOMPARE(again.cables().first()->crossSection(), typed);
+		QStringList opened;
+		for (Conductor *wire : again.diagrams().first()->conductors())
+			opened << wire->properties().m_wire_section;
+		opened.sort();
+		QCOMPARE(opened.join(QLatin1Char('|')), QStringLiteral("0.22 mm²|0.22 mm²|0.22 mm²|0.75 mm²"));
+
+			// A type with another number of cores: the list fits no more
+		cable->setCoreCount(6);
+		QCOMPARE(wires(), QStringList({typed, typed, typed, typed}).join(QLatin1Char('|')));
 	}
 
 	void settingsCheckbox()

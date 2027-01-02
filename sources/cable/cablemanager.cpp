@@ -404,7 +404,7 @@ void CableManager::refreshLabels(QETProject *project)
 			binding.cable = cable->uuid();
 			binding.slot = core.core;
 			binding.label = cable->labelOfCore(core.core);
-			binding.section = cable->crossSection();
+			binding.section = cable->sectionOfCore(core.core);
 			bindings.insert(core.conductor, binding);
 		}
 	}

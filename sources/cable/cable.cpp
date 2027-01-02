@@ -19,6 +19,7 @@
 
 #include <QDomDocument>
 #include <QDomElement>
+#include <QRegularExpression>
 
 #include <algorithm>
 
@@ -255,8 +256,8 @@ void Cable::setManufacturerReference(const QString &reference)
 
 /**
 	@brief Cable::crossSection
-	@return the cross-section of each core, which the wires that are cores
-	of this cable show as theirs; empty when it was not given
+	@return the cross-section of the cores as it was typed; empty when it
+	was not given. What the wire of one core shows is sectionOfCore()
 */
 QString Cable::crossSection() const
 {
@@ -272,6 +273,111 @@ void Cable::setCrossSection(const QString &cross_section)
 	if (m_cross_section == cross_section) return;
 	m_cross_section = cross_section;
 	emit changed();
+}
+
+/**
+	@brief Cable::sectionOfCore
+	@param core
+	@return the cross-section of this core, which its wire shows as its
+	own: its share of a list such as "2x0.75 + 6x0.22", else the
+	cross-section of the cable as it was typed
+*/
+QString Cable::sectionOfCore(int core) const
+{
+	return mixedSections(m_cross_section, m_core_count)
+			.value(core, m_cross_section);
+}
+
+QStringList Cable::mixedSections(const QString &cross_section, int core_count)
+{
+	const QStringList groups = cross_section.split(QLatin1Char('+'));
+	if (groups.size() < 2) return {};
+
+		//"2x0.75", "3G1,5 mm²", and "2x2x0.5": two pairs
+	static const QRegularExpression group_rx(QStringLiteral(
+		"^\\s*(\\d{1,4})\\s*[xX×gG]\\s*(?:(\\d{1,4})\\s*[xX×gG]\\s*)?"
+		"(\\d*[.,]?\\d+)\\s*(mm²|mm2)?\\s*$"),
+		QRegularExpression::CaseInsensitiveOption);
+
+	QStringList sections;
+	QStringList units;
+	for (const QString &group : groups)
+	{
+		const QRegularExpressionMatch match = group_rx.match(group);
+		if (!match.hasMatch()) return {};
+
+		const int count = match.captured(1).toInt()
+				* (match.captured(2).isEmpty() ? 1 : match.captured(2).toInt());
+		if (count < 1 || count > core_count - sections.size()) return {};
+
+			//",75" is 0,75: on its own it would be read as 75
+		QString section = match.captured(3);
+		if (!section.at(0).isDigit()) section.prepend(QLatin1Char('0'));
+			//0 stands for a core whose section was not given
+		if (QString(section).replace(QLatin1Char(','), QLatin1Char('.')).toDouble() <= 0)
+			section.clear();
+		for (int i = 0; i < count; ++i)
+		{
+			sections << section;
+			units << match.captured(4);
+		}
+	}
+	if (sections.size() != core_count) return {};
+
+		//A unit written once, at the end, is that of every core
+	const QString last_unit = units.constLast();
+	for (int i = 0; i < core_count; ++i)
+	{
+		const QString unit = units.at(i).isEmpty() ? last_unit : units.at(i);
+		if (!unit.isEmpty() && !sections.at(i).isEmpty())
+			sections[i] += QLatin1Char(' ') + unit;
+	}
+	return sections;
+}
+
+QString Cable::joinedSections(const QStringList &sections)
+{
+	if (sections.isEmpty()) return QString();
+	if (sections.count(sections.first()) == sections.size())
+		return sections.first();
+
+	QStringList groups;
+	for (int i = 0; i < sections.size();)
+	{
+		int end = i + 1;
+		while (end < sections.size() && sections.at(end) == sections.at(i)) ++end;
+		const QString section = plainSection(sections.at(i));
+		groups << QStringLiteral("%1x%2").arg(end - i)
+				  .arg(section.isEmpty() ? QStringLiteral("0") : section);
+		i = end;
+	}
+	return groups.join(QStringLiteral(" + "));
+}
+
+QString Cable::plainSection(const QString &text)
+{
+	static const QRegularExpression section_rx(QStringLiteral(
+		"^\\s*(?:\\d{1,4}\\s*[xX×gG]\\s*){0,2}(\\d*[.,]?\\d+)"
+		"\\s*(?:mm²|mm2)?\\s*$"),
+		QRegularExpression::CaseInsensitiveOption);
+	const QRegularExpressionMatch match = section_rx.match(text);
+	if (!match.hasMatch()) return QString();
+
+	QString section = match.captured(1);
+	if (!section.at(0).isDigit()) section.prepend(QLatin1Char('0'));
+	if (QString(section).replace(QLatin1Char(','), QLatin1Char('.')).toDouble() <= 0)
+		return QString();
+	return section + QStringLiteral(" mm²");
+}
+
+QStringList Cable::usualSections()
+{
+	QStringList sections;
+	for (const char *size : {"0.14", "0.22", "0.34", "0.5", "0.75", "1.0",
+							 "1.5", "2.5", "4", "6", "10", "16", "25", "35",
+							 "50", "70", "95", "120"})
+		sections << QLatin1String(size) + QStringLiteral(" mm²");
+	return sections;
 }
 
 /**
