@@ -30,6 +30,7 @@
 
 #include <QGraphicsSceneMouseEvent>
 #include <QMenu>
+#include <QToolBar>
 #include <QtTest>
 
 /**
@@ -308,6 +309,32 @@ private slots:
 		m_project->setPotentialTypes(longer);
 		QVERIFY(button.toolTip().contains(name));
 		QVERIFY(!button.toolTip().contains(QStringLiteral("H05V-K")));
+	}
+
+		/// A voltage and its AC or DC fit between the edges of the button
+	void voltagesFit()
+	{
+		PotentialTypeToolButton button(QetAppTest::editor());
+		for (const char *name : {"24V DC", "230V AC"}) {
+			QVERIFY2(button.fontMetrics().horizontalAdvance(
+				QLatin1String(name)) <= button.width() - 12, name);
+		}
+	}
+
+		/// As high as the button next to it, whatever the size of the icons
+	void heightOfTheToolbar()
+	{
+		QPixmap pixmap(32, 32);
+		pixmap.fill(Qt::black);
+		QToolBar bar;
+		QAction *action = bar.addAction(QIcon(pixmap), QString());
+		auto *button = new PotentialTypeToolButton(QetAppTest::editor());
+		bar.addWidget(button);
+		for (int size : {16, 24, 32}) {
+			bar.setIconSize(QSize(size, size));
+			QCOMPARE(button->sizeHint().height(),
+				bar.widgetForAction(action)->sizeHint().height());
+		}
 	}
 
 		/// The line at the bottom has the colour of the type

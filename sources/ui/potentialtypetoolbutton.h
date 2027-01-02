@@ -44,6 +44,7 @@ class PotentialTypeToolButton : public QToolButton
 	public:
 		explicit PotentialTypeToolButton(QETDiagramEditor *editor,
 			QWidget *parent = nullptr);
+		QSize sizeHint() const override;
 
 	public slots:
 		void updateState();

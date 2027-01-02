@@ -30,6 +30,8 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QStyle>
+#include <QStyleOptionToolButton>
+#include <QToolBar>
 
 namespace {
 
@@ -57,11 +59,11 @@ PotentialTypeToolButton::PotentialTypeToolButton(QETDiagramEditor *editor,
 	setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 	setStatusTip(tr("Used when the project draws conductors from their "
 		"potential type, chosen on each conductor", "status bar tip"));
-		//One size whatever the types are called, or the buttons after this
-		//one would move. The font is fixed with it: a larger one would
+		//One width whatever the types are called, or the buttons after
+		//this one would move. The font is fixed with it: a larger one would
 		//leave no room for a voltage and its AC or DC. The menu keeps the
 		//font of the program
-	setFixedSize(76, 31);
+	setFixedWidth(76);
 	QFont small = font();
 	small.setPixelSize(11);
 	setFont(small);
@@ -110,6 +112,20 @@ void PotentialTypeToolButton::updateState()
 	update();
 	setToolTip(tr("Potential type of the next conductors drawn") + QLatin1Char('\n')
 		+ nextConductorText(project));
+}
+
+/**
+	@brief PotentialTypeToolButton::sizeHint
+	@return the size of a button with an icon of the toolbar, so that this
+	one, which has only a text, is as high as those next to it
+*/
+QSize PotentialTypeToolButton::sizeHint() const
+{
+	const auto *bar = qobject_cast<const QToolBar *>(parentWidget());
+	QStyleOptionToolButton option;
+	initStyleOption(&option);
+	return style()->sizeFromContents(QStyle::CT_ToolButton, &option,
+		bar ? bar->iconSize() : iconSize(), this);
 }
 
 /**
