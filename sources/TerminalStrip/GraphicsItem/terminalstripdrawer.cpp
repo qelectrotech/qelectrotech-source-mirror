@@ -3323,23 +3323,32 @@ static int countForHeight(const QSharedPointer<AbstractTerminalStripInterface> &
 	constexpr int few_terminals{5};
 	const int third_{qMax(1, (count + 2) / 3)};
 	const int least_{qMin(third_, few_terminals)};
-	const int middle_{(count + 1) / 2};
-	for (int away_{0} ; middle_ - away_ >= third_ ; ++away_)
+	if (!fits_(first, least_)) {
+		return count;
+	}
+		//More terminals are not lower: halving finds the most which fit
+		//in a few tries, where trying each number takes seconds for a
+		//strip of some hundred terminals
+	int most_{least_};
+	for (int past_{count - third_ + 1} ; past_ - most_ > 1 ;)
 	{
-		for (const int size_ : {middle_ - away_, middle_ + away_})
-		{
-			if (count - size_ >= third_ && fits_(first, size_)
-				&& fits_(first + size_, count - size_)) {
-				return size_;
-			}
-		}
+		const int size_{most_ + (past_ - most_) / 2};
+		(fits_(first, size_) ? most_ : past_) = size_;
 	}
-	for (int size_{count - third_} ; size_ >= least_ ; --size_) {
-		if (fits_(first, size_)) {
-			return size_;
-		}
+	if (most_ < third_ || !fits_(first + most_, count - most_)) {
+		return most_;
 	}
-	return count;
+		//Two parts do: the fewest in the first of them, then as near the
+		//middle as that
+	int fewest_{most_};
+	for (int below_{third_ - 1} ; fewest_ - below_ > 1 ;)
+	{
+		const int size_{below_ + (fewest_ - below_) / 2};
+		(fits_(first + size_, count - size_) ? fewest_ : below_) = size_;
+	}
+	const int half_{qBound(fewest_, (count + 1) / 2, most_)};
+	return fits_(first, half_) && fits_(first + half_, count - half_)
+			? half_ : most_;
 }
 
 /**
