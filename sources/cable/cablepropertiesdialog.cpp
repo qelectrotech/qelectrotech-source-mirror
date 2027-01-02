@@ -335,6 +335,15 @@ void CablePropertiesDialog::apply()
 {
 	if (!m_cable) return;
 
+		//A cross-section still being typed in the table: a button which
+		//takes no focus does not end that typing
+	const QStringList sections = shownSections();
+	for (int i = 0; i < m_core_table->rowCount(); ++i) {
+		auto *section = qobject_cast<QComboBox *>(m_core_table->cellWidget(i, 2));
+		if (section && section->currentText().trimmed() != sections.value(i))
+			setCoreSection(i, section->currentText());
+	}
+
 	QList<QUndoCommand *> steps;
 	const CableProperties before = m_cable->properties();
 	const CableProperties after = m_fields->properties();
@@ -503,11 +512,7 @@ void CablePropertiesDialog::fillCoreTable()
 
 			//Written into the field of the cable, which says it for all
 			//the cores (Cable::joinedSections()), and read back from it
-		auto *section = new QComboBox(m_core_table);
-		section->setEditable(true);
-		section->setInsertPolicy(QComboBox::NoInsert);
-		section->setCompleter(nullptr);
-		section->addItems(Cable::usualSections());
+		QComboBox *section = CablePropertiesWidget::newSectionBox(m_core_table);
 		connect(section, &QComboBox::activated, this, [this, i, section]() {
 			setCoreSection(i, section->currentText());
 		});
@@ -560,6 +565,21 @@ QStringList CablePropertiesDialog::shownSections() const
 }
 
 /**
+	@brief CablePropertiesDialog::canSetCoreSection
+	@param sections the cross-section of each core now
+	@return true when one core can be given another one without losing
+	that of the others: a list holds sizes only, not "1.5 mm² Cu"
+*/
+bool CablePropertiesDialog::canSetCoreSection(const QStringList &sections)
+{
+	for (const QString &section : sections) {
+		if (!section.isEmpty() && Cable::plainSection(section).isEmpty())
+			return false;
+	}
+	return true;
+}
+
+/**
 	@brief CablePropertiesDialog::fillCoreSections
 	Show in the table the cross-section each core gets from the field.
 */
@@ -568,11 +588,23 @@ void CablePropertiesDialog::fillCoreSections()
 	if (!m_core_table || !m_cable) return;
 
 	const QStringList sections = shownSections();
+	const bool can_set = canSetCoreSection(sections);
 	for (int i = 0; i < m_core_table->rowCount(); ++i)
 	{
 		auto *section = qobject_cast<QComboBox *>(m_core_table->cellWidget(i, 2));
-		if (section && section->currentText() != sections.value(i))
-			section->setEditText(sections.value(i));
+		if (!section) continue;
+		const QString text = sections.value(i);
+		if (section->currentText() != text)
+		{
+				//The arrow keys start from what is shown
+			section->setCurrentIndex(section->findText(text));
+			section->setEditText(text);
+		}
+		section->setEnabled(can_set);
+		section->setToolTip(can_set ? QString()
+			: tr("The cross-section of the cable is not a size in mm² which "
+				 "fits its number of cores. Choose one for all cores first, "
+				 "then set the cores which differ."));
 	}
 }
 
@@ -587,7 +619,7 @@ void CablePropertiesDialog::setCoreSection(int core, const QString &text)
 {
 	QStringList sections = shownSections();
 	if (core < 0 || core >= sections.size()) return;
-	if (text.trimmed() == sections.at(core)) return;
+	if (text.trimmed() == sections.at(core) || !canSetCoreSection(sections)) return;
 
 	const QString section = Cable::plainSection(text);
 	if (!section.isEmpty() || text.trimmed().isEmpty())

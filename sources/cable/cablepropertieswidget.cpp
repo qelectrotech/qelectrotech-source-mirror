@@ -34,6 +34,22 @@
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSpinBox>
+#include <QWheelEvent>
+
+namespace {
+
+/// A list which the wheel scrolls past instead of changing: these stand
+/// in a form and in a table which are themselves scrolled
+class SectionBox : public QComboBox
+{
+	public:
+		using QComboBox::QComboBox;
+
+	protected:
+		void wheelEvent(QWheelEvent *event) override {event->ignore();}
+};
+
+}
 
 /**
 	@brief CablePropertiesWidget::CablePropertiesWidget
@@ -107,13 +123,7 @@ CablePropertiesWidget::CablePropertiesWidget(QWidget *parent) :
 		QETInformation::translatedInfoKey(QETInformation::ELMT_EAN));
 		//Not drawn on the cable: its cores show it, like their colour.
 		//The usual sizes are offered, and any other can be typed
-	auto *sections = new QComboBox(this);
-	sections->setEditable(true);
-	sections->setInsertPolicy(QComboBox::NoInsert);
-		//"1" must not turn into "1.0 mm²" while "16" is being typed
-	sections->setCompleter(nullptr);
-	sections->addItems(Cable::usualSections());
-	sections->setCurrentIndex(-1);
+	QComboBox *sections = newSectionBox(this);
 	sections->setSizeAdjustPolicy(
 				QComboBox::AdjustToMinimumContentsLengthWithIcon);
 	m_cross_section = sections->lineEdit();
@@ -436,6 +446,23 @@ CableProperties CablePropertiesWidget::properties() const
 	properties.core_offset = QPointF(m_core_offset_x->value(),
 									 m_core_offset_y->value());
 	return properties;
+}
+
+/**
+	@brief CablePropertiesWidget::newSectionBox
+	@param parent
+	@return an empty box offering Cable::usualSections()
+*/
+QComboBox *CablePropertiesWidget::newSectionBox(QWidget *parent)
+{
+	auto *box = new SectionBox(parent);
+	box->setEditable(true);
+	box->setInsertPolicy(QComboBox::NoInsert);
+		//"1" must not turn into "1.0 mm²" while "16" is being typed
+	box->setCompleter(nullptr);
+	box->addItems(Cable::usualSections());
+	box->setCurrentIndex(-1);
+	return box;
 }
 
 /**

@@ -93,6 +93,7 @@ class CablePropertiesDialog : public QDialog
 			///The cross-section of each core, as the field has it now
 		void fillCoreSections();
 		QStringList shownSections() const;
+		static bool canSetCoreSection(const QStringList &sections);
 			///Give one core a cross-section, in the field of the cable
 		void setCoreSection(int core, const QString &text);
 			/**

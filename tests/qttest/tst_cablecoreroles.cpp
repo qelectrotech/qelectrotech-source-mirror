@@ -57,6 +57,7 @@
 #include <QTabWidget>
 #include <QTableView>
 #include <QTemporaryDir>
+#include <QWheelEvent>
 #include <QtTest>
 
 /**
@@ -651,6 +652,7 @@ class tst_cablecoreroles : public QObject
 		row("2x2x0,5 + 1x1", 5, "0,5|0,5|0,5|0,5|1");
 		row("1x0.75 + 1x0.22 mm²", 2, "0.75 mm²|0.22 mm²");
 		row("1x0.75mm² + 1x0.22 mm²", 2, "0.75 mm²|0.22 mm²");
+		row("1x0.75 mm² + 1x0.22", 2, "0.75 mm²|0.22 mm²");
 		row("2x1.0 + 1x2.5 mm²", 3, "1.0 mm²|1.0 mm²|2.5 mm²");
 			// Not a list, or not one of this cable: left as typed
 		row("", 2, "");
@@ -751,13 +753,39 @@ class tst_cablecoreroles : public QObject
 		QCOMPARE(shown(), QStringLiteral("0.75 mm²|0.75 mm²|0.22 mm²|0.22 mm²|"));
 		type(4, QStringLiteral("0.22 mm²"));
 		QCOMPARE(field->text(), typed);
+			// Text a list cannot hold is not lost by setting one core
+		for (const QString &other : {QStringLiteral("1.5 mm² Cu"),
+									 QStringLiteral("2x0.75 + 6x0.22")}) {
+			field->setText(other);
+			QVERIFY(!cell(0)->isEnabled());
+			QVERIFY(!cell(0)->toolTip().isEmpty());
+			type(0, QStringLiteral("4"));
+			QCOMPARE(field->text(), other);
+			cell(0)->setEditText(other);
+		}
+		field->setText(typed);
+		QVERIFY(cell(0)->isEnabled());
+			// The wheel scrolls the form, it changes no size
+		for (QComboBox *box : {cell(0), qobject_cast<QComboBox *>(field->parentWidget())}) {
+			QVERIFY(box);
+			QWheelEvent wheel(QPointF(5, 5), box->mapToGlobal(QPointF(5, 5)), QPoint(),
+							  QPoint(0, -120), Qt::NoButton, Qt::NoModifier,
+							  Qt::NoScrollPhase, false);
+			QApplication::sendEvent(box, &wheel);
+			QCOMPARE(field->text(), typed);
+		}
 		dialog.resize(560, 700);
 		dialog.grab().save(shot(QStringLiteral("core-table-mixed.png")));
+			// Typed, and OK pressed without leaving the cell
+		cell(4)->setEditText(QStringLiteral("0.5"));
+		cell(4)->setEditText(QStringLiteral("0.34"));
+		QCOMPARE(field->text(), typed);
 		QCOMPARE(cable->crossSection(), before);
 		dialog.accept();
 
 		const QString mixed = QStringLiteral("0.75 mm²|0.75 mm²|0.22 mm²|0.22 mm²");
-		QCOMPARE(cable->crossSection(), typed);
+		const QString accepted = QStringLiteral("2x0.75 mm² + 2x0.22 mm² + 1x0.34 mm²");
+		QCOMPARE(cable->crossSection(), accepted);
 		QCOMPARE(wires(), mixed);
 		folio->undoStack().undo();
 		QCOMPARE(wires(), wires_before);
@@ -769,7 +797,7 @@ class tst_cablecoreroles : public QObject
 		cable->removeCore(0);
 		moved.core = 4;
 		cable->setCore(moved);
-		QCOMPARE(wires(), QStringLiteral("0.22 mm²|0.75 mm²|0.22 mm²|0.22 mm²"));
+		QCOMPARE(wires(), QStringLiteral("0.34 mm²|0.75 mm²|0.22 mm²|0.22 mm²"));
 
 			// Opened again: the same sections, and the list as typed
 		QFile file(m_dir.filePath(QStringLiteral("mixed.qet")));
@@ -779,16 +807,16 @@ class tst_cablecoreroles : public QObject
 		QETProject again(file.fileName());
 		QCOMPARE(again.state(), QETProject::Ok);
 		QCOMPARE(again.cables().size(), 1);
-		QCOMPARE(again.cables().first()->crossSection(), typed);
+		QCOMPARE(again.cables().first()->crossSection(), accepted);
 		QStringList opened;
 		for (Conductor *wire : again.diagrams().first()->conductors())
 			opened << wire->properties().m_wire_section;
 		opened.sort();
-		QCOMPARE(opened.join(QLatin1Char('|')), QStringLiteral("0.22 mm²|0.22 mm²|0.22 mm²|0.75 mm²"));
+		QCOMPARE(opened.join(QLatin1Char('|')), QStringLiteral("0.22 mm²|0.22 mm²|0.34 mm²|0.75 mm²"));
 
 			// A type with another number of cores: the list fits no more
 		cable->setCoreCount(6);
-		QCOMPARE(wires(), QStringList({typed, typed, typed, typed}).join(QLatin1Char('|')));
+		QCOMPARE(wires(), QStringList({accepted, accepted, accepted, accepted}).join(QLatin1Char('|')));
 	}
 
 	void settingsCheckbox()

@@ -324,11 +324,13 @@ QStringList Cable::mixedSections(const QString &cross_section, int core_count)
 	}
 	if (sections.size() != core_count) return {};
 
-		//A unit written once, at the end, is that of every core
-	const QString last_unit = units.constLast();
+		//A unit written once is that of every core
+	QString shared_unit;
+	for (const QString &unit : std::as_const(units))
+		if (!unit.isEmpty()) shared_unit = unit;
 	for (int i = 0; i < core_count; ++i)
 	{
-		const QString unit = units.at(i).isEmpty() ? last_unit : units.at(i);
+		const QString unit = units.at(i).isEmpty() ? shared_unit : units.at(i);
 		if (!unit.isEmpty() && !sections.at(i).isEmpty())
 			sections[i] += QLatin1Char(' ') + unit;
 	}
