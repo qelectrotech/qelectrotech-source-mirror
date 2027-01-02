@@ -302,6 +302,13 @@ class tst_mcpserver : public QObject
 				QVERIFY2(McpWorkspace::isOtherShare(other, ours), other);
 			QVERIFY(!McpWorkspace::isOtherShare("//server/SHARE/x.qet", ours));
 			QVERIFY(!McpWorkspace::isOtherShare("C:/x/y.qet", ours));
+			// The name it was set up with, when Windows knows it by another
+			qputenv("QET_MCP_WORKSPACE", "\\\\corp\\dfs\\projects");
+			QVERIFY(!McpWorkspace::isOtherShare(
+					"\\\\corp\\dfs\\projects\\x.qet", {"//fs01/projects$"}));
+			QVERIFY(McpWorkspace::isOtherShare(
+					"//corp/other/x.qet", {"//fs01/projects$"}));
+			qputenv("QET_MCP_WORKSPACE", m_ws.toUtf8());
 			McpServer s = server();
 			QVERIFY(text(
 					call(s, "qet_query", {{"project", "//nohost/share/x.qet"}}))
@@ -819,6 +826,36 @@ JSON.parse(cases).map(function (c, i) {
 						{{"directory", folder}, {"query", "relay"}});
 			};
 			QCOMPARE(answer(search(collection))["total_matches"].toInt(), 1);
+			// and read by the name that the search gives
+			auto info = [&s](const QString &name, const QString &dir = {}) {
+				QJsonObject arguments{{"path", name}};
+				if (!dir.isEmpty()) arguments["elements_dir"] = dir;
+				return call(s, "qet_element_info", arguments);
+			};
+			// The collection that was searched, not the one installed
+			const QString own = m_ws + "/searched";
+			QVERIFY(QDir().mkpath(own));
+			write(own + "/relay.elmt", "<definition type='mine'/>");
+			QCOMPARE(
+					answer(info("common://relay.elmt", own))["type"].toString(),
+					QString("mine"));
+			QVERIFY(text(info("common://secret.qet", m_ws + "-other"))
+							.contains("outside"));
+#ifndef Q_OS_WIN
+			// Links of an installed collection are followed, others are not
+			write(m_ws + "-other/store.elmt", "<definition type='linked'/>");
+			QVERIFY(QFile::link(
+					m_ws + "-other/store.elmt", collection + "/l.elmt"));
+			QVERIFY(QFile::link(m_ws + "-other/store.elmt", own + "/l.elmt"));
+			QCOMPARE(answer(info("common://l.elmt"))["type"].toString(),
+					QString("linked"));
+			QVERIFY(text(info("common://l.elmt", own)).contains("outside"));
+			QVERIFY(QFile::remove(collection + "/l.elmt"));
+#endif
+			QVERIFY(text(info("common://relay.elmt")).contains("names"));
+			QVERIFY(text(info("common://../ws-other/secret.qet"))
+							.contains("outside"));
+			QVERIFY(text(info("company://relay.elmt")).contains("knows no"));
 			QVERIFY(text(search(m_ws + "-other")).contains("outside"));
 			// Named from the collection's own folder, wherever it was searched
 			QVERIFY(QDir().mkpath(collection + "/sub"));
@@ -852,14 +889,18 @@ JSON.parse(cases).map(function (c, i) {
 			const QString folder = m_ws + "/scan";
 			QVERIFY(QDir().mkpath(folder));
 			write(folder + "/in.qet",
-					"<project><conductor cable='W1'/></project>");
+					"<project><autonum><conductor cable='W2'/></autonum>"
+					"<conductors><conductor "
+					"cable='W1'/></conductors></project>");
 			write(m_ws + "-other/out.qet",
-					"<project><conductor cable='W-secret-9'/></project>");
+					"<project><conductors><conductor cable='W-secret-9'/>"
+					"</conductors></project>");
 			QVERIFY(QFile::link(m_ws + "-other/out.qet", folder + "/link.qet"));
 			McpServer s = server();
 			const QJsonObject r = call(s, "qet_scan",
 					{{ "directory",
 						folder }});
+			QCOMPARE(answer(r)["total"].toInt(), 1); // the rule is no wire
 			QCOMPARE(answer(r)["non_empty"].toInt(), 1);
 			QVERIFY(text(r).contains("leads out"));
 			QVERIFY(!text(r).contains("W-secret-9"));
@@ -1003,6 +1044,20 @@ JSON.parse(cases).map(function (c, i) {
 			QVERIFY(text(
 					call(s, "qet_edit",
 							{{"project", m_ws + "/good.qet"},
+									{"output", m_ws + "/edited.qet"},
+									{"operations",
+											QJsonArray{QJsonObject{
+													{"op", "add_element"},
+													{"folio", 0},
+													{"path",
+															QJsonArray{
+																	"common://"
+																	"a.elmt"}},
+													{"x", 0}, {"y", 0}}}}}))
+							.contains("must be text"));
+			QVERIFY(text(
+					call(s, "qet_edit",
+							{{"project", m_ws + "/good.qet"},
 									{"output", m_ws + "/good.qet"},
 									{"overwrite", true},
 									{"operations", QJsonArray{QJsonObject{{"op",
@@ -1036,7 +1091,8 @@ JSON.parse(cases).map(function (c, i) {
 			QVERIFY(edit("../ws-other/a.elmt").contains("outside"));
 			for (const char *out : {"common://../../ws-other/a.elmt",
 						 "custom://x/../../a.elmt", "common://..\\a.elmt",
-						 "common://.common://./a.elmt"})
+						 "common://.common://./a.elmt",
+						 "common://x/.. /.. /a.elmt", "common://.../a.elmt"})
 				QVERIFY2(edit(out).contains("leads out"), out);
 			for (const QString &in :
 					{m_ws + "/lib/a.elmt", QString("common://x/a..b.elmt"),

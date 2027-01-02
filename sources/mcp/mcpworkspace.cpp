@@ -215,7 +215,19 @@ bool isOtherShare(const QString &path, const QStringList &allowed)
 	if (!given.startsWith(QLatin1String("//"))) return false;
 	// "//server/share": also "//?/UNC" and "//./pipe", which are refused
 	const QString share = given.section(QLatin1Char('/'), 0, 3);
-	for (const QString &folder : allowed)
+	// A share can have two names: resolved, a folder may be on another server
+	// than the one it was set up with, which is as good
+	QStringList folders = allowed;
+	folders << QDir::currentPath();
+	for (const char *name : {"QET_MCP_WORKSPACE", "QET_MCP_ELEMENTS"})
+		for (const QString &typed :
+				qEnvironmentVariable(name).split(QDir::listSeparator())) {
+			const QString folder = QDir::fromNativeSeparators(typed);
+			if (!folder.startsWith(QLatin1String("//?/")) &&
+					!folder.startsWith(QLatin1String("//./")))
+				folders << folder;
+		}
+	for (const QString &folder : std::as_const(folders))
 		if (!folder.section(QLatin1Char('/'), 0, 3)
 						.compare(share, Qt::CaseInsensitive))
 			return false;

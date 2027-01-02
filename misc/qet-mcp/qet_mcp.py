@@ -939,7 +939,9 @@ def tool_scan(directory: str, tag: str = "conductor",
             unreadable.append({"file": f.name, "error": str(exc)})
             continue
         n = ne = 0
-        for node in root.iter(tag):
+        # a folio's numbering rule is a <conductor> too, and no wire
+        for node in (root.iterfind(".//conductors/conductor") if tag == "conductor"
+                     else root.iter(tag)):
             n += 1
             v = (node.get(attribute) or "").strip()
             if v:
@@ -5706,7 +5708,8 @@ def tool_project_new(binary: str, output: str, title: str = "Untitled",
               "qet.log(%s + JSON.stringify({kind: 'new', folios: made, saved: saved}));"
               % json.dumps(_MARKER)]
 
-    out.parent.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("QET_ENABLE_SCRIPTING") == "1":
+        out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="qet-mcp-new-") as tmp:
         skeleton = Path(tmp) / "skeleton.qet"
         # <symbol_texts>: a project made in QElectroTech starts with the texts
@@ -5812,6 +5815,8 @@ def tool_edit(binary: str, project: str, operations: list, output: str,
                          "edit a project in place")
 
     script = _build_script(operations, str(out))
+    if os.environ.get("QET_ENABLE_SCRIPTING") == "1":
+        out.parent.mkdir(parents=True, exist_ok=True)
     # QET interrupts a script at 30 s (kScriptTimeoutMs in qetscripting.cpp),
     # independently of this timeout. Leaving room above it means a script
     # that hits the engine's limit comes back as a script error we can
@@ -6182,7 +6187,9 @@ def tool_about() -> dict:
         "server": {
             "version": SERVER_VERSION,
             "qelectrotech_binary": str(binary) if binary else None,
-            "workspace": [str(r) for r in workspace_roots()] or "any path (QET_MCP_ALLOW_ANY_PATH=1)",
+            "workspace": ([str(r) for r in workspace_roots() if r != _NO_FOLDER]
+                          if os.environ.get("QET_MCP_ALLOW_ANY_PATH") != "1"
+                          else "any path (QET_MCP_ALLOW_ANY_PATH=1)"),
             "scripting_allowed_here": os.environ.get("QET_ENABLE_SCRIPTING") == "1",
         },
         "info_file": str(assistant_info_file()),
@@ -7089,7 +7096,14 @@ TOOLS = [
                        "count of its drawing parts.",
         "inputSchema": {
             "type": "object",
-            "properties": {"path": {"type": "string", "description": "path to a .elmt file"}},
+            "properties": {"path": {"type": "string", "description":
+                                    "path to a .elmt file, or its name in a collection, "
+                                    "e.g. common://... as qet_element_search gives it; "
+                                    "custom:// and company:// only if that collection is in "
+                                    "a folder this server may read"},
+                           "elements_dir": {"type": "string", "description":
+                                            "what common:// stands for: the directory you "
+                                            "searched, if it is not in the installed collection"}},
             "required": ["path"],
         },
         "handler": lambda a: tool_element_info(a["path"]),
@@ -8308,6 +8322,13 @@ _NEVER_OVERWRITE = {"qet_live_new_project", "qet_live_save_project", "qet_live_p
 
 
 
+_WINDOWS = os.name == "nt"
+
+# Stands for "no folder is allowed", as an empty list means no limit: nothing
+# is inside the null device.
+_NO_FOLDER = Path(os.devnull)
+
+
 def workspace_roots() -> list:
     """The directories tool calls may read and write.
 
@@ -8318,22 +8339,50 @@ def workspace_roots() -> list:
     equivalent to granting the client local filesystem access with this
     process's privileges; it exists so that is a deliberate, visible choice
     rather than the default.
+
+    Some assistants start their servers in "/": that is no choice of the
+    user's, and nothing is allowed then until QET_MCP_WORKSPACE is set.
     """
     if os.environ.get("QET_MCP_ALLOW_ANY_PATH") == "1":
         return []
     raw = os.environ.get("QET_MCP_WORKSPACE", "")
-    parts = [p for p in raw.split(os.pathsep) if p.strip()] or [os.getcwd()]
+    parts = [p for p in raw.split(os.pathsep) if p.strip()]
     roots = []
-    for part in parts:
+    for part in parts or [os.getcwd()]:
         try:
-            roots.append(Path(part).expanduser().resolve())
-        except OSError:
+            root = Path(part).expanduser().resolve()
+        except (OSError, RuntimeError):
             continue
-    return roots
+        if parts or root != root.parent:
+            roots.append(root)
+    return roots or [_NO_FOLDER]
+
+
+def _other_share(raw: str, allowed: list) -> bool:
+    """True if `raw`, as written, names a shared Windows folder
+    (\\\\server\\share) that none of `allowed` is in. Asked for a file there,
+    Windows would log in to that server, so it must not even be resolved."""
+    if not _WINDOWS:
+        return False
+    def share(path) -> list:
+        name = str(path).replace("\\", "/").lower()
+        name = re.sub(r"^//\?/unc/", "//", name)
+        return re.sub(r"^//\?/(?=[a-z]:)", "", name).split("/")[:4]
+    given = share(raw)
+    if given[:2] != ["", ""] or len(given) < 3:
+        return False
+    # A share can have two names: resolved, a folder may be on another server
+    # than the one it was set up with, which is as good
+    typed = [os.getcwd(), os.environ.get("QET_BINARY", "").strip()]
+    for name in ("QET_MCP_WORKSPACE", "QET_MCP_ELEMENTS", "QET_MCP_BINARIES"):
+        typed += os.environ.get(name, "").split(os.pathsep)
+    return given not in [share(folder) for folder in [*allowed, *typed]]
 
 
 def _within_workspace(path: Path, roots: list) -> bool:
     for root in roots:
+        if root == _NO_FOLDER:
+            continue
         try:
             if path == root or path.is_relative_to(root):
                 return True
@@ -8361,7 +8410,7 @@ def _env_paths(name: str) -> list:
         if part.strip():
             try:
                 out.append(Path(part).expanduser().resolve())
-            except OSError:
+            except (OSError, RuntimeError):
                 continue
     return out
 
@@ -8437,8 +8486,10 @@ def _check_binary(arguments: dict) -> None:
         return
     if not isinstance(raw, str):
         raise ValueError("'binary' must be a path")
-    given = Path(raw).expanduser().resolve()
     allowed = ([default] if default else []) + _env_paths("QET_MCP_BINARIES")
+    given = Path(raw)
+    if not _other_share(raw, allowed):
+        given = given.expanduser().resolve()
     if given not in allowed:
         raise ValueError(
             f"'binary' is not an allowed QElectroTech: {given}. Leave it out "
@@ -8464,6 +8515,33 @@ def _collection_roots() -> list:
 _COLLECTION_READS = {("qet_element_search", "directory")}
 
 
+def _climbs(path: str) -> bool:
+    """True if `path` has a step up in it, or a name like ".. ": Windows
+    drops dots and spaces at the end of some names."""
+    return any(part not in ("", ".") and not part.strip(" .")
+               for part in re.split(r"[/\\]", path))
+
+
+def _symbol_file(name, elements_dir, roots: list) -> str:
+    """The file of a symbol, which may be named as qet_element_search names
+    it: common://..., custom://..., company://... The links of an installed
+    collection are followed, as the search does."""
+    scheme = re.match(r"(common|company|custom)://", name) if isinstance(name, str) else None
+    if not scheme:
+        return str(_check_path(name, "path", "read", roots and roots + _collection_roots()))
+    folder = elements_dir if scheme[1] == "common" else _user_collections().get(scheme[1])
+    if not folder:
+        raise ValueError(f"this server knows no {scheme[1]}:// collection: {name}"
+                         + (". Give the directory you searched as \"elements_dir\"."
+                            if scheme[1] == "common" else ""))
+    folder = Path(folder).expanduser().resolve()
+    rest = name[scheme.end():]
+    file = f"{folder}/{rest}"
+    if not _climbs(rest) and _within_workspace(folder, _collection_roots()):
+        return file
+    return str(_check_path(file, "path", "read", roots and roots + _collection_roots()))
+
+
 def _check_elements_dir(arguments: dict, roots: list) -> None:
     """Fill in "elements_dir" from the install, or confine a given one."""
     raw = arguments.get("elements_dir")
@@ -8474,8 +8552,10 @@ def _check_elements_dir(arguments: dict, roots: list) -> None:
         return
     if not isinstance(raw, str):
         raise ValueError("'elements_dir' must be a path")
-    given = Path(raw).expanduser().resolve()
     extra = _collection_roots()
+    given = Path(raw)
+    if not roots or not _other_share(raw, roots + extra):
+        given = given.expanduser().resolve()
     if roots and not _within_workspace(given, roots + extra):
         raise ValueError(
             f"'elements_dir' is outside the workspace: {given}. Leave it out "
@@ -8493,11 +8573,19 @@ def _check_path(raw, arg: str, mode: str, roots: list) -> Path:
     """
     if not isinstance(raw, str) or not raw:
         raise ValueError(f"{arg!r} must be a non-empty path")
-    resolved = Path(raw).expanduser().resolve()
+    if _WINDOWS and roots and any(part not in (".", "..") and part.endswith((".", " "))
+                                  for part in re.split(r"[/\\]", raw)):
+        # Windows drops those at the end of some names: the file would not
+        # be the one that was checked
+        raise ValueError(f"{arg!r} cannot be followed, as a name in it ends in "
+                         f"a dot or a space: {raw}")
+    resolved = Path(raw)
+    if not roots or not _other_share(raw, roots):
+        resolved = resolved.expanduser().resolve()
     if roots and not _within_workspace(resolved, roots):
         raise ValueError(
             f"{arg!r} is outside the workspace: {resolved}. Allowed: "
-            + os.pathsep.join(str(r) for r in roots)
+            + (os.pathsep.join(str(r) for r in roots if r != _NO_FOLDER) or "nothing yet")
             + ". Set QET_MCP_WORKSPACE to widen it, or "
               "QET_MCP_ALLOW_ANY_PATH=1 to disable this check "
               "(which grants this client local filesystem access)."
@@ -8514,7 +8602,7 @@ def _check_symbol(symbol: str, arg: str, elements_dir, roots: list) -> str:
         return str(_check_path(symbol, arg, "read", roots + _collection_roots()))
     # QElectroTech takes the name out wherever it is
     rest = symbol.replace(scheme[0], "")
-    out = ".." in re.split(r"[/\\]", rest)
+    out = _climbs(rest)
     if not out and scheme[1] == "common" and elements_dir:
         folder = Path(elements_dir).expanduser().resolve()
         if not _within_workspace(folder, _collection_roots()):
@@ -8536,6 +8624,12 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
         return
     roots = workspace_roots()
 
+    if tool_name == "qet_element_info":
+        _check_elements_dir(arguments, roots)
+        if "path" in arguments:
+            arguments["path"] = _symbol_file(arguments["path"], arguments.get("elements_dir"), roots)
+        return
+
     if tool_name in _LAUNCHES_QET or arguments.get(_LAUNCHES_QET_WITH.get(tool_name, "")):
         _check_binary(arguments)
         _check_elements_dir(arguments, roots)
@@ -8551,6 +8645,10 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
         if arg not in arguments:
             continue
         out = _check_path(arguments[arg], arg, "write", roots)
+        if _climbs(arguments[arg]) and not tool_name.startswith("qet_live_"):
+            # Making its folders would make those before the ".." as well,
+            # which can be anywhere
+            arguments[arg] = str(out)
         # Writing over something that is already there is the one step this
         # server cannot undo, so it is the one step it will not take on its
         # own. qet_project_new already had this flag; the others now match it.
@@ -8576,7 +8674,9 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
                     raise ValueError(f"{arg!r} must be a path, not a reference: {op[key]}")
                 if key == "file":
                     op[key] = str(_check_path(op[key], arg, "read", roots))
-                elif isinstance(op[key], str):
+                elif not isinstance(op[key], str):
+                    raise ValueError(f"{arg!r} must be text")
+                else:
                     op[key] = _check_symbol(op[key], arg, arguments.get("elements_dir"), roots)
 
 

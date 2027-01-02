@@ -304,6 +304,7 @@ QJsonObject McpServer::edit(const Json &arguments)
 		if (operations[i]["op"] == QLatin1String("set_title_block_template"))
 			checkTemplate(i, operations[i]["xml"]);
 
+	if (scriptingAllowed()) makeFolderOf(output);
 	const Json table = m_description["edit"].toObject();
 	QJsonValue done;
 	Json result = runScript(project,
@@ -444,8 +445,8 @@ QJsonObject McpServer::newProject(const Json &arguments)
 		result["hint"] =
 				QStringLiteral("the file on disk has title '%1' and %2 "
 							   "folio(s), not what was requested")
-						.arg(info["title"].toString())
-						.arg(info["folio_count"].toInt());
+						.arg(info["title"].toString(),
+								QString::number(info["folio_count"].toInt()));
 	}
 	result["output"] = output;
 	result["project"] = info;

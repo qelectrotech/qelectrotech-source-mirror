@@ -3228,7 +3228,8 @@ class PathPolicy(unittest.TestCase):
             with self.subTest(args=args), self.assertRaisesRegex(ValueError, "not a reference"):
                 edit(*args)
         for path in ("common://../../outside/a.elmt", "custom://x/../../a.elmt",
-                     "common://..\\a.elmt", "common://.common://./a.elmt"):
+                     "common://..\\a.elmt", "common://.common://./a.elmt",
+                     "common://x/.. /.. /a.elmt", "common://.../a.elmt"):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "leads out"):
                 edit(path)
         with mock.patch.object(m, "_leads_out", return_value=False) as asked:
@@ -3313,6 +3314,116 @@ class PathPolicy(unittest.TestCase):
         roots = m.workspace_roots()
         self.assertEqual(roots, [Path(os.getcwd()).resolve()],
                          "an unset workspace must still confine, not open up")
+
+    def test_started_in_the_root_folder_allows_nothing(self):
+        """An assistant may start its servers in "/", which is no choice"""
+        os.environ.pop("QET_MCP_WORKSPACE", None)
+        secret = {"path": str(self.outside / "secret.qet")}
+        with mock.patch.object(os, "getcwd", return_value=self.root.anchor):
+            with self.assertRaisesRegex(ValueError, "nothing yet"):
+                m.enforce_path_policy("qet_project_info", dict(secret))
+            with self.assertRaisesRegex(ValueError, "nothing yet"):
+                m.enforce_path_policy("qet_project_info", {"path": os.devnull})
+            self.assertEqual(m.tool_about()["server"]["workspace"], [])
+        os.environ["QET_MCP_WORKSPACE"] = self.root.anchor     # a choice
+        m.enforce_path_policy("qet_project_info", dict(secret))
+
+    def test_a_workspace_that_cannot_be_found_allows_nothing(self):
+        os.environ["QET_MCP_WORKSPACE"] = "~no-such-user-here/x"
+        secret = str(self.outside / "secret.qet")
+        with mock.patch.object(m.Path, "expanduser", side_effect=RuntimeError):
+            roots = m.workspace_roots()
+        with self.assertRaisesRegex(ValueError, "nothing yet"):
+            m._check_path(secret, "path", "read", roots)
+        self.assertTrue(m._leads_out(Path(secret), self.root, roots))
+
+    def test_another_computer_is_not_asked(self):
+        """Windows would log in to it, only to look the file up"""
+        share = "\\\\server\\share\\"
+        with mock.patch.object(m, "_WINDOWS", True):
+            for given in (share + "a.qet", "//server/share/a.qet", "\\\\?\\UNC\\server\\a"):
+                with self.subTest(given=given), \
+                     mock.patch.object(m.Path, "resolve", side_effect=AssertionError("asked")):
+                    with self.assertRaisesRegex(ValueError, "outside the workspace"):
+                        m._check_path(given, "path", "read", [self.root])
+                    with self.assertRaisesRegex(ValueError, "not an allowed"), \
+                         mock.patch.object(m, "resolve_binary", return_value=None):
+                        m._check_binary({"binary": given})
+                    with self.assertRaisesRegex(ValueError, "outside the workspace"), \
+                         mock.patch.object(m, "_collection_roots", return_value=[]):
+                        m._check_elements_dir({"elements_dir": given}, [self.root])
+            self.assertFalse(m._other_share(share + "a.qet", ["//SERVER/share/projects"]))
+            self.assertTrue(m._other_share(share + "a.qet", ["//server/other"]))
+            # the name it was set up with, when Windows knows it by another
+            for typed in (share + "projects", "\\\\?\\UNC\\server\\share"):
+                with mock.patch.dict(os.environ, {"QET_MCP_WORKSPACE": typed}):
+                    self.assertFalse(m._other_share(share + "a.qet", ["//fs01/projects$"]))
+            self.assertFalse(m._other_share("C:\\a.qet", []))
+            self.assertFalse(m._other_share("\\\\?\\C:\\a.qet", []))     # a long path, here
+
+    def test_no_folder_is_made_outside_on_the_way_to_the_output(self):
+        way = self.outside / "made" / ".." / ".." / "workspace" / "sub" / "a.elmt"
+        args = {"output": str(way)}
+        m.enforce_path_policy("qet_element_build", args)
+        Path(args["output"]).parent.mkdir(parents=True)
+        self.assertFalse((self.outside / "made").exists())
+        self.assertTrue((self.root / "sub").is_dir())
+        # live mode wants an absolute path, and says so itself
+        os.environ["QET_MCP_WORKSPACE"] = os.getcwd()
+        args = {"path": "x/../no-such-project.qet"}
+        m.enforce_path_policy("qet_live_new_project", args)
+        self.assertEqual(args["path"], "x/../no-such-project.qet")
+
+    def test_a_space_after_the_dots_is_refused_too(self):
+        """Windows drops it from some names"""
+        with mock.patch.object(m, "_WINDOWS", True):
+            for given in ("made/.. /a.qet", "made\\.. \\a.qet", "made./a.qet", "a.qet "):
+                with self.subTest(given=given), self.assertRaisesRegex(ValueError, "dot or a space"):
+                    m._check_path(f"{self.root}/{given}", "output", "write", [self.root.resolve()])
+            m._check_path(f"{self.root}/made/.././a b.c/.x.qet", "output", "write", [self.root.resolve()])
+        self.assertTrue(m._climbs("made/.. /a.qet"))
+        self.assertFalse(m._climbs("/made/./a..b/.hidden/a.qet"))
+
+    def test_a_symbol_path_that_is_not_text_is_refused(self):
+        op = {"op": "add_element", "folio": 0, "path": ["common://a.elmt"], "x": 0, "y": 0}
+        with self.assertRaisesRegex(ValueError, "must be text"):
+            m.enforce_path_policy("qet_edit", {"binary": None, "operations": [op]})
+
+    def test_a_symbol_is_read_by_its_collection_name(self):
+        installed = self.outside / "elements"
+        (installed / "sub").mkdir(parents=True)
+        (installed / "sub" / "a.elmt").write_text("<definition type='element'/>")
+        with mock.patch.object(m, "default_elements_dir", return_value=installed.resolve()), \
+             mock.patch.object(m, "_user_collections", return_value={}):
+            args = {"path": "common://sub/a.elmt"}
+            m.enforce_path_policy("qet_element_info", args)
+            self.assertEqual(m.tool_element_info(args["path"])["type"], "element")
+            for name, why in (("common://../secret.qet", "outside"), ("custom://a.elmt", "knows no")):
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, why):
+                    m.enforce_path_policy("qet_element_info", {"path": name})
+            # the collection that was searched, not the one installed
+            own = self.root / "own"
+            (own / "sub").mkdir(parents=True)
+            (own / "sub" / "a.elmt").write_text("<definition type='mine'/>")
+            args = {"path": "common://sub/a.elmt", "elements_dir": str(own)}
+            m.enforce_path_policy("qet_element_info", args)
+            self.assertEqual(m.tool_element_info(args["path"])["type"], "mine")
+            with self.assertRaisesRegex(ValueError, "outside"):
+                m.enforce_path_policy("qet_element_info",
+                                      {"path": "common://a.elmt", "elements_dir": str(self.outside)})
+            if os.name == "nt":     # making a link needs rights there
+                return
+            # links of an installed collection are followed, others are not
+            store = self.outside / "store.elmt"
+            store.write_text("<definition type='linked'/>")
+            (installed / "l.elmt").symlink_to(store)
+            (own / "l.elmt").symlink_to(store)
+            args = {"path": "common://l.elmt"}
+            m.enforce_path_policy("qet_element_info", args)
+            self.assertEqual(m.tool_element_info(args["path"])["type"], "linked")
+            with self.assertRaisesRegex(ValueError, "outside"):
+                m.enforce_path_policy("qet_element_info", dict(args, path="common://l.elmt",
+                                                               elements_dir=str(own)))
 
     def test_tools_without_data_paths_are_untouched(self):
         m.enforce_path_policy("qet_diff", {})
@@ -9747,6 +9858,14 @@ class ZippedProjectWithoutBinary(unittest.TestCase):
         self.assertEqual((scan["total"], scan["non_empty"]), (2, 2))
         self.assertEqual(scan["skipped_qetz"], ["p2.qetz"])
 
+    def test_scan_counts_no_numbering_rule_as_a_wire(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "p.qet").write_text(
+                "<project><autonum><conductor cable='x'/></autonum><diagram><conductors>"
+                "<conductor cable='W1'/></conductors></diagram></project>")
+            scan = m.tool_scan(tmp)
+        self.assertEqual((scan["total"], scan["distinct_values"]), (1, [("W1", 1)]))
+
     def test_scan_reads_a_database_project(self):
         with tempfile.TemporaryDirectory() as tmp:
             m._forget_qetz_copies()
@@ -9888,7 +10007,8 @@ class TestLinksThatLeadOut(unittest.TestCase):
             ws, other = Path(d, "ws").resolve(), Path(d, "other").resolve()
             ws.mkdir()
             other.mkdir()
-            (other / "p.qet").write_text("<project><conductor cable='private'/></project>")
+            (other / "p.qet").write_text("<project><conductors><conductor cable='private'/>"
+                                          "</conductors></project>")
             (other / "s.elmt").write_text("<definition><names><name lang='en'>Hidden</name>"
                                           "</names></definition>")
             (ws / "p.qet").symlink_to(other / "p.qet")

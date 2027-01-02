@@ -112,6 +112,15 @@ constexpr int kModernTtlMs = 3600000; // the tools never change while it runs
 
 constexpr int kStartTimeoutMs = 30000;
 
+/// True if @p path, below some folder, has a step up in it, or a name like
+/// ".. ": Windows drops dots and spaces at the end of some names.
+bool climbs(const QString &path)
+{
+	static const QRegularExpression upward(
+			QStringLiteral("(^|[/\\\\])(?!\\.?([/\\\\]|$))[ .]+([/\\\\]|$)"));
+	return path.contains(upward);
+}
+
 struct PathArguments {
 		QStringList read, write;
 };
@@ -559,9 +568,8 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		}
 		// QElectroTech takes the name out wherever it is
 		const QString rest = QString(symbol).remove(match.captured());
-		static const QRegularExpression separator(QStringLiteral("[/\\\\]"));
 		const QString folder = arguments["elements_dir"].toString();
-		if (rest.split(separator).contains(QLatin1String("..")) ||
+		if (climbs(rest) ||
 				(match.captured(1) == QLatin1String("common") &&
 						!folder.isEmpty() &&
 						!McpWorkspace::isWithin(
@@ -581,13 +589,14 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 			Json operation = operations[i].toObject();
 			for (const char *key : {"path", "file"}) {
 				const QJsonValue named = operation.value(QLatin1String(key));
-				// A symbol of another kind is refused with the operation
-				if (named.isUndefined() || (key[0] == 'p' && !named.isString()))
-					continue;
+				if (named.isUndefined()) continue;
 				const QString given = named.toString();
 				const QString argument = QStringLiteral("operations[%1].%2")
 												 .arg(i)
 												 .arg(QLatin1String(key));
+				if (key[0] == 'p' && !named.isString())
+					throw Failure{
+							QStringLiteral("'%1' must be text").arg(argument)};
 				// What an earlier operation gave is not known yet
 				if (!unlimited && given.startsWith(QLatin1Char('$')))
 					throw Failure{QStringLiteral(
@@ -602,14 +611,19 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		if (arguments.contains("operations"))
 			arguments["operations"] = operations;
 	}
+	const bool symbol_info = name == QLatin1String("qet_element_info");
+	bool followed = false; // a symbol of an installed collection
+	if (symbol_info && arguments.contains("path"))
+		arguments["path"] = collectionFile(arguments["path"].toString(),
+				arguments["elements_dir"].toString(), followed);
 	for (const QString &argument : paths.read)
-		if (arguments.contains(argument))
-			arguments[argument] =
-					check(argument, arguments[argument].toString(),
-							// it reads symbols, not projects
-							name == QLatin1String("qet_element_search")
-									? collections
-									: QStringList());
+		if (arguments.contains(argument) && !followed)
+			arguments[argument] = check(argument,
+					arguments[argument].toString(),
+					// it reads symbols, not projects
+					symbol_info || name == QLatin1String("qet_element_search")
+							? collections
+							: QStringList());
 	for (const QString &argument : paths.write) {
 		if (!arguments.contains(argument)) continue;
 		const QString path = check(argument, arguments[argument].toString());
@@ -751,6 +765,39 @@ QStringList McpServer::collectionRoots() const
 	if (!m_options.collection.isEmpty() && !installed.isEmpty())
 		roots << installed;
 	return roots;
+}
+
+/**
+	@brief The file of a symbol named as qet_element_search names it
+	("common://..."); any other path as it is.
+	@param elements_dir what common:// stands for, if not the installed one
+	@param installed set if the file is in an installed collection: its links
+	are followed, as the search does
+*/
+QString McpServer::collectionFile(
+		const QString &name, const QString &elements_dir, bool &installed) const
+{
+	static const QRegularExpression scheme(
+			QStringLiteral("^(common|company|custom)://"));
+	const QRegularExpressionMatch match = scheme.match(name);
+	if (!match.hasMatch()) return name;
+	const QString folder = collections(
+			elements_dir.isEmpty() ? m_options.collection : elements_dir)
+								   .value(match.captured(1));
+	if (folder.isEmpty())
+		throw Failure{
+				QStringLiteral("this server knows no %1:// collection: %2")
+						.arg(match.captured(1), name) +
+				(match.captured(1) == QLatin1String("common")
+								? QStringLiteral(". Give the directory you "
+												 "searched as "
+												 "\"elements_dir\".")
+								: QString())};
+	const QString rest = name.mid(match.capturedLength());
+	installed = !climbs(rest) &&
+				McpWorkspace::isWithin(
+						McpWorkspace::resolve(folder), collectionRoots());
+	return folder + '/' + rest;
 }
 
 /// The settings a started QElectroTech is given: where the collections are

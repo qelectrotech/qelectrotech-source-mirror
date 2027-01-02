@@ -114,6 +114,8 @@ class McpServer
 		/// Folder of each element collection, by scheme
 		using Collections = QMap<QString, QString>;
 		QStringList collectionRoots() const;
+		QString collectionFile(const QString &name, const QString &elements_dir,
+				bool &installed) const;
 		static Collections collections(const QString &elements_dir);
 		static bool prepareHome(
 				const QString &home, const Collections &folders);

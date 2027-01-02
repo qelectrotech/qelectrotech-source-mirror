@@ -126,8 +126,7 @@ It has the same tools, with the same names, arguments and answers. One of them,
 *File > Import > Import FluidSIM circuit* runs.
 
 The same limits apply (`QET_MCP_WORKSPACE`, `QET_ENABLE_SCRIPTING`, see below).
-Started in the root of a disk, as some assistants do, it allows no folder until
-`QET_MCP_WORKSPACE` names one. It always runs the QElectroTech it is part of, so
+It always runs the QElectroTech it is part of, so
 `QET_BINARY` and `QET_MCP_BINARIES` have no effect. Its element collection is
 the one QElectroTech uses, including a folder of your own chosen in the
 settings; after changing that folder, restart the server. A project or file
@@ -290,7 +289,7 @@ So **data paths are confined to a workspace**:
 | | |
 |---|---|
 | `QET_MCP_WORKSPACE` | the directories tool calls may read and write, separated by `:` (`;` on Windows) |
-| unset | the directory the server was started in |
+| unset | the directory the server was started in; no folder if that is the root of a disk, where some assistants start it |
 | `QET_MCP_ALLOW_ANY_PATH=1` | turns the check off entirely |
 
 Set the workspace to the folder your drawings live in. A path outside it is

@@ -143,10 +143,14 @@ class tst_mcpprogram : public QObject
 
 		void notAProject()
 		{
-			QFile f(m_dir.path() + "/broken.qet");
-			QVERIFY(f.open(QIODevice::WriteOnly));
-			f.write("<project");
-			f.close();
+			for (const char *name : {"/broken.qet", "/odd%2b.qet"}) {
+				QFile f(m_dir.path() + name);
+				QVERIFY(f.open(QIODevice::WriteOnly));
+				f.write("<project");
+			}
+			QVERIFY(call("qet_query", {{"project", "odd%2b.qet"}})["stderr"]
+							.toString()
+							.contains("odd%2b.qet (state "));
 			const QJsonObject a =
 					call("qet_query", {{"project", "broken.qet"}});
 			QCOMPARE(a["ok"].toBool(true), false);
@@ -156,6 +160,28 @@ class tst_mcpprogram : public QObject
 			QCOMPARE(c["ok"].toBool(true), false);
 			QVERIFY(c["stderr"].toString().contains("Failed to open project"));
 			QVERIFY(call("qet_query", {{"project", "a.qet"}})["ok"].toBool());
+		}
+
+		/// A project that cannot be opened takes the place of no other
+		void brokenLeavesOthersOpen()
+		{
+			auto query = [this](const QString &project) {
+				return call("qet_query",
+						{{"project", project}, {"sql", "SELECT 1"}});
+			};
+			QString first;
+			for (const char *name : {"k1", "k2", "k3"}) {
+				// Big enough that its times differ when it is opened again
+				QVERIFY(QFile::copy(QET_SOURCE "/examples/industrial.qet",
+						m_dir.path() + "/" + name + ".qet"));
+				const QJsonObject a = query(QString(name) + ".qet");
+				QVERIFY(a["ok"].toBool());
+				if (first.isEmpty()) first = a["stderr"].toString();
+			}
+			QVERIFY(first.contains("seconds"));
+			QCOMPARE(query("broken.qet")["ok"].toBool(true), false);
+			// The times are of when it was opened: the same, so not again
+			QCOMPARE(query("k1.qet")["stderr"].toString(), first);
 		}
 
 		void exportProject()
@@ -186,6 +212,9 @@ class tst_mcpprogram : public QObject
 			const QJsonObject text{{"op", "add_text"}, {"folio", 1},
 					{"text", "Note é \u2028 \"'"}, {"x", 100}, {"y", 100},
 					{"id", "t"}};
+			// Into a folder that is not there yet
+			a = edit("made/here/more.qet", {text});
+			QVERIFY2(a["ok"].toBool(), qPrintable(a["hint"].toString()));
 			a = edit("drawn.qet",
 					{text,
 							QJsonObject{{"op", "rotate_text"}, {"folio", 1},
