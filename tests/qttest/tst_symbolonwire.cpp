@@ -894,9 +894,9 @@ private slots:
 			draw(left->terminals().at(1), right->terminals().at(0));
 			QCOMPARE(count, 1);
 			QCOMPARE(five->properties().text, QStringLiteral("5"));
-				//The window showed 5 and W1 for the cut on the right
-			if (!two)
-				QCOMPARE(text(right->terminals().at(0)), QStringLiteral("W1"));
+				//The window showed W1 for the piece on the right, beside 5,
+				//or beside 7 when there are two
+			QCOMPARE(text(right->terminals().at(0)), QStringLiteral("W1"));
 			if (seven)
 				QCOMPARE(seven->properties().text, QStringLiteral("7"));
 			QSet<QString> texts {text(left->terminals().at(1)),

@@ -884,7 +884,14 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 		shown_first = part_of.value(sides.first.wire);
 		shown_second = part_of.value(sides.second.wire);
 	}
-	for (int source = 0; source < parts.size(); ++source)
+		//The circuit of that cut comes first, and the sides the question
+		//showed first in it: they get the next numbers, as it said
+	QList<int> sources;
+	for (int i = 0; i < parts.size(); ++i)
+		sources << i;
+	if (shown_first >= 0)
+		sources.move(parts.at(shown_first).source, 0);
+	for (int source : std::as_const(sources))
 	{
 		QList<int> same;
 		for (int i = 0; i < parts.size(); ++i)
@@ -903,8 +910,6 @@ bool drawThroughSymbols(Conductor *wire, Diagram *diagram)
 		else if (asked)
 			keeps = numbers == Numbers::BothNew
 				? -1 : second ? shown_second : shown_first;
-			//The next numbers go to the sides the question showed first,
-			//as it said
 		for (int i : {shown_second, shown_first})
 			if (same.removeOne(i))
 				same.prepend(i);
