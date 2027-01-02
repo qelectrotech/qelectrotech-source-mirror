@@ -219,6 +219,37 @@ class tst_terminallabelstrip : public QObject
 			QCOMPARE(strips(d.project).last(), QStringLiteral("X2| X2:9 X2:10 X2:11"));
 		}
 
+			/// The sign before some of the labels does not put 10 before 9
+		void theSignDoesNotCount_data()
+		{
+			QTest::addColumn<bool>("strip_is_there");
+			QTest::newRow("new strip") << false;
+			QTest::newRow("strip which is there") << true;
+		}
+		void theSignDoesNotCount()
+		{
+			QFETCH(bool, strip_is_there);
+			QetSettings::setTerminalsJoinStripOfLabel(true);
+			const auto off = qScopeGuard([]() {
+				QetSettings::setTerminalsJoinStripOfLabel(false);});
+			Drawing d;
+			if (strip_is_there)
+				d.project.newTerminalStrip(QString(), QString(), QStringLiteral("X2"));
+			QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
+			const QStringList labels{"-X2:10", "X2:9", "-X2:11"};
+			for (int i = 0 ; i < 3 ; ++i) {
+				const DiagramContext before = d.terminals.at(i)->elementInformations();
+				DiagramContext after = before;
+				after.addValue(QStringLiteral("label"), labels.at(i));
+				changes.insert(d.terminals.at(i), qMakePair(before, after));
+			}
+			d.project.undoStack()->push(new ChangeElementInformationCommand(changes));
+			QCOMPARE(strips(d.project), QStringList({QStringLiteral("X1|"),
+							QStringLiteral("X2| X2:9 -X2:10 -X2:11")}));
+			d.project.undoStack()->undo();
+			QCOMPARE(strips(d.project).first(), m_x1);
+		}
+
 			/// The properties panel changes the label at every letter
 		void typedLetterByLetter()
 		{

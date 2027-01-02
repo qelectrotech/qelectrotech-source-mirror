@@ -216,8 +216,9 @@ namespace
 			//The order they come in at the end of a strip
 		std::sort(elements_.begin(), elements_.end(),
 				  [](TerminalElement *a_, TerminalElement *b_) {
-			const auto label_a_ = a_->realTerminal()->label();
-			const auto label_b_ = b_->realTerminal()->label();
+				//"-X1:10" comes after "X1:9"
+			const auto label_a_ = withoutSign(a_->realTerminal()->label(), QLatin1Char('-'));
+			const auto label_b_ = withoutSign(b_->realTerminal()->label(), QLatin1Char('-'));
 			if (QETUtils::naturalLessThan(label_a_, label_b_)) return true;
 			if (QETUtils::naturalLessThan(label_b_, label_a_)) return false;
 			return a_->uuid() < b_->uuid();
@@ -229,6 +230,9 @@ namespace
 			//The empty strips chosen so far, each for the place of the first
 			//terminal to go in it
 		QHash<TerminalStrip *, QString> chosen_;
+			//The names of the strips made so far at each place: -X1 is the
+			//strip of X1:4 here too, as it is once the strip is there
+		QHash<QStringList, QStringList> made_;
 		for (auto element_ : std::as_const(elements_))
 		{
 			const auto real_ = element_->realTerminal();
@@ -269,7 +273,16 @@ namespace
 				continue;
 			}
 			if (!strip_) {
-				strip_ = command_->madeStrip(plant_, location_, name_, here_);
+				QStringList &names_ = made_[{plant_, location_, here_}];
+				auto known_ = std::find_if(names_.cbegin(), names_.cend(),
+						[&name_](const QString &made_name_) {
+					return isStripOfName(made_name_, name_);
+				});
+				if (known_ == names_.cend()) {
+					names_ << name_;
+					known_ = std::prev(names_.cend());
+				}
+				strip_ = command_->madeStrip(plant_, location_, *known_, here_);
 			}
 			else if (strip_->realTerminals().isEmpty() && !chosen_.contains(strip_)) {
 				chosen_.insert(strip_, here_);
