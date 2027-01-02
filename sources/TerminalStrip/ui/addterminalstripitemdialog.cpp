@@ -218,6 +218,12 @@ Diagram *AddTerminalStripItemDialog::addSheet(const PlanRow &row) const
 	auto sheet_{newSheet()};
 	auto &title_block_{sheet_.title_block};
 	const auto values_{titleValues(row)};
+		//A group typed for these sheets comes before the one of the folio
+		//they follow, also where this plan leaves its variable empty
+	const bool own_group_{!title_block_.folio_group.isEmpty()
+						  || !title_block_.folio_subgroup.isEmpty()};
+	const bool own_higher_{!title_block_.higher_plant.isEmpty()
+						   || !title_block_.higher_location.isEmpty()};
 	for (QString *text_ : {&title_block_.title, &title_block_.author,
 						   &title_block_.filename, &title_block_.plant,
 						   &title_block_.locmach, &title_block_.folio_group,
@@ -238,20 +244,16 @@ Diagram *AddTerminalStripItemDialog::addSheet(const PlanRow &row) const
 										  title_block_.context.keyMustShow(key_));
 		}
 	}
-		//A group typed for these sheets comes before the one of the folio
-		//they follow
 	if (QetSettings::newFolioTakesPreviousGroup()
 		&& !project_->diagrams().isEmpty())
 	{
 		const auto &previous_{project_->diagrams().constLast()
 							  ->border_and_titleblock};
-		if (title_block_.folio_group.isEmpty()
-			&& title_block_.folio_subgroup.isEmpty()) {
+		if (!own_group_) {
 			title_block_.folio_group = previous_.folioGroup();
 			title_block_.folio_subgroup = previous_.folioSubgroup();
 		}
-		if (title_block_.higher_plant.isEmpty()
-			&& title_block_.higher_location.isEmpty()) {
+		if (!own_higher_) {
 			title_block_.higher_plant = previous_.higherPlant();
 			title_block_.higher_location = previous_.higherLocation();
 		}
@@ -572,8 +574,11 @@ void AddTerminalStripItemDialog::updatePlacedStates()
 					row_.placed = true;
 				}
 			} else if (row_.strip && !strip_uuid.isNull() && row_.strip->uuid() == strip_uuid) {
-				const qint64 row_end_{row_.count < 0 ? std::numeric_limits<qint64>::max()
-													 : row_.first + row_.count};
+					//A plan of terminals the strip has no more draws
+					//none of it; a strip without any is placed as it is
+				const qint64 row_end_{row_.count < 0
+						? qMax(1, int(row_.strip->physicalTerminalCount()))
+						: row_.first + row_.count};
 				const qint64 item_end_{count < 0 ? std::numeric_limits<qint64>::max()
 												 : first + count};
 				if (first < row_end_ && row_.first < item_end_) {
