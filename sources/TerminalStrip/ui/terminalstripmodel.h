@@ -27,6 +27,7 @@
 
 #include <TerminalStrip/terminalstrip.h>
 #include "modelTerminalData.h"
+#include <utils/qetsettings.h>
 
 //Code to use QColor as key for QHash
 inline size_t qHash(const QColor &key, size_t seed = 0) {
@@ -70,6 +71,9 @@ class TerminalStripModel : public QAbstractTableModel
 			Separator = 20,
 			EndStop = 21,
 			ClampingPoints = 22,
+				///Last, only there with
+				///QetSettings::stripTerminalsGivenPart()
+			PartNumber = 23,
 			Invalid = 99
 		};
 
@@ -95,6 +99,7 @@ class TerminalStripModel : public QAbstractTableModel
 		virtual QVariant headerData (int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 		virtual Qt::ItemFlags flags (const QModelIndex &index) const override;
 		QVector<modelRealTerminalData> modifiedmodelRealTerminalData() const;
+		void reloadPartNumbers();
 
 		QVector<modelPhysicalTerminalData> modelPhysicalTerminalDataForIndex(QModelIndexList index_list) const;
 		QVector<modelRealTerminalData> modelRealTerminalDataForIndex(QModelIndexList index_list) const;
@@ -130,6 +135,7 @@ class TerminalStripModel : public QAbstractTableModel
 			//Modified cells of each real terminal (spare terminals have no element)
 		QHash<const RealTerminal *, QVector<bool>> m_modified_cell;
 		QVector<modelPhysicalTerminalData> m_physical_data;
+		const bool m_part_column = QetSettings::stripTerminalsGivenPart();
 			//One RowPlace by row, filled with m_physical_data (see fillPhysicalTerminalData)
 		QVector<RowPlace> m_row_index;
 			//Number of rows held in m_row_index, so rowCount() needs no walk

@@ -25,6 +25,7 @@ class Diagram;
 class Element;
 class Terminal;
 class Conductor;
+class QPointF;
 class QUndoCommand;
 
 /**
@@ -36,6 +37,15 @@ struct BrokenConductor
 	Conductor *side_1 = nullptr;
 	Conductor *side_2 = nullptr;
 };
+
+/**
+	@brief wirePassesBoth
+	@param wire
+	@param p1 , @param p2 two points of the folio
+	@return true if one straight stretch of @a wire goes over both, as
+	near as autoBreakConductors() asks for
+*/
+bool wirePassesBoth(const Conductor *wire, const QPointF &p1, const QPointF &p2);
 
 /**
 	@brief autoBreakConductors
@@ -66,6 +76,17 @@ QSet<Terminal *> autoBreakConductors(
 	QList<Conductor *> &conductors_handled,
 	QSet<Terminal *> &used_terminals,
 	QList<BrokenConductor> *broken = nullptr);
+
+/**
+	@brief drawThroughSymbols
+	With QetSettings::drawnWireCutBySymbols(): where @a wire, just drawn
+	and not on its folio yet, runs straight over two terminals of a symbol
+	that have no wire yet, make wires from symbol to symbol in its place,
+	in one undo step. A symbol parts the potential unless it is a terminal
+	block: each side takes the number of the wires it is joined to.
+	@return true if it did, @a wire is deleted then
+*/
+bool drawThroughSymbols(Conductor *wire, Diagram *diagram);
 
 /**
 	@brief numberBrokenConductors

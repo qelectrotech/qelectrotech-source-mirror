@@ -821,6 +821,11 @@ qet_add_app_test(tst_terminallabelstrip tst_terminallabelstrip.cpp)
 qet_add_app_test(tst_copiedids tst_copiedids.cpp)
 # Devices numbered again by their labels, with no numbering scheme.
 qet_add_app_test(tst_devicerenumber tst_devicerenumber.cpp)
+# A symbol placed on a wire turns to it, and a wire drawn over a symbol is
+# cut by it, each with its setting.
+qet_add_app_test(tst_symbolonwire tst_symbolonwire.cpp)
+# What the terminal block manager offers with its own settings.
+qet_add_app_test(tst_stripwindow tst_stripwindow.cpp)
 # An ID typed with a reserved sign is refused, with the setting.
 qet_add_app_test(tst_reservedsigns tst_reservedsigns.cpp)
 # A folio deleted from the project takes its terminals out of their strips.

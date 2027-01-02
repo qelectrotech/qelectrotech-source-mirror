@@ -29,6 +29,7 @@
 #include <qetgraphicsitem/element.h>
 #include "conductortextitem.h"
 #include <wiringrules.h>
+#include <autobreakconductor.h>
 #include <autoconnect.h>
 #include <qetgraphicsitem/terminalelement.h>
 #include <TerminalStrip/terminalstrip.h>
@@ -809,6 +810,8 @@ void Terminal::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 
 	//Create conductor
 	Conductor *new_conductor = new Conductor(this, other_terminal);
+	if (drawThroughSymbols(new_conductor, diagram()))
+		return;
 
 	//Get all conductors at the same potential of new conductors
 	QSet <Conductor *> conductors_list = new_conductor->relatedPotentialConductors();

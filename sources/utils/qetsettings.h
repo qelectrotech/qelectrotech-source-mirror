@@ -120,6 +120,26 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether the list of the terminal block manager can be narrowed
+		// by plant, location and name. Off by default.
+	bool stripListFiltered();
+	void setStripListFiltered(bool filter);
+		// Whether the terminal block manager shows the part number of
+		// the terminals and gives one to those selected. Off by default.
+	bool stripTerminalsGivenPart();
+	void setStripTerminalsGivenPart(bool give);
+		// Whether the terminal block manager has buttons that move the
+		// selected terminals within their strip. Off by default.
+	bool stripTerminalsMovedByHand();
+	void setStripTerminalsMovedByHand(bool move);
+		// Whether a wire drawn by hand over a symbol without wires is cut by
+		// it, as one a symbol is placed on. Off by default.
+	bool drawnWireCutBySymbols();
+	void setDrawnWireCutBySymbols(bool cut);
+		// Whether a symbol being placed turns by itself where that puts its
+		// terminals on the wire under it. Off by default.
+	bool symbolTurnsToWire();
+	void setSymbolTurnsToWire(bool turn);
 		// Whether numbering the wires anew by a pattern also takes those
 		// numbered from 1 up to the first number chosen. Off by default.
 	bool renumberWiresBelowFirst();

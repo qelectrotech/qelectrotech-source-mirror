@@ -44,6 +44,14 @@ class SortTerminalStripCommand : public QUndoCommand
 		 * @param parent
 		 */
 		SortTerminalStripCommand(TerminalStrip *strip, QUndoCommand *parent = nullptr);
+		/**
+		 * @param strip : the terminal block to order
+		 * @param order : its terminals, in the order chosen by hand
+		 * @param parent
+		 */
+		SortTerminalStripCommand(TerminalStrip *strip,
+								 const QVector<QSharedPointer<PhysicalTerminal>> &order,
+								 QUndoCommand *parent = nullptr);
 
 		void undo() override;
 		void redo() override;

@@ -1109,6 +1109,56 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_symbol_turns_cb">
+            <property name="text">
+             <string>Turn a symbol to the wire it is placed on</string>
+            </property>
+            <property name="toolTip">
+             <string>While a symbol is placed: on a wire its terminals cannot reach as it stands, it turns by itself, as the Space key does, and turns back off the wire. Space on the wire turns it by hand. Only on a wire the project cuts or connects by itself. Unchecked, only Space turns it.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_drawn_wire_cut_cb">
+            <property name="text">
+             <string>Connect a symbol when a wire is drawn over it</string>
+            </property>
+            <property name="toolTip">
+             <string>A wire drawn straight over two terminals of a symbol is cut there and goes to both, as when the symbol is placed on the wire. Only in a project which cuts wires by itself, and only a symbol whose two terminals have no wire yet. Unchecked, the wire runs past the symbol.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_move_cb">
+            <property name="text">
+             <string>Move the terminals of a strip by hand in the terminal block manager</string>
+            </property>
+            <property name="toolTip">
+             <string>Move up, Move down and Move after... for the selected terminals. The order is kept with the project and followed by the terminal plan; Automatic position sorts the strip again.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_part_cb">
+            <property name="text">
+             <string>Give the terminals of a strip their part number in the terminal block manager</string>
+            </property>
+            <property name="toolTip">
+             <string>A part number column in the table, and a button that gives one part of the parts lists to every selected terminal at once.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_filter_cb">
+            <property name="text">
+             <string>Filter the terminal blocks of the terminal block manager by plant, location and name</string>
+            </property>
+            <property name="toolTip">
+             <string>Three fields above the list of terminal blocks: only those that match are listed. * stands for any text.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3069,6 +3119,11 @@
   <tabstop>m_ask_label_in_use_cb</tabstop>
   <tabstop>m_refuse_signs_cb</tabstop>
   <tabstop>m_wires_below_first_cb</tabstop>
+  <tabstop>m_symbol_turns_cb</tabstop>
+  <tabstop>m_drawn_wire_cut_cb</tabstop>
+  <tabstop>m_strip_move_cb</tabstop>
+  <tabstop>m_strip_part_cb</tabstop>
+  <tabstop>m_strip_filter_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

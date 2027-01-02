@@ -22,6 +22,7 @@
 #include "diagrameventinterface.h"
 #include "../materiallist/materiallist.h"
 
+#include <optional>
 #include <QPointF>
 
 #include <functional>
@@ -76,6 +77,9 @@ class DiagramEventAddElement : public DiagramEventInterface
 		void endDrag();
 		void addElements(const QList<QPointF> &positions);
 		void push(QUndoCommand *undo_object, const QList<Element *> &added);
+		qreal turned(qreal rotation) const;
+		bool fitsWire(qreal rotation) const;
+		void turnToWire();
 
 	private:
 		ElementsLocation m_location;
@@ -84,6 +88,14 @@ class DiagramEventAddElement : public DiagramEventInterface
 		QPointer<QStatusBar> m_status_bar;
 		std::function<void(Element *, QUndoCommand *)> m_placed;
 		MaterialRecord m_part;
+
+			/// Turned by turnToWire(), from the rotation the user chose
+		bool m_turned = false;
+		qreal m_chosen_rotation = 0;
+			///The one the symbol had turned to where the drag starts
+		std::optional<qreal> m_drag_turned;
+			/// Space was pressed on this wire: the symbol stays as it is
+		bool m_keep_rotation = false;
 
 			/// Placing along a drag
 		bool m_pressed = false,

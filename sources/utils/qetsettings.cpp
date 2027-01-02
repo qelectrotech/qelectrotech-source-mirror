@@ -395,6 +395,66 @@ namespace QetSettings
 		settings.setValue("diagrameditor/wires_below_first_number", renumber);
 	}
 
+	bool symbolTurnsToWire()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/symbol_turns_to_wire", false).toBool();
+	}
+
+	void setSymbolTurnsToWire(bool turn)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/symbol_turns_to_wire", turn);
+	}
+
+	bool drawnWireCutBySymbols()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/drawn_wire_cut_by_symbols", false).toBool();
+	}
+
+	void setDrawnWireCutBySymbols(bool cut)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/drawn_wire_cut_by_symbols", cut);
+	}
+
+	bool stripTerminalsMovedByHand()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_terminals_moved_by_hand", false).toBool();
+	}
+
+	void setStripTerminalsMovedByHand(bool move)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_terminals_moved_by_hand", move);
+	}
+
+	bool stripTerminalsGivenPart()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_terminals_given_part", false).toBool();
+	}
+
+	void setStripTerminalsGivenPart(bool give)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_terminals_given_part", give);
+	}
+
+	bool stripListFiltered()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_list_filtered", false).toBool();
+	}
+
+	void setStripListFiltered(bool filter)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_list_filtered", filter);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

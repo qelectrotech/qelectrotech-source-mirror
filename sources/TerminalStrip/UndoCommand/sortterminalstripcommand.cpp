@@ -37,6 +37,18 @@ SortTerminalStripCommand::SortTerminalStripCommand(TerminalStrip *strip, QUndoCo
 	sort();
 }
 
+SortTerminalStripCommand::SortTerminalStripCommand(
+		TerminalStrip *strip,
+		const QVector<QSharedPointer<PhysicalTerminal>> &order,
+		QUndoCommand *parent) :
+	QUndoCommand(parent),
+	m_strip(strip),
+	m_old_order(strip->physicalTerminal()),
+	m_new_order(order)
+{
+	setText(QObject::tr("Move terminals in %1").arg(strip->name()));
+}
+
 		//The sorting orders the terminals of its block and nothing
 		//else: the bridges of the drawing are brought in by the button
 		//of their own, wherever they are wanted

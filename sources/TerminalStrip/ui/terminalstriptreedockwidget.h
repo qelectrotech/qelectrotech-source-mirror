@@ -27,6 +27,7 @@
 #include <functional>
 
 class QETProject;
+class QLineEdit;
 class QTreeWidgetItem;
 class TerminalStrip;
 class RealTerminal;
@@ -79,7 +80,12 @@ class TerminalStripTreeDockWidget : public QDockWidget
 
 	private:
 		void buildTree();
+		void applyFilter();
 		QString itemKey(const QTreeWidgetItem *item) const;
+		QSet<QString> expandedItems() const;
+		void expandOnly(const QSet<QString> &items);
+		void followSettings();
+		bool isFiltering() const;
 		QTreeWidgetItem* addTerminalStrip(TerminalStrip *terminal_strip);
 		void addFreeTerminal();
 		void setCurrentStrip(TerminalStrip *strip);
@@ -95,6 +101,14 @@ class TerminalStripTreeDockWidget : public QDockWidget
 			//before the first one, which unfolds everything
 		QSet<QString> m_expanded;
 		bool m_built_once = false;
+			///What the strips listed must match
+			///(QetSettings::stripListFiltered()), nullptr without it
+		QLineEdit *m_plant_filter = nullptr;
+		QLineEdit *m_location_filter = nullptr;
+		QLineEdit *m_name_filter = nullptr;
+			///What was unfolded before something was typed in them
+		QSet<QString> m_unfolded_before;
+		bool m_was_filtering = false;
 
         QHash<QTreeWidgetItem *, QPointer<TerminalStrip>> m_item_strip_H;
 		QHash<QUuid, QSharedPointer<RealTerminal>> m_uuid_terminal_H;
