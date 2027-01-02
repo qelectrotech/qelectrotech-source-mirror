@@ -2099,6 +2099,79 @@ class tst_terminalstripbreak : public QObject
 				 qPrintable(QString::number(drawn_)));
 	}
 
+		//The list of the cables has fewer lines under a wider part, which
+		//can fit where a small one does not
+	void aWidePartWithFewerLinesIsFound()
+	{
+		struct Real : TerminalStripDrawer::AbstractRealTerminalInterface
+		{
+			QUuid uuid;
+			QString details;
+			QString label() const override {return QStringLiteral("1");}
+			bool isBridged() const override {return false;}
+			TerminalStripDrawer::AbstractBridgeInterface *bridge() const override
+			{return nullptr;}
+			QString xref() const override {return QString();}
+			QString cable() const override {return QStringLiteral("W1");}
+			QVector<TerminalStripDrawer::CableConnection>
+			cableConnections() const override
+			{return {{uuid, "W1", "1"}};}
+			QStringList cableDetails(const QUuid &) const override
+			{return {details};}
+		};
+		struct Block : TerminalStripDrawer::AbstractPhysicalTerminalInterface
+		{
+			QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface> real;
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface>>
+			realTerminals() const override {return {real};}
+		};
+		struct Strip : TerminalStripDrawer::AbstractTerminalStripInterface
+		{
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>> blocks;
+			QString installation() const override {return QString();}
+			QString location() const override {return QString();}
+			QString name() const override {return QStringLiteral("X1");}
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>>
+			physicalTerminal() const override {return blocks;}
+		};
+			//A cable of 26 terminals with a long text, then 18 with a
+			//line each
+		const QUuid long_cable_{QUuid::createUuid()};
+		auto strip_ = QSharedPointer<Strip>::create();
+		for (int i = 0 ; i < 44 ; ++i) {
+			auto real_ = QSharedPointer<Real>::create();
+			real_->uuid = i < 26 ? long_cable_ : QUuid::createUuid();
+			real_->details = QStringLiteral("MMM ").repeated(i < 26 ? 400 : 1);
+			auto block_ = QSharedPointer<Block>::create();
+			block_->real = real_;
+			strip_->blocks << block_;
+		}
+		QETProject project;
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		const auto height_ = [&](int first, int count) {
+			return TerminalStripDrawer::TerminalStripDrawer(
+				QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+					strip_, first, count), pattern_).boundingRect().height();
+		};
+		QetSettings::setStripCableDetailsShown(true);
+		const qreal room_ = qMax(height_(0, 26), height_(26, 18)) + 1;
+		const qreal few_ = height_(0, 5);
+		const qreal whole_ = height_(0, 44);
+		const auto parts_ = TerminalStripDrawer::calculateSections(
+				strip_, pattern_,
+				TerminalStripLayoutPattern::DrawStyle::Schematic, 0, room_);
+		qreal highest_ = 0;
+		for (const auto &part_ : parts_) {
+			highest_ = qMax(highest_, height_(part_.first, part_.count));
+		}
+		QetSettings::setStripCableDetailsShown(false);
+		QVERIFY2(few_ > room_ && whole_ > room_, qPrintable(
+				QStringLiteral("%1 %2 %3").arg(few_).arg(whole_).arg(room_)));
+		QVERIFY(parts_.size() > 1);
+		QVERIFY(highest_ <= room_);
+	}
+
 		//A plan of terminals the strip has no more says nothing about
 		//the ones it has
 	void aPlanPastTheEndOfTheStripPlacesNothing()
@@ -2112,6 +2185,16 @@ class tst_terminalstripbreak : public QObject
 		AddTerminalStripItemDialog dialog(folio_);
 		QCOMPARE(textsOfColumn(tableOf(dialog), 2),
 				 QStringList{QStringLiteral("no")});
+
+			//A strip without terminals is placed as it is
+		project.newTerminalStrip(QString(), QString(), QStringLiteral("X2"));
+		const auto placed_ = [&] {
+			AddTerminalStripItemDialog other_(folio_);
+			return textsOfColumn(tableOf(other_), 2).last();
+		};
+		QCOMPARE(placed_(), QStringLiteral("no"));
+		folio_->addItem(new TerminalStripItem(project.terminalStrip().last()));
+		QCOMPARE(placed_(), QStringLiteral("yes"));
 	}
 
 		//A title block which stands at the right inside the drawing area

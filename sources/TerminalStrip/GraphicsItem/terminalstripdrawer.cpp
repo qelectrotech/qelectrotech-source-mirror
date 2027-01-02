@@ -3323,17 +3323,30 @@ static int countForHeight(const QSharedPointer<AbstractTerminalStripInterface> &
 	constexpr int few_terminals{5};
 	const int third_{qMax(1, (count + 2) / 3)};
 	const int least_{qMin(third_, few_terminals)};
-	if (!fits_(first, least_)) {
-		return count;
-	}
-		//More terminals are not lower: halving finds the most which fit
-		//in a few tries, where trying each number takes seconds for a
-		//strip of some hundred terminals
 	int most_{least_};
-	for (int past_{count - third_ + 1} ; past_ - most_ > 1 ;)
+	if (fits_(first, least_))
 	{
-		const int size_{most_ + (past_ - most_) / 2};
-		(fits_(first, size_) ? most_ : past_) = size_;
+			//More terminals are seldom lower: halving finds the most
+			//which fit in a few tries, where trying each number takes
+			//seconds for a strip of some hundred terminals
+		for (int past_{count - third_ + 1} ; past_ - most_ > 1 ;)
+		{
+			const int size_{most_ + (past_ - most_) / 2};
+			(fits_(first, size_) ? most_ : past_) = size_;
+		}
+	}
+	else
+	{
+			//They can be: the list of the cables has fewer lines under a
+			//wider part
+		const int step_{qMax(1, count / 64)};
+		most_ = count - third_;
+		while (most_ > least_ && !fits_(first, most_)) {
+			most_ -= step_;
+		}
+		if (most_ <= least_) {
+			return count;
+		}
 	}
 	if (most_ < third_ || !fits_(first + most_, count - most_)) {
 		return most_;
