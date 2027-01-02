@@ -6182,7 +6182,9 @@ def tool_about() -> dict:
         "server": {
             "version": SERVER_VERSION,
             "qelectrotech_binary": str(binary) if binary else None,
-            "workspace": [str(r) for r in workspace_roots()] or "any path (QET_MCP_ALLOW_ANY_PATH=1)",
+            "workspace": ([str(r) for r in workspace_roots() if r != _NO_FOLDER]
+                          if os.environ.get("QET_MCP_ALLOW_ANY_PATH") != "1"
+                          else "any path (QET_MCP_ALLOW_ANY_PATH=1)"),
             "scripting_allowed_here": os.environ.get("QET_ENABLE_SCRIPTING") == "1",
         },
         "info_file": str(assistant_info_file()),
@@ -8308,6 +8310,13 @@ _NEVER_OVERWRITE = {"qet_live_new_project", "qet_live_save_project", "qet_live_p
 
 
 
+_WINDOWS = os.name == "nt"
+
+# Stands for "no folder is allowed", as an empty list means no limit: nothing
+# is inside the null device.
+_NO_FOLDER = Path(os.devnull)
+
+
 def workspace_roots() -> list:
     """The directories tool calls may read and write.
 
@@ -8318,18 +8327,37 @@ def workspace_roots() -> list:
     equivalent to granting the client local filesystem access with this
     process's privileges; it exists so that is a deliberate, visible choice
     rather than the default.
+
+    Some assistants start their servers in "/": that is no choice of the
+    user's, and nothing is allowed then until QET_MCP_WORKSPACE is set.
     """
     if os.environ.get("QET_MCP_ALLOW_ANY_PATH") == "1":
         return []
     raw = os.environ.get("QET_MCP_WORKSPACE", "")
-    parts = [p for p in raw.split(os.pathsep) if p.strip()] or [os.getcwd()]
+    parts = [p for p in raw.split(os.pathsep) if p.strip()]
     roots = []
-    for part in parts:
+    for part in parts or [os.getcwd()]:
         try:
-            roots.append(Path(part).expanduser().resolve())
-        except OSError:
+            root = Path(part).expanduser().resolve()
+        except (OSError, RuntimeError):
             continue
-    return roots
+        if parts or root != root.parent:
+            roots.append(root)
+    return roots or [_NO_FOLDER]
+
+
+def _other_share(raw: str, allowed: list) -> bool:
+    """True if `raw`, as written, names a shared Windows folder
+    (\\\\server\\share) that none of `allowed` is in. Asked for a file there,
+    Windows would log in to that server, so it must not even be resolved."""
+    if not _WINDOWS:
+        return False
+    def share(path) -> list:
+        name = str(path).replace("\\", "/").lower()
+        return re.sub(r"^//\?/(?=[a-z]:)", "", name).split("/")[:4]
+    given = share(raw)
+    return (given[:2] == ["", ""] and len(given) > 2
+            and given not in [share(folder) for folder in allowed])
 
 
 def _within_workspace(path: Path, roots: list) -> bool:
@@ -8361,7 +8389,7 @@ def _env_paths(name: str) -> list:
         if part.strip():
             try:
                 out.append(Path(part).expanduser().resolve())
-            except OSError:
+            except (OSError, RuntimeError):
                 continue
     return out
 
@@ -8437,8 +8465,10 @@ def _check_binary(arguments: dict) -> None:
         return
     if not isinstance(raw, str):
         raise ValueError("'binary' must be a path")
-    given = Path(raw).expanduser().resolve()
     allowed = ([default] if default else []) + _env_paths("QET_MCP_BINARIES")
+    given = Path(raw)
+    if not _other_share(raw, allowed):
+        given = given.expanduser().resolve()
     if given not in allowed:
         raise ValueError(
             f"'binary' is not an allowed QElectroTech: {given}. Leave it out "
@@ -8474,8 +8504,10 @@ def _check_elements_dir(arguments: dict, roots: list) -> None:
         return
     if not isinstance(raw, str):
         raise ValueError("'elements_dir' must be a path")
-    given = Path(raw).expanduser().resolve()
     extra = _collection_roots()
+    given = Path(raw)
+    if not roots or not _other_share(raw, roots + extra):
+        given = given.expanduser().resolve()
     if roots and not _within_workspace(given, roots + extra):
         raise ValueError(
             f"'elements_dir' is outside the workspace: {given}. Leave it out "
@@ -8493,11 +8525,13 @@ def _check_path(raw, arg: str, mode: str, roots: list) -> Path:
     """
     if not isinstance(raw, str) or not raw:
         raise ValueError(f"{arg!r} must be a non-empty path")
-    resolved = Path(raw).expanduser().resolve()
+    resolved = Path(raw)
+    if not roots or not _other_share(raw, roots):
+        resolved = resolved.expanduser().resolve()
     if roots and not _within_workspace(resolved, roots):
         raise ValueError(
             f"{arg!r} is outside the workspace: {resolved}. Allowed: "
-            + os.pathsep.join(str(r) for r in roots)
+            + (os.pathsep.join(str(r) for r in roots if r != _NO_FOLDER) or "nothing yet")
             + ". Set QET_MCP_WORKSPACE to widen it, or "
               "QET_MCP_ALLOW_ANY_PATH=1 to disable this check "
               "(which grants this client local filesystem access)."

@@ -3314,6 +3314,45 @@ class PathPolicy(unittest.TestCase):
         self.assertEqual(roots, [Path(os.getcwd()).resolve()],
                          "an unset workspace must still confine, not open up")
 
+    def test_started_in_the_root_folder_allows_nothing(self):
+        """An assistant may start its servers in "/", which is no choice"""
+        os.environ.pop("QET_MCP_WORKSPACE", None)
+        secret = {"path": str(self.outside / "secret.qet")}
+        with mock.patch.object(os, "getcwd", return_value=self.root.anchor):
+            with self.assertRaisesRegex(ValueError, "nothing yet"):
+                m.enforce_path_policy("qet_project_info", dict(secret))
+            self.assertEqual(m.tool_about()["server"]["workspace"], [])
+        os.environ["QET_MCP_WORKSPACE"] = self.root.anchor     # a choice
+        m.enforce_path_policy("qet_project_info", dict(secret))
+
+    def test_a_workspace_that_cannot_be_found_allows_nothing(self):
+        os.environ["QET_MCP_WORKSPACE"] = "~no-such-user-here/x"
+        secret = str(self.outside / "secret.qet")
+        with mock.patch.object(m.Path, "expanduser", side_effect=RuntimeError):
+            roots = m.workspace_roots()
+        with self.assertRaisesRegex(ValueError, "nothing yet"):
+            m._check_path(secret, "path", "read", roots)
+        self.assertTrue(m._leads_out(Path(secret), self.root, roots))
+
+    def test_another_computer_is_not_asked(self):
+        """Windows would log in to it, only to look the file up"""
+        share = "\\\\server\\share\\"
+        with mock.patch.object(m, "_WINDOWS", True):
+            for given in (share + "a.qet", "//server/share/a.qet", "\\\\?\\UNC\\server\\a"):
+                with self.subTest(given=given), \
+                     mock.patch.object(m.Path, "resolve", side_effect=AssertionError("asked")):
+                    with self.assertRaisesRegex(ValueError, "outside the workspace"):
+                        m._check_path(given, "path", "read", [self.root])
+                    with self.assertRaisesRegex(ValueError, "not an allowed"), \
+                         mock.patch.object(m, "resolve_binary", return_value=None):
+                        m._check_binary({"binary": given})
+                    with self.assertRaisesRegex(ValueError, "outside the workspace"), \
+                         mock.patch.object(m, "_collection_roots", return_value=[]):
+                        m._check_elements_dir({"elements_dir": given}, [self.root])
+            self.assertFalse(m._other_share(share + "a.qet", ["//SERVER/share/projects"]))
+            self.assertFalse(m._other_share("C:\\a.qet", []))
+            self.assertFalse(m._other_share("\\\\?\\C:\\a.qet", []))     # a long path, here
+
     def test_tools_without_data_paths_are_untouched(self):
         m.enforce_path_policy("qet_diff", {})
 
