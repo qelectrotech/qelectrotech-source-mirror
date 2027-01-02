@@ -30,20 +30,7 @@
 
 #include <QGraphicsSceneMouseEvent>
 #include <QMenu>
-#include <QTranslator>
 #include <QtTest>
-
-/// A language where "None" is one character, as in Chinese
-class ShortNone : public QTranslator
-{
-	public:
-		bool isEmpty() const override {return false;}
-		QString translate(const char *, const char *source, const char *,
-			int) const override
-		{
-			return qstrcmp(source, "None") ? QString() : QStringLiteral("-");
-		}
-};
 
 /**
 	The potential type chosen on the toolbar is given to the wires drawn
@@ -311,7 +298,6 @@ private slots:
 		button.updateState();
 		QCOMPARE(button.minimumWidth(), width);
 		QCOMPARE(button.maximumWidth(), width);
-		QVERIFY(button.shownText() != name);
 		for (const QString &text : {name, QStringLiteral("RD"),
 				QStringLiteral("0.5"), QStringLiteral("H05V-K")}) {
 			QVERIFY2(button.toolTip().contains(text), qPrintable(text));
@@ -324,44 +310,10 @@ private slots:
 		QVERIFY(!button.toolTip().contains(QStringLiteral("H05V-K")));
 	}
 
-		/// A voltage and its AC or DC are read on the button itself, in a
-		/// language with a short word for "None" too
-	void voltagesAreNotCut()
-	{
-		PotentialTypeToolButton button(QetAppTest::editor());
-		const int width = button.width();
-		ShortNone translator;
-		const auto check = [&]() {
-			for (const char *name : {"24V DC", "24V AC", "230V", "230V AC",
-					"400V AC"}) {
-				PotentialTypes project_types =
-					types(PotentialTypes::Mode::PerWire, true);
-				QList<PotentialType> list = project_types.types();
-				list.first().name = QLatin1String(name);
-				project_types.setTypes(list);
-				m_project->setPotentialTypes(project_types);
-				m_project->setNextPotentialType(QLatin1String(name));
-				button.updateState();
-				QCOMPARE(button.shownText(), QLatin1String(name));
-				QCOMPARE(button.width(), width);
-			}
-		};
-		check();
-		QCoreApplication::installTranslator(&translator);
-		check();
-		m_project->setNextPotentialType(QString());
-		button.updateState();
-		QCOMPARE(button.shownText(), QStringLiteral("-"));
-		QCOMPARE(button.width(), width);
-		QCoreApplication::removeTranslator(&translator);
-	}
-
-		/// The line under the name has the colour of the type
+		/// The line at the bottom has the colour of the type
 	void lineOfTheColour()
 	{
 		PotentialTypeToolButton button(QetAppTest::editor());
-		QVERIFY(button.minimumHeight() > button.iconSize().height());
-		button.resize(button.minimumSize());
 		const auto line = [&button]() {
 			const QImage image = button.grab().toImage();
 			return image.pixelColor(image.width() / 2, image.height()

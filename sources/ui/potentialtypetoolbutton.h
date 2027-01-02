@@ -45,8 +45,6 @@ class PotentialTypeToolButton : public QToolButton
 		explicit PotentialTypeToolButton(QETDiagramEditor *editor,
 			QWidget *parent = nullptr);
 
-		QString shownText() const;
-
 	public slots:
 		void updateState();
 
@@ -54,7 +52,6 @@ class PotentialTypeToolButton : public QToolButton
 		void paintEvent(QPaintEvent *event) override;
 
 	private:
-		QFont shownFont() const;
 		static QString nextConductorText(const QETProject *project);
 		void rebuildMenu();
 		void choose(const QString &name);
