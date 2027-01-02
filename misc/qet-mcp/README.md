@@ -1059,7 +1059,7 @@ assigned wire in that list causes the operation to fail before any edit.
 | --- | --- |
 | `designation`, `type`, `manufacturer`, `manufacturer_reference`, `comment`, `installation`, `location`, `length` | Text. Editing `type` changes the description and keeps the existing cores. |
 | `article_number`, `machine_manufacturer_reference`, `supplier`, `ean` | Text: the article number, internal number, supplier and EAN. `article_number` is what an element keeps as `designation`; `manufacturer_reference` is the order number of both. |
-| `cross_section` | Text, for example `1.5 mm²`. The wires which are cores of the cable take it as their section. |
+| `cross_section` | Text, for example `1.5 mm²`. The wires which are cores of the cable take it as their section. For cores of different sizes, a list in core order, for example `2x0.75 + 6x0.22 mm²`: each wire takes the size of its own core, and `0` stands for a core without one. The numbers must add up to the cores of the cable, or every wire shows the text as it is. |
 | `show_designation`, `show_type`, `show_installation`, `show_location`, `show_length`, `show_core_names` | `"true"` or `"false"` |
 | `text_offset_x`, `text_offset_y`, `core_offset_x`, `core_offset_y` | Finite scene coordinates |
 | `font.NAME` | A QET font description, or an empty string to follow preferences. Use `designation`, `type`, `installation`, `location`, `length` or `cores` for `NAME`. |

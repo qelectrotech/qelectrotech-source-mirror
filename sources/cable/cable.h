@@ -164,8 +164,9 @@ struct CableProperties
 	QString machine_manufacturer_reference;
 	QString supplier;
 	QString ean;
-		///Cross-section of each core, e.g. 1.5 mm². Not drawn: every
-		///wire which is a core of this cable takes it as its own
+		///Cross-section of the cores, e.g. 1.5 mm², or 2x0.75 + 6x0.22
+		///when they differ (Cable::sectionOfCore()). Not drawn: every
+		///wire which is a core of this cable takes its own from it
 	QString cross_section;
 		/**
 			A note of the user's own about this cable -- how it is laid,
@@ -317,9 +318,37 @@ class Cable : public QObject
 			///The number the cable is ordered by
 		QString manufacturerReference() const;
 		void setManufacturerReference(const QString &reference);
-			///Cross-section of each core, e.g. 1.5 mm²
+			///Cross-section of the cores as it was typed, e.g. 1.5 mm²
+			///or 2x0.75 + 6x0.22
 		QString crossSection() const;
 		void setCrossSection(const QString &cross_section);
+			///The cross-section of one core, out of crossSection()
+		QString sectionOfCore(int core) const;
+			/**
+				The cross-section of each core of a cable whose cores
+				differ, in core order: "2x0.75 + 6x0.22" gives two times
+				0.75, then six times 0.22.
+				@param cross_section
+				@param core_count how many cores the cable has
+				@return empty when the text is no such list, or when it
+				does not count exactly core_count cores
+			*/
+		static QStringList mixedSections(const QString &cross_section,
+										 int core_count);
+			/**
+				The other way round: the text crossSection() holds for
+				cores of these sections, which mixedSections() reads
+				back. One section when all are the same, else the list;
+				a core with none counts as 0 in it.
+			*/
+		static QString joinedSections(const QStringList &sections);
+			/**
+				@return @p text as the section of one core: "0.75" and "0.75mm"
+				give "0.75 mm²"; empty when it is no size in mm²
+			*/
+		static QString plainSection(const QString &text);
+			///The usual sections of a core, in mm², smallest first
+		static QStringList usualSections();
 
 		QString comment() const;
 		void setComment(const QString &comment);

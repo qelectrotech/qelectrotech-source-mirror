@@ -90,6 +90,12 @@ class CablePropertiesDialog : public QDialog
 				and whether a free core is a spare.
 			*/
 		void fillCoreTable();
+			///The cross-section of each core, as the field has it now
+		void fillCoreSections();
+		QStringList shownSections() const;
+		static bool canSetCoreSection(const QStringList &sections);
+			///Give one core a cross-section, in the field of the cable
+		void setCoreSection(int core, const QString &text);
 			/**
 				Put @p core on the wire @p conductor holds in the table,
 				swapping with the core which was on it; a null wire takes

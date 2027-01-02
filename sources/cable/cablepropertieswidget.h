@@ -23,6 +23,7 @@
 #include <QWidget>
 
 class QCheckBox;
+class QComboBox;
 class QGridLayout;
 class QLineEdit;
 class QPushButton;
@@ -71,6 +72,11 @@ class CablePropertiesWidget : public QWidget
 		CableProperties properties() const;
 			///Fill the form in
 		void setProperties(const CableProperties &properties);
+			///Write the cross-section field, for the table of cores
+		void setCrossSection(const QString &cross_section);
+			///A box offering the usual cross-sections, in which any
+			///other can be typed. The mouse wheel leaves it alone
+		static QComboBox *newSectionBox(QWidget *parent);
 			///True while one of the fields is being typed in
 		bool editing() const;
 
