@@ -29,7 +29,7 @@ namespace {
 double sizeOf(const QString &section)
 {
 	static const QRegularExpression size_rx(
-		QStringLiteral("^\\s*(\\d*[.,]?\\d+)\\s*(?:mm²|mm2)?\\s*$"),
+		QStringLiteral("^\\s*(\\d*[.,]?\\d+)\\s*(?:mm[²2]?)?\\s*$"),
 		QRegularExpression::CaseInsensitiveOption);
 	return size_rx.match(section).captured(1)
 			.replace(QLatin1Char(','), QLatin1Char('.')).toDouble();
@@ -310,7 +310,7 @@ QStringList Cable::mixedSections(const QString &cross_section, int core_count)
 		//"2x0.75", "3G1,5 mm²", and "2x2x0.5": two pairs
 	static const QRegularExpression group_rx(QStringLiteral(
 		"^\\s*(\\d{1,4})\\s*[xX×gG]\\s*(?:(\\d{1,4})\\s*[xX×gG]\\s*)?"
-		"(\\d*[.,]?\\d+)\\s*(mm²|mm2)?\\s*$"),
+		"(\\d*[.,]?\\d+)\\s*(mm[²2]?)?\\s*$"),
 		QRegularExpression::CaseInsensitiveOption);
 
 	QStringList sections;
@@ -378,7 +378,7 @@ QString Cable::joinedSections(const QStringList &sections)
 QString Cable::plainSection(const QString &text)
 {
 	static const QRegularExpression section_rx(
-		QStringLiteral("^\\s*(\\d*[.,]?\\d+)\\s*(?:mm²|mm2)?\\s*$"),
+		QStringLiteral("^\\s*(\\d*[.,]?\\d+)\\s*(?:mm[²2]?)?\\s*$"),
 		QRegularExpression::CaseInsensitiveOption);
 	const QRegularExpressionMatch match = section_rx.match(text);
 	if (!match.hasMatch() || sizeOf(match.captured(1)) <= 0) return QString();

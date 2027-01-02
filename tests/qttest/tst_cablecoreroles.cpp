@@ -691,7 +691,9 @@ class tst_cablecoreroles : public QObject
 			QCOMPARE(Cable::mixedSections(Cable::joinedSections(sections), 3), sections);
 
 		QCOMPARE(Cable::plainSection(QStringLiteral("0,75")), QStringLiteral("0,75 mm²"));
-		QCOMPARE(Cable::plainSection(QStringLiteral("1.5mm2")), QStringLiteral("1.5 mm²"));
+		for (const char *typed : {"1.5mm2", "1.5mm", "1.5 MM²", " 1.5 "})
+			QCOMPARE(Cable::plainSection(QString::fromUtf8(typed)),
+					 QStringLiteral("1.5 mm²"));
 			// One size written two ways is one size
 		QCOMPARE(Cable::joinedSections({QStringLiteral("0,75 mm²"), a}), QStringLiteral("0,75 mm²"));
 		QCOMPARE(Cable::joinedSections({QStringLiteral("1 mm²"), QStringLiteral("1.0 mm²"), b}),
@@ -776,8 +778,15 @@ class tst_cablecoreroles : public QObject
 		QTest::keyClicks(cell(3)->lineEdit(), QStringLiteral("18 AWG"));
 		QCOMPARE(cell(3)->currentText(), QStringLiteral("18 "));
 		cell(3)->lineEdit()->clear();
-		QTest::keyClicks(cell(3)->lineEdit(), QStringLiteral("0,22"));
+		QTest::keyClicks(cell(3)->lineEdit(), QStringLiteral("0,22mm"));
+		QVERIFY(cell(3)->lineEdit()->hasAcceptableInput());
 		emit cell(3)->lineEdit()->editingFinished();
+			// Half a unit ends the typing, and the row shows what it had
+		cell(3)->lineEdit()->clear();
+		QTest::keyClicks(cell(3)->lineEdit(), QStringLiteral("2.5 m"));
+		QVERIFY(cell(3)->lineEdit()->hasAcceptableInput());
+		emit cell(3)->lineEdit()->editingFinished();
+		QCOMPARE(cell(3)->currentText(), QStringLiteral("0.22 mm²"));
 		QCOMPARE(field->text(), typed);
 			// The wheel scrolls the form, it changes no size
 		for (QComboBox *box : {cell(0), qobject_cast<QComboBox *>(field->parentWidget())}) {
@@ -786,6 +795,10 @@ class tst_cablecoreroles : public QObject
 							  QPoint(0, -120), Qt::NoButton, Qt::NoModifier,
 							  Qt::NoScrollPhase, false);
 			QApplication::sendEvent(box, &wheel);
+			QCOMPARE(field->text(), typed);
+				// Nor do the arrow keys: they open the list
+			QTest::keyClick(box, Qt::Key_Down);
+			box->hidePopup();
 			QCOMPARE(field->text(), typed);
 		}
 		dialog.resize(560, 700);

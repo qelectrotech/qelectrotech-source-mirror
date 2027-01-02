@@ -519,7 +519,8 @@ void CablePropertiesDialog::fillCoreTable()
 			//A size in mm² and nothing else can be typed here
 		section->lineEdit()->setValidator(new QRegularExpressionValidator(
 			QRegularExpression(QStringLiteral(
-				"^\\s*\\d*[.,]?\\d*\\s*(?:mm²|mm2)?\\s*$")), section));
+				"^\\s*\\d*[.,]?\\d*\\s*m{0,2}[²2]?\\s*$"),
+				QRegularExpression::CaseInsensitiveOption), section));
 		connect(section, &QComboBox::activated, this, [this, i, section]() {
 			setCoreSection(i, section->currentText());
 		});
@@ -610,9 +611,9 @@ void CablePropertiesDialog::fillCoreSections()
 		}
 		section->setEnabled(can_set);
 		section->setToolTip(can_set ? QString()
-			: tr("The cross-section of the cable is not a size in mm² which "
-				 "fits its number of cores. Choose one for all cores first, "
-				 "then set the cores which differ."));
+			: tr("The cross-section of the cable is not a plain size in mm². "
+				 "Choose one for all cores first, then set the cores which "
+				 "differ."));
 	}
 }
 

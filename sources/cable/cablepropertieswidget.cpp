@@ -29,6 +29,7 @@
 #include <QComboBox>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -39,7 +40,9 @@
 namespace {
 
 /// A list which the wheel scrolls past instead of changing: these stand
-/// in a form and in a table which are themselves scrolled
+/// in a form and in a table which are themselves scrolled. Up and Down
+/// open it: stepping would start from the entry picked last, which is
+/// not the text shown
 class SectionBox : public QComboBox
 {
 	public:
@@ -47,6 +50,19 @@ class SectionBox : public QComboBox
 
 	protected:
 		void wheelEvent(QWheelEvent *event) override {event->ignore();}
+		void keyPressEvent(QKeyEvent *event) override
+		{
+			switch (event->key()) {
+				case Qt::Key_Up:
+				case Qt::Key_Down:
+				case Qt::Key_PageUp:
+				case Qt::Key_PageDown:
+					showPopup();
+					return;
+				default:
+					QComboBox::keyPressEvent(event);
+			}
+		}
 };
 
 }
