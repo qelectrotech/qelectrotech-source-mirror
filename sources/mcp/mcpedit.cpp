@@ -304,6 +304,7 @@ QJsonObject McpServer::edit(const Json &arguments)
 		if (operations[i]["op"] == QLatin1String("set_title_block_template"))
 			checkTemplate(i, operations[i]["xml"]);
 
+	if (scriptingAllowed()) makeFolderOf(output);
 	const Json table = m_description["edit"].toObject();
 	QJsonValue done;
 	Json result = runScript(project,

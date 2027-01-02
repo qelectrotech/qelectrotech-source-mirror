@@ -1007,6 +1007,20 @@ JSON.parse(cases).map(function (c, i) {
 			QVERIFY(text(
 					call(s, "qet_edit",
 							{{"project", m_ws + "/good.qet"},
+									{"output", m_ws + "/edited.qet"},
+									{"operations",
+											QJsonArray{QJsonObject{
+													{"op", "add_element"},
+													{"folio", 0},
+													{"path",
+															QJsonArray{
+																	"common://"
+																	"a.elmt"}},
+													{"x", 0}, {"y", 0}}}}}))
+							.contains("must be text"));
+			QVERIFY(text(
+					call(s, "qet_edit",
+							{{"project", m_ws + "/good.qet"},
 									{"output", m_ws + "/good.qet"},
 									{"overwrite", true},
 									{"operations", QJsonArray{QJsonObject{{"op",

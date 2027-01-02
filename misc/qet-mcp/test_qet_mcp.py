@@ -3353,6 +3353,11 @@ class PathPolicy(unittest.TestCase):
             self.assertFalse(m._other_share("C:\\a.qet", []))
             self.assertFalse(m._other_share("\\\\?\\C:\\a.qet", []))     # a long path, here
 
+    def test_a_symbol_path_that_is_not_text_is_refused(self):
+        op = {"op": "add_element", "folio": 0, "path": ["common://a.elmt"], "x": 0, "y": 0}
+        with self.assertRaisesRegex(ValueError, "must be text"):
+            m.enforce_path_policy("qet_edit", {"binary": None, "operations": [op]})
+
     def test_tools_without_data_paths_are_untouched(self):
         m.enforce_path_policy("qet_diff", {})
 

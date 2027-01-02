@@ -186,6 +186,9 @@ class tst_mcpprogram : public QObject
 			const QJsonObject text{{"op", "add_text"}, {"folio", 1},
 					{"text", "Note é \u2028 \"'"}, {"x", 100}, {"y", 100},
 					{"id", "t"}};
+			// Into a folder that is not there yet
+			a = edit("made/here/more.qet", {text});
+			QVERIFY2(a["ok"].toBool(), qPrintable(a["hint"].toString()));
 			a = edit("drawn.qet",
 					{text,
 							QJsonObject{{"op", "rotate_text"}, {"folio", 1},

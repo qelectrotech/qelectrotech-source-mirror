@@ -581,13 +581,14 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 			Json operation = operations[i].toObject();
 			for (const char *key : {"path", "file"}) {
 				const QJsonValue named = operation.value(QLatin1String(key));
-				// A symbol of another kind is refused with the operation
-				if (named.isUndefined() || (key[0] == 'p' && !named.isString()))
-					continue;
+				if (named.isUndefined()) continue;
 				const QString given = named.toString();
 				const QString argument = QStringLiteral("operations[%1].%2")
 												 .arg(i)
 												 .arg(QLatin1String(key));
+				if (key[0] == 'p' && !named.isString())
+					throw Failure{
+							QStringLiteral("'%1' must be text").arg(argument)};
 				// What an earlier operation gave is not known yet
 				if (!unlimited && given.startsWith(QLatin1Char('$')))
 					throw Failure{QStringLiteral(

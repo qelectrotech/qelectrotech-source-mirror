@@ -5814,6 +5814,8 @@ def tool_edit(binary: str, project: str, operations: list, output: str,
                          "edit a project in place")
 
     script = _build_script(operations, str(out))
+    if os.environ.get("QET_ENABLE_SCRIPTING") == "1":
+        out.parent.mkdir(parents=True, exist_ok=True)
     # QET interrupts a script at 30 s (kScriptTimeoutMs in qetscripting.cpp),
     # independently of this timeout. Leaving room above it means a script
     # that hits the engine's limit comes back as a script error we can
@@ -8612,7 +8614,9 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
                     raise ValueError(f"{arg!r} must be a path, not a reference: {op[key]}")
                 if key == "file":
                     op[key] = str(_check_path(op[key], arg, "read", roots))
-                elif isinstance(op[key], str):
+                elif not isinstance(op[key], str):
+                    raise ValueError(f"{arg!r} must be text")
+                else:
                     op[key] = _check_symbol(op[key], arg, arguments.get("elements_dir"), roots)
 
 
