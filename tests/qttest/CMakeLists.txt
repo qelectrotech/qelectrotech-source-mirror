@@ -3485,3 +3485,7 @@ qet_add_app_test(tst_cabinetlayout tst_cabinetlayout.cpp)
 # The DXF paint engine (review of #2380): a fill without outline is kept,
 # an open path stays open, and a drawing layer's colour applies to all.
 qet_add_app_test(tst_dxfpaintengine tst_dxfpaintengine.cpp)
+
+# A wire whose text is off stays without text when the folio shows one
+# text per potential.
+qet_add_app_test(tst_conductorhiddentext tst_conductorhiddentext.cpp)

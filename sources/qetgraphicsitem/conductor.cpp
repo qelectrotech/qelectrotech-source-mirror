@@ -2390,9 +2390,9 @@ void Conductor::calculateTextItemPosition()
 		foreach (Conductor *c, relatedPotentialConductors(false)) {
 					ShownKinds::setVisible(c -> textItem(), false);
 		}
-			//Make sure text item is visible, unless wire numbers are hidden
-			//(View > Show)
-		ShownKinds::setVisible(m_text_item, !hidesPlaceholder() && !markReplacesText());
+			//Show the longest conductor's text, unless its properties hide
+			//it or wire numbers are hidden (View > Show)
+		updateTextVisibility();
 	}
 
 		//position
