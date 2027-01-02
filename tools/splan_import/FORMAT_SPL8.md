@@ -126,7 +126,8 @@ geometry (`splan_analysis.py`) by these rules:
 1. A wire is a polyline at the top level (not inside a part), not in the
    frame or title block (frame lines lie in the border strip together
    with the middles of their segments; an area belongs to the frame when
-   its centre lies there).
+   its centre lies there). The frame is the largest rectangle that holds
+   nearly all of the drawing; a sheet without one is all content.
 2. Two wires are connected when an end of one lies on the other (distance
    ≤ 0.3 mm) or a junction dot lies on both. Crossings without a dot are
    not connected (help "Junction dots"). A wire end that crosses another
