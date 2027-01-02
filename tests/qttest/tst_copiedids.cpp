@@ -505,6 +505,20 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(labels.values(), QStringList({"X1:11", "X1:12"}));
 		}
 
+			/// Nor does the sign before a label put 10 before 9
+		void theSignDoesNotCount()
+		{
+			Diagram *source = m_project->folios().first();
+			symbol(source, QStringLiteral("simple"), QStringLiteral("K9"), {100, 100});
+			symbol(source, QStringLiteral("simple"), QStringLiteral("-K10"), {200, 100});
+			const Diagram *copy = duplicated(source);
+			QVERIFY(copy);
+			QMap<qreal, QString> labels;
+			for (Element *element : copy->elements())
+				labels.insert(element->x(), element->actualLabel().remove(QLatin1Char('-')));
+			QCOMPARE(labels.values(), QStringList({"K11", "K12"}));
+		}
+
 			/// On the same folio the formula gives the label there is already
 		void formulaOfTheSamePlaceIsCounted()
 		{

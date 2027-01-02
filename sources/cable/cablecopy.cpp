@@ -183,7 +183,10 @@ QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root,
 	{
 		Cable named;
 		named.fromXml(element);
-		elements.append({named.designation(), element});
+			//"-W10" and "W9" in one project are in their order too
+		QString name = named.designation().trimmed();
+		if (name.startsWith(QLatin1Char('-'))) name.remove(0, 1);
+		elements.append({name, element});
 	}
 	std::stable_sort(elements.begin(), elements.end(),
 					 [](const auto &a, const auto &b) {

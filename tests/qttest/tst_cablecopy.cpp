@@ -506,10 +506,13 @@ class tst_cablecopy : public QObject
 		project->addCableAutoNum(key, SelectAutonumW::standardCableRule());
 		project->setCurrentCableAutoNum(key);
 
+		for (const bool sign : {true, false})
 		for (const bool reverse : {false, true}) {
 			Diagram *source = project->addNewDiagram();
 			QVERIFY(source);
-			QStringList names{QStringLiteral("-W9"), QStringLiteral("-W10")};
+				//Also when only one of the two has the sign
+			const QString nine = sign ? QStringLiteral("-W9") : QStringLiteral("W9");
+			QStringList names{nine, QStringLiteral("-W10")};
 			if (reverse) std::reverse(names.begin(), names.end());
 			for (int i = 0 ; i < names.size() ; ++i) {
 				Cable *cable = project->newCable();
@@ -545,7 +548,7 @@ class tst_cablecopy : public QObject
 			}
 			QCOMPARE(number.size(), 2);
 			QCOMPARE(number.value(QStringLiteral("-W10")),
-					 number.value(QStringLiteral("-W9")) + 1);
+					 number.value(nine) + 1);
 		}
 		project->setCurrentCableAutoNum(QString());
 		project->removeCableAutoNum(key);

@@ -47,6 +47,13 @@ namespace
 				.value(QETInformation::ELMT_LABEL).toString().trimmed();
 	}
 
+		/// Without the sign before it: "-K9" comes before "K10"
+	QString sortKey(const Element *element)
+	{
+		const QString label = labelOf(element);
+		return label.startsWith(QLatin1Char('-')) ? label.mid(1) : label;
+	}
+
 		/// A label worked out from where the symbol is (%F, %l...) is
 		/// right on the copy by itself
 	bool followsItsPlace(const Element *element)
@@ -177,7 +184,7 @@ void CopiedIds::renumber(Diagram *folio, QList<Element *> copies,
 	if (copies.isEmpty()) return;
 
 	std::sort(copies.begin(), copies.end(), [](Element *a, Element *b) {
-		return QETUtils::naturalLessThan(labelOf(a), labelOf(b));
+		return QETUtils::naturalLessThan(sortKey(a), sortKey(b));
 	});
 	QSet<QUuid> own;
 	for (const Element *copy : std::as_const(copies)) own << copy->uuid();
