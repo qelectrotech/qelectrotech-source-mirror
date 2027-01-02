@@ -96,7 +96,8 @@ def schematic(sheets):
     """sheets: [(name, [object bytes])]"""
     b = splan8.MAGIC + b"\x46\x40" + bytes(6) + b"\x00" + ws("") + ws("") + i32(0) + i32(0)
     for name, objects in sheets:
-        b += (ws(name) + i32(297) + i32(210) + i32(10) + i32(0) + i32(0) + f32(1.0)
+        # A4 landscape: the height comes first
+        b += (ws(name) + i32(210) + i32(297) + i32(10) + i32(0) + i32(0) + f32(1.0)
               + i32(len(objects) - 1) + b"".join(objects))
         b += b"\xff" * 104                             # the sheet footer (section 11)
     return b
@@ -123,10 +124,43 @@ def control_circuit():
     ]
 
 
+class SheetFrame(unittest.TestCase):
+    def sheet(self, objects, size=(297, 210)):
+        sheet = splan8.read(schematic([("Sheet", objects)])).sheets[0]
+        sheet.width_mm, sheet.height_mm = size
+        return sheet
+
+    def test_a_low_label_without_a_frame_is_content(self):
+        for y in (1500, 1850):
+            sheet = self.sheet([text("TOP", 500, 1000), text("LOWER", 500, y)])
+            self.assertIsNone(A.find_frame(sheet))
+            self.assertEqual(Q.metadata(sheet)["title"], "")
+
+    def test_a_large_sheet_keeps_what_lies_beyond_a4(self):
+        far = part([rectangle(3500, 2500, 3600, 2600)], "K9", "", "Relay")
+        sheet = self.sheet([rectangle(200, 50, 4150, 2920), far], (420, 297))
+        frame = A.find_frame(sheet)
+        self.assertEqual([frame.holds(o) for o in sheet.objects], [True, False])
+        self.assertEqual([p.o["tag"] for p in A.analyse(sheet, 1).parts], ["K9"])
+
+    def test_the_standard_a4_form_is_recognised(self):
+        sheet = self.sheet([rectangle(20, 20, 2920, 2040), text("Pump control", 500, 1900, w=300),
+                            text("+24V", 500, 400)])
+        self.assertEqual([A.find_frame(sheet).holds(o) for o in sheet.objects], [True, True, False])
+        self.assertEqual(Q.metadata(sheet)["title"], "Pump control")
+
+    def test_the_title_block_gives_the_title(self):
+        sheet = self.sheet([rectangle(200, 50, 2920, 2050), rectangle(2000, 1850, 2920, 2050),
+                            text("Pump control", 2100, 1900, w=300), text("LOWER", 500, 1900)])
+        self.assertEqual(Q.metadata(sheet)["title"], "Pump control")
+        self.assertFalse(A.find_frame(sheet).holds(sheet.objects[3]))
+
+
 class Reader(unittest.TestCase):
     def test_reads_what_was_written(self):
         pr = splan8.read(schematic([("Control", control_circuit()), ("Second", [text("x", 300, 300)])]))
         self.assertEqual([s.name for s in pr.sheets], ["Control", "Second"])
+        self.assertEqual([(s.width_mm, s.height_mm) for s in pr.sheets], [(297, 210)] * 2)
         kinds = [o["kind"] for o in pr.sheets[0].objects]
         self.assertEqual(kinds.count("line"), 7)
         self.assertEqual(kinds.count("part"), 2)

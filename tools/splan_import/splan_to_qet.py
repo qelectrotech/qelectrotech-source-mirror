@@ -824,10 +824,10 @@ TITLE_BLOCK_LABELS = {"Datum", "Name", "Änderungen", "gez.:", "gepr.:", "Norm:"
 
 
 def metadata(sheet):
-    """The texts of the sPlan title block (below the drawing area): title,
-    name, date."""
-    texts = [o for o in sheet.objects if o["kind"] == "text" and o["pts"]
-             and o["pts"][0][1] > A.FRAME[3]]
+    """The texts of the sPlan title block: title, name, date."""
+    frame = A.find_frame(sheet)
+    texts = [o for o in sheet.objects if frame is not None and o["kind"] == "text" and o["pts"]
+             and frame.in_title(A.center(o["pts"]))]
     values = [t["text"].strip() for t in texts]
     date = next((w for w in values if re.match(r"^\d{1,2}\.\d{1,2}\.\d{2,4}$", w)), "")
     name = next((w for w in values if re.match(r"^[A-ZÄÖÜ]\.\s?[A-Za-zäöüß]+$", w)), "")

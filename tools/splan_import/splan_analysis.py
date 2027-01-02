@@ -23,8 +23,10 @@ import re
 from splan8 import walk
 
 TOL = 3.0                     # 0.3 mm: a point lies on a line
-# drawing area: the inner frame is at 7.2 mm, the title block from 175 mm (0.1 mm)
+# drawing area of the A4 form: the inner frame is at 7.2 mm, the title block from
+# 175 mm (0.1 mm)
 FRAME = (75, 75, 2865, 1752)
+FORM = (20, 20, 2920, 2040)   # the border line of this form
 
 
 def _seg_distance(p, a, b):
@@ -55,24 +57,104 @@ def center(pts):
     return ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
 
 
-def in_frame(o):
-    """The frame, its column and row marks and the title block lie outside
-    the drawing area."""
+def _holds(b, p, tol):
+    return b[0] - tol <= p[0] <= b[2] + tol and b[1] - tol <= p[1] <= b[3] + tol
+
+
+def _outside(o, outside):
+    """A line is outside with all its points and the middles between them
+    (also the zigzag of the column marks), anything else with its centre."""
     pts = [q for k in walk(o) for q in k["pts"]]
     if not pts:
         return False
-
-    def outside(p):
-        return (p[0] <= FRAME[0] + 5 or p[0] >= FRAME[2] - 5 or p[1] <= FRAME[1] + 5
-                or p[1] >= FRAME[3] - 5)
-    if o["kind"] in ("line", "polygon"):
-        # frame lines (also the zigzag of the column marks) lie in the border
-        # strip together with the middles of their segments
+    if o["kind"] in ("line", "polygon", "rectangle"):
         middles = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(pts, pts[1:])]
         return all(outside(p) for p in pts + middles)
-    # areas (image, rectangle, group, text): frame only when the centre is
-    # in the border strip
     return outside(center(pts))
+
+
+class Frame:
+    """The drawn frame of a sheet: the drawing area `inside` the strips with
+    the column and row marks, and the title block (`title`, or None)."""
+
+    def __init__(self, inside, title):
+        self.inside, self.title = inside, title
+
+    def holds(self, o):
+        """The object is part of the frame, not of the content."""
+        i = self.inside
+        return _outside(o, lambda p: p[0] <= i[0] + 5 or p[0] >= i[2] - 5 or p[1] <= i[1] + 5
+                        or p[1] >= i[3] - 5 or self.in_title(p))
+
+    def in_title(self, p):
+        return self.title is not None and _holds(self.title, p, 5)
+
+
+def find_frame(sheet):
+    """The frame of the sheet; None when it draws none, then all on it is
+    content. The frame is the largest rectangle, where it holds nearly all
+    of the drawing."""
+    objects = sheet.objects
+    every = [k for o in objects for k in walk(o)]
+    # the boxes of texts often reach over the edge of the sheet
+    pts = ([p for o in every if "text" not in o["kind"] for p in o["pts"]]
+           or [p for o in every for p in o["pts"]])
+
+    def boxy(o):
+        return o["kind"] in ("line", "rectangle", "polygon") and all(
+            abs(a[0] - b[0]) <= 1 or abs(a[1] - b[1]) <= 1 for a, b in _segments(o))
+
+    def closed(o):
+        p = o["pts"]
+        return boxy(o) and len(p) >= 4 and (o["kind"] != "line" or (
+            abs(p[0][0] - p[-1][0]) <= 1 and abs(p[0][1] - p[-1][1]) <= 1))
+
+    outer = max((bbox(o["pts"]) for o in objects if closed(o)),
+                key=lambda b: (b[2] - b[0]) * (b[3] - b[1]), default=None)
+    if outer is not None:
+        w, h = outer[2] - outer[0], outer[3] - outer[1]
+        if (w <= 1000 or h <= 700
+                or sum(_holds(outer, p, 10) for p in pts) < 0.98 * len(pts)):
+            outer = None
+    form = Frame(FRAME, (0, FRAME[3], 2970, 2100))
+    if outer is not None and all(abs(a - b) <= 10 for a, b in zip(outer, FORM)):
+        return form
+    if outer is None:
+        # an A4 sheet with the marks of the standard form, but no border line
+        a4 = (sheet.width_mm, sheet.height_mm) == (297, 210)
+        return form if a4 and sum(form.holds(o) for o in objects) >= 4 else None
+    x0, y0, x1, y1 = outer
+    for o in objects:                                  # the lines along the strips
+        if o["kind"] != "line" or len(o["pts"]) != 2:
+            continue
+        a, b = o["pts"]
+        if abs(a[1] - b[1]) <= 1 and abs(b[0] - a[0]) >= 0.8 * w:
+            if a[1] < outer[1] + 0.1 * h:
+                y0 = max(y0, a[1])
+            elif a[1] > outer[3] - 0.1 * h:
+                y1 = min(y1, a[1])
+        elif abs(a[0] - b[0]) <= 1 and abs(b[1] - a[1]) >= 0.8 * h:
+            if a[0] < outer[0] + 0.1 * w:
+                x0 = max(x0, a[0])
+            elif a[0] > outer[2] - 0.1 * w:
+                x1 = min(x1, a[0])
+
+    # the title block: the largest field in the corner at the bottom right,
+    # with the fields that touch it on the left
+    def near(a, b):
+        return abs(a - b) <= 10
+    low = [b for b in (bbox(o["pts"]) for o in objects if boxy(o) and len(o["pts"]) >= 3)
+           if (near(b[3], y1) or near(b[3], outer[3])) and b[1] > outer[1] + 0.6 * h
+           and b[2] - b[0] > 10]
+    title = max((b for b in low if near(b[2], x1) or near(b[2], outer[2])),
+                key=lambda b: (b[2] - b[0]) * (b[3] - b[1]), default=None)
+    while title is not None:
+        left = next((b for b in low if b[0] < title[0] - 1 and b[2] >= title[0] - 10), None)
+        if left is None:
+            title = (title[0], title[1], max(title[2], x1), max(title[3], y1))
+            break
+        title = (left[0], min(title[1], left[1]), title[2], title[3])
+    return Frame((x0, y0, x1, y1), title)
 
 
 def clean(s):
@@ -241,8 +323,9 @@ STRIP_NAME = re.compile(r"^-?X\d+[\w.]*$")
 def analyse(sheet, number):
     c = Content(number, sheet.name)
     wires, small_triangles, dots, free_texts = [], [], [], []
+    frame = find_frame(sheet)
     for o in sheet.objects:
-        if in_frame(o):
+        if frame is not None and frame.holds(o):
             continue
         k = o["kind"]
         if k == "part":

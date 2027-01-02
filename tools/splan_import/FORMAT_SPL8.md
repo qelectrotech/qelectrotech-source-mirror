@@ -31,8 +31,8 @@ Tests: `test_splan_import.py` writes files in this format and reads them.
 - FACT: then `u8`, `ws`, `ws`, `i32`, `i32` (meaning unknown).
 
 ## 3. Sheet
-- FACT: `ws` sheet name, `i32` width in mm, `i32` height in mm (210 × 297;
-  portrait: swapped), `i32` grid, `i32`, `i32` (scroll position), `f32`
+- FACT: `ws` sheet name, `i32` height in mm, `i32` width in mm (A4
+  landscape: 210, then 297), `i32` grid, `i32`, `i32` (scroll position), `f32`
   zoom, `i32` **number of objects − 1**, then the objects.
 - FACT: the objects are followed by a sheet footer (8 × `FF`, `f64` 0.0
   and 1.0, sheet size 2800 × 1900 as `f32` …). Its length differs between
@@ -126,7 +126,8 @@ geometry (`splan_analysis.py`) by these rules:
 1. A wire is a polyline at the top level (not inside a part), not in the
    frame or title block (frame lines lie in the border strip together
    with the middles of their segments; an area belongs to the frame when
-   its centre lies there).
+   its centre lies there). The frame is the largest rectangle that holds
+   nearly all of the drawing; a sheet without one is all content.
 2. Two wires are connected when an end of one lies on the other (distance
    ≤ 0.3 mm) or a junction dot lies on both. Crossings without a dot are
    not connected (help "Junction dots"). A wire end that crosses another
