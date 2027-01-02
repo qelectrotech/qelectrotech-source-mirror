@@ -5708,7 +5708,8 @@ def tool_project_new(binary: str, output: str, title: str = "Untitled",
               "qet.log(%s + JSON.stringify({kind: 'new', folios: made, saved: saved}));"
               % json.dumps(_MARKER)]
 
-    out.parent.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("QET_ENABLE_SCRIPTING") == "1":
+        out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="qet-mcp-new-") as tmp:
         skeleton = Path(tmp) / "skeleton.qet"
         # <symbol_texts>: a project made in QElectroTech starts with the texts
