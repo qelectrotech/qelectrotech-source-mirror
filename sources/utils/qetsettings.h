@@ -88,6 +88,14 @@ namespace QetSettings
 		// as well: open wire ends, symbols with no wire or no part number.
 		// Off by default.
 	bool listUnfinishedWhileDrawing();
+		// Whether the device type check also lists a part number which the
+		// materials lists give another device type. Off by default.
+	bool checkPartsFitDeviceTypes();
+	void setCheckPartsFitDeviceTypes(bool check);
+		// Whether folios of one plant with the same number are looked for in
+		// every project that does not say otherwise. Off by default.
+	bool checkFolioNumbers();
+	void setCheckFolioNumbers(bool check);
 	void setListUnfinishedWhileDrawing(bool list);
 
 		// Whether a new folio takes the group and sub-group of the folio
@@ -107,6 +115,19 @@ namespace QetSettings
 		// placed along a drag as well. Off by default.
 	bool askLabelAndPartForRow();
 	void setAskLabelAndPartForRow(bool ask);
+		// Whether an ID typed for a device or a terminal is refused when it
+		// holds a sign that separates the parts of a full ID (= + - / : and
+		// others). Off by default.
+	bool refuseReservedSigns();
+	void setRefuseReservedSigns(bool refuse);
+		// Whether numbering the wires anew by a pattern also takes those
+		// numbered from 1 up to the first number chosen. Off by default.
+	bool renumberWiresBelowFirst();
+	void setRenumberWiresBelowFirst(bool renumber);
+		// Whether the Numbering menu has Renumber devices..., which numbers
+		// the devices again by their labels alone. Off by default.
+	bool renumberDevicesByLabel();
+	void setRenumberDevicesByLabel(bool renumber);
 		// Whether the Label and part window asks before a symbol takes the
 		// label of another device. Off by default.
 	bool askLabelInUse();
@@ -119,10 +140,24 @@ namespace QetSettings
 		// first point internal and its second external. Off by default.
 	bool terminalsPlacedWithSides();
 	void setTerminalsPlacedWithSides(bool sides);
+		// Whether Reports name a terminal X1:2 by that alone, without the
+		// pin a wire is on (X1:2:1). Off by default.
+	bool terminalsWithoutPinInReports();
+	void setTerminalsWithoutPinInReports(bool without);
 		// Whether a terminal given the label X1:2 when it is placed goes in
 		// the terminal strip X1, made when there is none. Off by default.
 	bool terminalsJoinStripOfLabel();
 	void setTerminalsJoinStripOfLabel(bool join);
+		// Whether the copies of symbols and wires, pasted or on a duplicated
+		// folio, get the next free labels and numbers. Off by default: they
+		// have none, or the same ones.
+	bool copiesGetNextIds();
+	void setCopiesGetNextIds(bool next);
+		// Whether the label of a terminal says which strip it is in: X1:2
+		// relabelled X2:2 goes in X2, and moved to X2, or its strip renamed
+		// X2, is relabelled X2:2. Off by default.
+	bool terminalLabelNamesStrip();
+	void setTerminalLabelNamesStrip(bool names);
 	void setAskLabelAndPartPlacingSymbol(bool ask);
 
 	/**
@@ -203,6 +238,11 @@ namespace QetSettings
 	*/
 	bool cableCoresByRole();
 	void setCableCoresByRole(bool by_role);
+
+		// Whether the core colours of a cable go under its line when texts
+		// are in the way above it. Off by default.
+	bool cableCoresClearOfTexts();
+	void setCableCoresClearOfTexts(bool clear);
 
 	/**
 		Whether a terminal strip is sorted by the label of its terminals

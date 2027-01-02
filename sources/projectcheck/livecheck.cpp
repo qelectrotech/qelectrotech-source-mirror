@@ -109,7 +109,7 @@ QList<ProjectCheck::Kind> LiveCheck::kinds()
 	using Kind = ProjectCheck::Kind;
 	return {Kind::DuplicateLabels, Kind::PotentialTypes,
 			Kind::WiresPerTerminal, Kind::WireInTwoCables,
-			Kind::CableCoreColors};
+			Kind::CableCoreColors, Kind::FolioNumbers};
 }
 
 QList<ProjectCheck::Kind> LiveCheck::unfinishedKinds()

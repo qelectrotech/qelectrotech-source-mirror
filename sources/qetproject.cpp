@@ -218,6 +218,14 @@ m_project_properties_handler{this}
 		if (!cableData.second.isEmpty()) {
 			setCurrentCableAutoNum(cableData.second);
 		}
+			//Without one, W1, W2, W3... when the options say so
+		if (defaults.number_cables && !hasCableAutoNum()) {
+			NumerotationContext count;
+			count.addValue(QStringLiteral("string"), QStringLiteral("W"));
+			count.addValue(QStringLiteral("unit"), 1);
+			addCableAutoNum(cableAutoNumRuleName(), count);
+			setCurrentCableAutoNum(cableAutoNumRuleName());
+		}
 	}
 	storeSettings();
 }

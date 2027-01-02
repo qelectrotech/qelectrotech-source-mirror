@@ -28,6 +28,7 @@
 #include "qetgraphicsitem/element.h"
 #include "qetgraphicsitem/terminal.h"
 #include "qetproject.h"
+#include "utils/qetsettings.h"
 
 #include <QUndoCommand>
 #include <QUndoStack>
@@ -415,6 +416,45 @@ class tst_wirenumberpattern : public QObject
 				 QList<Conductor *>{given});
 			QCOMPARE(plan.changes.first().new_text,
 				 QStringLiteral("W001"));
+		}
+
+			/// With the setting, a higher first number takes the wires
+			/// numbered from the old one along; frozen wires, names and
+			/// the number 0 stay
+		void aHigherFirstNumberTakesTheLowerOnes()
+		{
+			Conductor *one = wire(QStringLiteral("1"));
+			Conductor *two = wire(QStringLiteral("2"));
+			Conductor *frozen = wire(QStringLiteral("3"));
+			QVERIFY(one && two && frozen);
+			frozen->setFreezeLabel(true);
+			for (const QString &name : {QStringLiteral("0"),
+						    QStringLiteral("L1"), QStringLiteral("PE")})
+				QVERIFY(wire(name));
+			QETProject *project = m_diagram->project();
+			WireNumberPattern::Settings s;
+			s.pattern = QStringLiteral("{n}");
+			s.mode = WireNumberPattern::Mode::Recalculate;
+			s.start = 100;
+
+			QVERIFY(!QetSettings::renumberWiresBelowFirst());
+			QVERIFY(WireNumberPattern::plan(project, s).changes.isEmpty());
+
+			QetSettings::setRenumberWiresBelowFirst(true);
+			const auto plan = WireNumberPattern::plan(project, s);
+			s.mode = WireNumberPattern::Mode::Fixed;
+			const auto fixed = WireNumberPattern::plan(project, s);
+			QetSettings::setRenumberWiresBelowFirst(false);
+			QVERIFY(fixed.changes.isEmpty());
+			QCOMPARE(plan.kept, 4);
+			QCOMPARE(plan.changes.size(), 2);
+			QUndoStack *stack = project->undoStack();
+			stack->push(WireNumberPattern::command(plan));
+			QCOMPARE(one->properties().text, QStringLiteral("100"));
+			QCOMPARE(two->properties().text, QStringLiteral("101"));
+			QCOMPARE(frozen->properties().text, QStringLiteral("3"));
+			stack->undo();
+			QCOMPARE(one->properties().text, QStringLiteral("1"));
 		}
 
 			/// Review of #2079: {page} is the folio number, not "1/3"

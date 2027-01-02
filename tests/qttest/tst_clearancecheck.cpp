@@ -759,7 +759,8 @@ private slots:
 			 Kind::CableCoreColors, Kind::SeveralNumbers,
 			 Kind::PlcAddressTwice, Kind::TitleFieldsEmpty,
 			 Kind::TitleFieldsDiffer, Kind::EmptyFolios,
-			 Kind::MotorCircuits}));
+			 Kind::MotorCircuits,
+			 Kind::FolioNumbers}));
 		QCOMPARE(project.toXml().toString(), before);
 
 		CheckSettings::setRuleEnabled(&project, Kind::TextOnLines, true);

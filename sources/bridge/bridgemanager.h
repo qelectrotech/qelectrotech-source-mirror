@@ -327,7 +327,12 @@ class BridgeManager
 									   const QList<Element *> &blocks,
 									   JoinedNumber *answer,
 									   QWidget *widget = nullptr,
-									   Joint joint = Joint::StripBridge);
+									   Joint joint = Joint::StripBridge,
+									   bool *several = nullptr);
+			///Whether chooseJoinedNumber() would ask; nothing is asked
+		static bool joinsSeveralNumbers(QETProject *project,
+										const QList<Element *> &blocks,
+										Joint joint = Joint::StripBridge);
 			///Give every wire of @p answer its number, as children of
 			///@p parent: the bridge and the numbers are one undo step
 		static void giveJoinedNumber(const JoinedNumber &answer, QUndoCommand *parent);

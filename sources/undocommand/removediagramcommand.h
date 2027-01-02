@@ -49,6 +49,8 @@ class RemoveDiagramCommand : public QUndoCommand
 			/// Lets the contacts on other folios wait for the devices of this
 			/// one: done while the folio is in the project
 		QUndoCommand m_leave_waiting;
+			/// Takes the terminals of the folio out of their terminal strips
+		QUndoCommand m_leave_strips;
 		/// true while the diagram is detached from the project (i.e. the removal is in effect)
 		bool m_owns_diagram = false;
 };

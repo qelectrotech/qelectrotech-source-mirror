@@ -21,6 +21,7 @@
 #include "../devicetype/devicetypeassign.h"
 #include "../devicetype/devicetypecheck.h"
 #include "../devicetype/devicetypeplacement.h"
+#include "../connectionsymbols.h"
 #include "../devicebyid.h"
 #include "../diagram.h"
 #include "../diagramevent/macrolabels.h"
@@ -34,6 +35,7 @@
 #include "../qetgraphicsitem/terminalelement.h"
 #include "../qetinformation.h"
 #include "../qetproject.h"
+#include "../reservedsigns.h"
 #include "../undocommand/changeelementinformationcommand.h"
 #include "../utils/qetsettings.h"
 #include "devicetypechooser.h"
@@ -648,6 +650,13 @@ void PlaceLabelPartDialog::accept()
 {
 	const QString text = resolvedLabel(m_symbol, m_label->text());
 	m_label->setText(text);
+		//A label proposed is one the project has already
+	if (m_symbol && text != proposedLabel(m_symbol)
+		&& !ReservedSigns::accepts(text, m_symbol->linkType() & Element::Terminale, this)) {
+		m_label->selectAll();
+		m_label->setFocus();
+		return;
+	}
 	QString strip;
 	if (m_symbol && (m_symbol->linkType() & Element::Terminale) && splitTerminal(text, &strip, nullptr)
 		&& terminalExists(m_symbol, text)) {
@@ -714,11 +723,14 @@ QStringList PlaceLabelPartDialog::usedParts(Element *symbol)
 }
 
 /**
-	@return whether placing @p symbol asks for its label and its part
+	@return whether placing @p symbol asks for its label and its part. The
+	corner and the tees of the wires are no device, though the corner is
+	drawn as a terminal.
 */
 bool PlaceLabelPartDialog::asksFor(Element *symbol)
 {
 	return symbol && QetSettings::askLabelAndPartPlacingSymbol()
+			&& !ConnectionSymbols::isJunction(symbol->location())
 			&& (symbol->linkType() & (Element::Master | Element::Simple | Element::Terminale))
 			&& !(symbol->linkType() & (Element::Slave | Element::AllReport));
 }
@@ -871,8 +883,14 @@ QUndoCommand *PlaceLabelPartDialog::apply(Element *symbol, const QString &label,
 	QUndoCommand *undo = type.isEmpty() ? nullptr : DeviceTypeChooser::give(symbol, type);
 	if (!undo) undo = new QUndoCommand;
 	undo->setText(QObject::tr("Set the label and the part"));
-	if (new_info != old_info)
-		new ChangeElementInformationCommand(symbol, old_info, new_info, undo);
+	if (new_info != old_info) {
+		auto *change = new ChangeElementInformationCommand(symbol, old_info, new_info, undo);
+			//applyAndPush() puts it there, and asks about the wire number
+		if (QetSettings::terminalsJoinStripOfLabel()
+			&& TerminalStripAutoImport::namesStrip(
+				qobject_cast<TerminalElement *>(symbol), new_label))
+			change->setStaysInStrip();
+	}
 	if (!undo->childCount()) {
 		delete undo;
 		return nullptr;

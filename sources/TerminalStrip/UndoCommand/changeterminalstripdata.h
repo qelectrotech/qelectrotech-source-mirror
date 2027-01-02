@@ -36,6 +36,7 @@ class ChangeTerminalStripData : public QUndoCommand
 	private:
 		QPointer<TerminalStrip> m_strip;
 		TerminalStripData m_old_data, m_new_data;
+		bool m_first_redo = true;
 };
 
 #endif // CHANGETERMINALSTRIPDATA_H

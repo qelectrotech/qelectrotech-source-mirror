@@ -799,6 +799,10 @@ qet_add_app_test(tst_placecopy tst_placecopy.cpp)
 qet_add_app_test(tst_readonlyfolios tst_readonlyfolios.cpp)
 target_compile_definitions(tst_readonlyfolios PRIVATE
   QET_EXAMPLES_DIR="${QET_DIR}/examples")
+# A double click on a cross-reference goes to the symbol it names.
+qet_add_app_test(tst_crossreferencejump tst_crossreferencejump.cpp)
+target_compile_definitions(tst_crossreferencejump PRIVATE
+  QET_EXAMPLES_DIR="${QET_DIR}/examples")
 # The link tab lists are filled without building folios (#1842).
 qet_add_app_test(tst_linklists tst_linklists.cpp)
 target_compile_definitions(tst_linklists PRIVATE
@@ -811,6 +815,16 @@ qet_add_app_test(tst_designationdisplay tst_designationdisplay.cpp)
 # point with a header hidden, with the drawn-headers setting off and on.
 qet_add_app_test(tst_convertposition tst_convertposition.cpp)
 qet_add_app_test(tst_stripplacefrombox tst_stripplacefrombox.cpp)
+# A terminal's label and the strip it is in stay the same, with the setting.
+qet_add_app_test(tst_terminallabelstrip tst_terminallabelstrip.cpp)
+# What is copied gets the next free labels and wire numbers, with the setting.
+qet_add_app_test(tst_copiedids tst_copiedids.cpp)
+# Devices numbered again by their labels, with no numbering scheme.
+qet_add_app_test(tst_devicerenumber tst_devicerenumber.cpp)
+# An ID typed with a reserved sign is refused, with the setting.
+qet_add_app_test(tst_reservedsigns tst_reservedsigns.cpp)
+# A folio deleted from the project takes its terminals out of their strips.
+qet_add_app_test(tst_folioremovalstrips tst_folioremovalstrips.cpp)
 qet_add_app_test(tst_outsidebox tst_outsidebox.cpp)
 # qet_device_list: one row per reference designation, a contact with its coil.
 qet_add_app_test(tst_devicelist tst_devicelist.cpp)

@@ -17,6 +17,10 @@
 */
 #include "changeterminalstripdata.h"
 
+#include "../physicalterminal.h"
+#include "../realterminal.h"
+#include "../terminalstripautoimport.h"
+
 ChangeTerminalStripData::ChangeTerminalStripData(TerminalStrip *strip,
 												 const TerminalStripData &data,
 												 QUndoCommand *parent) :
@@ -30,6 +34,7 @@ ChangeTerminalStripData::ChangeTerminalStripData(TerminalStrip *strip,
 
 void ChangeTerminalStripData::undo()
 {
+	QUndoCommand::undo();
 	if (m_strip) {
 		m_strip->setData(m_old_data);
 	}
@@ -38,6 +43,21 @@ void ChangeTerminalStripData::undo()
 void ChangeTerminalStripData::redo()
 {
 	if (m_strip) {
+		const auto old_name = m_strip->name();
 		m_strip->setData(m_new_data);
+		if (m_first_redo && !old_name.isEmpty() && old_name != m_strip->name())
+		{
+			QVector<QSharedPointer<RealTerminal>> terminals;
+			for (const auto &block : m_strip->physicalTerminal()) {
+				terminals.append(block->realTerminals());
+				for (const auto &joined : block->joinedDrawings()) {
+					terminals.append(joined.drawing);
+				}
+			}
+			TerminalStripAutoImport::labelsFollowStrip(terminals, m_strip,
+													   old_name, this);
+		}
+		m_first_redo = false;
 	}
+	QUndoCommand::redo();
 }

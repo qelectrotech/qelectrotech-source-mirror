@@ -152,6 +152,13 @@ NewProjectOptionsWidget::NewProjectOptionsWidget(const NewProjectDefaults &defau
 			"switches it off or gives another pattern."));
 	m_number_wires_cb->setChecked(defaults.number_wires);
 
+	m_number_cables_cb = new QCheckBox(tr("Number new cables W1, W2, W3... through the project"));
+	m_number_cables_cb->setObjectName(QStringLiteral("numberCables"));
+	m_number_cables_cb->setToolTip(tr("The project starts with this cable numbering rule, so drawing "
+			"the first cable does not ask for one. A rule saved as the usual one for new projects "
+			"goes first. In an open project, Cable numbering changes it."));
+	m_number_cables_cb->setChecked(defaults.number_cables);
+
 	auto *choices = new QFormLayout();
 	choices->addRow(ProjectMainConfigPage::tr(
 			"Drawing standard:",
@@ -169,6 +176,7 @@ NewProjectOptionsWidget::NewProjectOptionsWidget(const NewProjectDefaults &defau
 	layout->addWidget(m_contacts_follow_id_cb);
 	layout->addWidget(m_terminal_sides_cb);
 	layout->addWidget(m_number_wires_cb);
+	layout->addWidget(m_number_cables_cb);
 	layout->addStretch();
 }
 
@@ -188,5 +196,6 @@ NewProjectDefaults NewProjectOptionsWidget::defaults() const
 	d.contacts_follow_id = m_contacts_follow_id_cb->isChecked();
 	d.terminal_sides = m_terminal_sides_cb->isChecked();
 	d.number_wires = m_number_wires_cb->isChecked();
+	d.number_cables = m_number_cables_cb->isChecked();
 	return d;
 }

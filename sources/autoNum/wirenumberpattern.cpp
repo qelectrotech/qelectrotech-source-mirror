@@ -28,6 +28,7 @@
 #include "../qetgraphicsitem/element.h"
 #include "../qetgraphicsitem/terminal.h"
 #include "../qetproject.h"
+#include "../utils/qetsettings.h"
 
 #include <QCoreApplication>
 #include <QDomElement>
@@ -276,6 +277,32 @@ WireNumberPattern::Context contextOf(Diagram *folio, const QPointF &start)
 	c.plant = stripped(folio->border_and_titleblock.plant(),
 			   QLatin1Char('='));
 	return c;
+}
+
+	/// What the fields of a pattern can stand for on @p folios
+Values valuesOn(const QList<Diagram *> &folios)
+{
+	Values values;
+	for (Diagram *folio : folios) {
+		values.page.insert(folioText(folio));
+		values.location.insert(locationOf(folio));
+		values.plant.insert(stripped(
+			folio->border_and_titleblock.plant(),
+			QLatin1Char('=')));
+		BorderTitleBlock &block = folio->border_and_titleblock;
+		for (int c = 1 ; c <= block.columnsCount() ; ++c)
+			values.column.insert(QString::number(c));
+		for (int r = 1 ; r <= block.rowsCount() ; ++r)
+			values.row.insert(block.rowLabel(r));
+	}
+	return values;
+}
+
+	/// The lowest number of a counter the pattern is taken to have given
+int lowestOf(const WireNumberPattern::Settings &s)
+{
+	return QetSettings::renumberWiresBelowFirst()
+		? qMin(s.start, 1) : s.start;
 }
 
 	/// The folios a plan for the wires @p drawn looks at: their own
@@ -657,22 +684,13 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		//+24V, PE) and stays.
 	const bool recalculate = s.mode == Mode::Recalculate
 		&& drawn_set.isEmpty();
+		//With the setting, also what it gave from a lower first number;
+		//0 is the name of a potential
+	const int lowest = lowestOf(s);
 	QRegularExpression matcher;
 	const QString option = counterOption(s.pattern);
 	if (recalculate) {
-		Values values;
-		for (Diagram *folio : folios) {
-			values.page.insert(folioText(folio));
-			values.location.insert(locationOf(folio));
-			values.plant.insert(stripped(
-				folio->border_and_titleblock.plant(),
-				QLatin1Char('=')));
-			BorderTitleBlock &block = folio->border_and_titleblock;
-			for (int c = 1 ; c <= block.columnsCount() ; ++c)
-				values.column.insert(QString::number(c));
-			for (int r = 1 ; r <= block.rowsCount() ; ++r)
-				values.row.insert(block.rowLabel(r));
-		}
+		Values values = valuesOn(folios);
 			//A wire that starts outside the border has no column
 			//and no row
 		for (const Potential &p : std::as_const(potentials)) {
@@ -692,7 +710,7 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		else {
 			const auto m = matcher.match(p.text);
 			p.keep = !m.hasMatch()
-				|| counterValue(m.captured(1), option) < s.start;
+				|| counterValue(m.captured(1), option) < lowest;
 		}
 	}
 
@@ -749,6 +767,24 @@ WireNumberPattern::Plan WireNumberPattern::plan(
 		i = end;
 	}
 	return result;
+}
+
+std::function<bool (const QString &)> WireNumberPattern::givenTexts(
+		QETProject *project, const Settings &s)
+{
+	if (!project || !problem(s.pattern).isEmpty())
+		return [](const QString &) {return false;};
+	Values values = valuesOn(project->diagrams());
+		//A wire that starts outside the border
+	values.column.insert(QString());
+	values.row.insert(QString());
+	return [matcher = matcherOf(s.pattern, values),
+		option = counterOption(s.pattern),
+		lowest = lowestOf(s)](const QString &text) {
+		const auto m = matcher.match(text);
+		return m.hasMatch()
+			&& counterValue(m.captured(1), option) >= lowest;
+	};
 }
 
 /**

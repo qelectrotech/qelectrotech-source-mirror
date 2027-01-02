@@ -324,6 +324,26 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_cable_cores_clear_cb">
+            <property name="text">
+             <string>Write cable core colors under the line when texts are in the way</string>
+            </property>
+            <property name="toolTip">
+             <string>The core colors of a cable are written above its line. Checked: when a text stands there, such as the numbers of terminals, and there is room under the line, they are written under it. Core colors placed by hand stay where they are.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_cable_type_part_number_cb">
+            <property name="text">
+             <string>Name the type of a cable by its part number</string>
+            </property>
+            <property name="toolTip">
+             <string>For a cable type taken from the materials list. Checked: the type shown beside the cable and in the cable list is the part number of the maker. Unchecked, or when the list gives no part number: its description.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_warn_outside_sheet_cb">
             <property name="toolTip">
              <string>Printing and exporting ask first when symbols, texts, shapes, pictures or tables lie outside the sheet, as they are cut off or left out; saving says so in the status bar.</string>
@@ -811,6 +831,16 @@
           </widget>
          </item>
          <item>
+          <widget class="QCheckBox" name="m_copies_get_next_ids_cb">
+           <property name="text">
+            <string>Give copied elements and wires the next free labels and numbers</string>
+           </property>
+           <property name="toolTip">
+            <string>Pasted, or on a duplicated folio, the copy of K1 is K2 when that is the next free label; symbols that shared a label share the new one. A terminal gets the next free number of its strip, and a wire the next number when the project numbers its wires by a pattern. This goes before the option above, and leaves out elements that follow an element numbering. Names typed for a wire, such as L1, are kept. Multi-paste has a numbering of its own.</string>
+           </property>
+          </widget>
+         </item>
+         <item>
           <widget class="QCheckBox" name="m_cut_paste_keeps_links_cb">
            <property name="text">
             <string>Cut and paste keeps the label and the links of an element</string>
@@ -1059,6 +1089,36 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_refuse_signs_cb">
+            <property name="text">
+             <string>Refuse a label with a space or a reserved sign</string>
+            </property>
+            <property name="toolTip">
+             <string>The signs # = + - ^ / : ~ . @ separate the plant, the location, the device and its terminals. Checked for devices and terminals in the Label and part window, when placing a macro and in the properties. The : of a terminal such as X1:3 stays.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_wires_below_first_cb">
+            <property name="text">
+             <string>Number wires below a new first number as well</string>
+            </property>
+            <property name="toolTip">
+             <string>Numbering &gt; Wire numbers by pattern..., with Recalculate: when the first number goes from 1 to 100, the wires numbered 1, 2, 3 are numbered from 100. Frozen wires, names such as L1 and the number 0 stay. Unchecked, a number below the first one counts as typed by hand and stays.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_renumber_devices_cb">
+            <property name="text">
+             <string>Show Numbering &gt; Renumber devices...</string>
+            </property>
+            <property name="toolTip">
+             <string>Numbers the devices of the project again by the letters of their labels, in the order they are drawn, also those no numbering scheme gave a label. Frozen labels stay.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_ask_unknown_part_cb">
             <property name="text">
              <string>Ask before a part number that is in no materials list is used</string>
@@ -1079,12 +1139,32 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_terminals_without_pin_cb">
+            <property name="text">
+             <string>Name a terminal by its strip and number alone in Reports</string>
+            </property>
+            <property name="toolTip">
+             <string>In the wire, potential and cable core lists, the terminal X1:2 is X1:2 on both sides. Unchecked, its connection point is added unless it has the number of the terminal: X1:2:1 on one side.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_terminals_join_strip_cb">
             <property name="text">
              <string>Put a terminal in the strip its label names when it is placed</string>
             </property>
             <property name="toolTip">
              <string>A terminal given the label X1:2 in the Label and part window goes at the end of the terminal strip X1, which is made when there is none. Assigning and re-grouping the terminals then keep to the same strips. Unchecked, terminals are put in their strips in the terminal strip window.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_terminal_label_names_strip_cb">
+            <property name="text">
+             <string>Keep a terminal's label and its strip the same</string>
+            </property>
+            <property name="toolTip">
+             <string>A terminal X1:2 relabelled X2:2 goes in the terminal strip X2, which is made when there is none. A terminal moved to the strip X2, or whose strip is renamed X2, is relabelled X2:2: it keeps its number. Unchecked, labels and strips change on their own.</string>
             </property>
            </widget>
           </item>
@@ -1105,6 +1185,26 @@
             </property>
             <property name="toolTip">
              <string>With the checks while drawing: the status bar also counts the symbols with no wire or no part number, the open wire ends, the question marks left in texts, the branches between strip terminals and the wires joined with two numbers. A click lists them.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_parts_fit_types_cb">
+            <property name="text">
+             <string>Check that part numbers fit the device types</string>
+            </property>
+            <property name="toolTip">
+             <string>Project &gt; Check project... also lists, under Device types, a device whose part number has another device type in the materials lists: a contactor with the part number of a circuit breaker.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_folio_numbers_cb">
+            <property name="text">
+             <string>Check that no two folios of a plant have the same number</string>
+            </property>
+            <property name="toolTip">
+             <string>Project &gt; Check project..., and the check while drawing, list folios of one plant (=) with the same number in their title blocks. A project can still switch the check on or off for itself in Project properties.</string>
             </property>
            </widget>
           </item>
@@ -2953,6 +3053,7 @@
   <tabstop>m_project_lock</tabstop>
   <tabstop>m_user_name_le</tabstop>
   <tabstop>m_save_label_paste</tabstop>
+  <tabstop>m_copies_get_next_ids_cb</tabstop>
   <tabstop>m_cut_paste_keeps_links_cb</tabstop>
   <tabstop>m_previous_versions_sb</tabstop>
   <tabstop>m_reopen_projects</tabstop>
@@ -2966,11 +3067,18 @@
   <tabstop>m_symbol_ask_label_part_cb</tabstop>
   <tabstop>m_ask_label_part_row_cb</tabstop>
   <tabstop>m_ask_label_in_use_cb</tabstop>
+  <tabstop>m_refuse_signs_cb</tabstop>
+  <tabstop>m_wires_below_first_cb</tabstop>
+  <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>
+  <tabstop>m_terminals_without_pin_cb</tabstop>
   <tabstop>m_terminals_join_strip_cb</tabstop>
+  <tabstop>m_terminal_label_names_strip_cb</tabstop>
   <tabstop>m_check_while_drawing_cb</tabstop>
   <tabstop>m_list_unfinished_cb</tabstop>
+  <tabstop>m_parts_fit_types_cb</tabstop>
+  <tabstop>m_folio_numbers_cb</tabstop>
   <tabstop>m_split_wire_numbers_cb</tabstop>
   <tabstop>m_strip_sort_by_label</tabstop>
   <tabstop>m_wiring_rules_cb</tabstop>

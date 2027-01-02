@@ -31,6 +31,7 @@
 #include "panel/panelbuilder.h"
 #include "panel/panellayout.h"
 #include "projectcheck.h"
+#include "projectcheck/checksettings.h"
 #include "projectcheck/livecheck.h"
 #include "devicetype/devicetypecheck.h"
 #include "factory/elementfactory.h"
@@ -49,6 +50,7 @@
 #include "shortcutbarsettings.h"
 #include "ui/partspaneldockwidget.h"
 #include "ui/devicetypechooser.h"
+#include "undocommand/changeelementinformationcommand.h"
 #include "ui/placelabelpartdialog.h"
 #include "utils/qetsettings.h"
 #include "qetapptest.h"
@@ -113,6 +115,7 @@ class tst_partplacement : public QObject
 		void anotherPartReplacesTheFirst();
 		void suggestionIsTheLineChosen();
 		void terminalsJoinTheirStrip();
+		void partOfAnotherTypeIsFound();
 		void labelOfAnotherDeviceIsAsked();
 		void takenTerminalIsAsked();
 		void unknownPartIsAsked();
@@ -123,7 +126,10 @@ class tst_partplacement : public QObject
 		void numberedTerminalJoinsItsStrip();
 		void stripIsTheOneCountedIn();
 		void importKeepsToTheseStrips();
+		void sortedStripsKeepTheirTerminals();
+		void joiningAsksForTheNumber_data();
 		void joiningAsksForTheNumber();
+		void bothSettingsKeepThePlants();
 		void everySymbolToFinishIsShown();
 		void contactReadsTheOtherWayRound();
 		void ordersAddUpTheParts();
@@ -1067,6 +1073,65 @@ void tst_partplacement::terminalsJoinTheirStrip()
 	QCOMPARE(project->terminalStrip().size(), strips + 1);
 }
 
+	/// A contactor with the part number of a switch is a finding of the
+	/// device type check, only with the setting
+void tst_partplacement::partOfAnotherTypeIsFound()
+{
+	Diagram *folio = QetAppTest::diagram();
+	const QList<Element *> before = placed(folio);
+	QetAppTest::view()->startElementPlacement(
+				ElementsLocation(QStringLiteral("custom://pp_coil.elmt")), QPointF(100, 100));
+	click(folio, QPointF(700, 200));
+	folio->clearEventInterface();
+	Element *coil = nullptr;
+	for (Element *element : placed(folio))
+		if (!before.contains(element)) coil = element;
+	QVERIFY(coil);
+	coil = PlaceLabelPartDialog::applyAndPush(coil, QStringLiteral("K70"), part(QStringLiteral("CON-9")));
+	QCOMPARE(info(coil, QETInformation::ELMT_DEVICE_TYPE), QStringLiteral("PP-CONTACTOR"));
+	const auto found = [folio]() {
+		QStringList texts;
+		for (const auto &finding : ProjectCheck::run(folio->project(),
+				ProjectCheck::Kind::DeviceTypes).findings)
+			if (finding.text.contains(QLatin1String("K70"))
+				&& finding.text.contains(QLatin1String("PP-SWITCH"))) texts << finding.text;
+		return texts;
+	};
+	const auto give = [coil](const QString &number) {
+		DiagramContext information = coil->elementInformations();
+		information.addValue(QETInformation::ELMT_MANUFACTURER_REF, number);
+		coil->setElementInformations(information);
+	};
+	QetSettings::setCheckPartsFitDeviceTypes(true);
+	const QStringList right = found();
+	give(QStringLiteral("switch"));
+	const QStringList wrong = found();
+		//Accepting another finding of the same coil does not accept this one
+	QStringList same_ids;
+	int of_coil = 0;
+	for (auto finding : ProjectCheck::run(folio->project(), ProjectCheck::Kind::DeviceTypes).findings) {
+		if (!finding.text.contains(QLatin1String("K70"))) continue;
+		++of_coil;
+		same_ids << CheckSettings::findingId(ProjectCheck::Kind::DeviceTypes, finding);
+	}
+	QVERIFY(of_coil > 1);
+	same_ids.removeDuplicates();
+	QCOMPARE(same_ids.size(), of_coil);
+		//Nothing is known of a part no list has, or has without a type
+	give(QStringLiteral("NOT-LISTED"));
+	const QStringList unlisted = found();
+	give(QStringLiteral("NOTYPE"));
+	const QStringList untyped = found();
+	give(QStringLiteral("SWITCH"));
+	QetSettings::setCheckPartsFitDeviceTypes(false);
+	QVERIFY(right.isEmpty());
+	QCOMPARE(wrong.size(), 1);
+	QVERIFY(wrong.first().contains(QLatin1String("PP-CONTACTOR")));
+	QVERIFY(unlisted.isEmpty());
+	QVERIFY(untyped.isEmpty());
+	QVERIFY(found().isEmpty());
+}
+
 	/// A second coil named K1 is asked about, only with the setting; No
 	/// gives the next free label. The lamp of a lit button is not asked.
 void tst_partplacement::labelOfAnotherDeviceIsAsked()
@@ -1581,10 +1646,111 @@ void tst_partplacement::importKeepsToTheseStrips()
 	QCOMPARE(first->realTerminals().size(), 2);
 }
 
+void tst_partplacement::joiningAsksForTheNumber_data()
+{
+	QTest::addColumn<bool>("label_names_strip");
+	QTest::newRow("as it is placed") << false;
+	QTest::newRow("its label names the strip") << true;
+}
+
+	/// With both settings a strip is made for the plant of the folio, as
+	/// with the one for placing alone
+void tst_partplacement::bothSettingsKeepThePlants()
+{
+	QetSettings::setTerminalsJoinStripOfLabel(true);
+	QetSettings::setTerminalLabelNamesStrip(true);
+	const auto off = qScopeGuard([]() {
+		QetSettings::setTerminalsJoinStripOfLabel(false);
+		QetSettings::setTerminalLabelNamesStrip(false);
+	});
+	QETProject project;
+	QList<TerminalElement *> terminals;
+	for (const char *plant : {"A", "B"}) {
+		Diagram *folio = project.addNewDiagram();
+		setPlant(folio, QLatin1String(plant));
+		for (const char *label : {"X1:1", "X1:2"}) {
+			auto *terminal = qobject_cast<TerminalElement *>(
+						drawnOn(folio, QStringLiteral("pp_term"), 100 * (terminals.size() + 1)));
+			PlaceLabelPartDialog::applyAndPush(terminal, QLatin1String(label), MaterialRecord());
+			terminals << terminal;
+		}
+	}
+	const auto strip = [&terminals](int i) {return terminals.at(i)->realTerminal()->parentStrip();};
+	QCOMPARE(project.terminalStrip().size(), 2);
+	QCOMPARE(strip(0)->installation(), QStringLiteral("A"));
+	QCOMPARE(strip(1), strip(0));
+	QCOMPARE(strip(2)->installation(), QStringLiteral("B"));
+	QCOMPARE(strip(3), strip(2));
+
+		//Relabelled in one step: the strip X2 of each plant
+	QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
+	for (int i : {1, 3}) {
+		const DiagramContext before = terminals.at(i)->elementInformations();
+		DiagramContext after = before;
+		after.addValue(QETInformation::ELMT_LABEL, QStringLiteral("X2:1"));
+		changes.insert(terminals.at(i), {before, after});
+	}
+	project.undoStack()->push(new ChangeElementInformationCommand(changes));
+	QCOMPARE(project.terminalStrip().size(), 4);
+	QCOMPARE(strip(1)->installation(), QStringLiteral("A"));
+	QCOMPARE(strip(3)->installation(), QStringLiteral("B"));
+	project.undoStack()->undo();
+	QCOMPARE(project.terminalStrip().size(), 2);
+	QCOMPARE(strip(1), strip(0));
+}
+
+	/// Re-grouping with the strips sorted too: a strip found whatever its case
+	/// and sign gets its terminals in order, that of another plant its own
+void tst_partplacement::sortedStripsKeepTheirTerminals()
+{
+	QetSettings::setTerminalsJoinStripOfLabel(true);
+	const auto off = qScopeGuard([]() {QetSettings::setTerminalsJoinStripOfLabel(false);});
+	QETProject project;
+	const auto drawn = [&project](Diagram *folio, int x, const char *label) {
+		auto *terminal = qobject_cast<TerminalElement *>(drawnOn(folio, QStringLiteral("pp_term"), x));
+		DiagramContext infos = terminal->elementInformations();
+		infos.addValue(QETInformation::ELMT_LABEL, QLatin1String(label));
+		terminal->setElementInformations(infos);
+		return terminal;
+	};
+	const auto labels = [](TerminalStrip *strip) {
+		QStringList list;
+		for (const auto &real : strip->realTerminals()) list << real->label();
+		return list.join(QLatin1Char(' '));
+	};
+	Diagram *folio = project.addNewDiagram();
+	Diagram *other = project.addNewDiagram();
+	setPlant(folio, QStringLiteral("A"));
+	setPlant(other, QStringLiteral("B"));
+	TerminalStrip *of_a = project.newTerminalStrip(QStringLiteral("A"), QString(), QStringLiteral("-X1"));
+	auto *one = drawn(folio, 100, "X1:1");
+	drawn(folio, 200, "x1:2");
+	auto *three = drawn(folio, 300, "X1:3");
+	auto *of_b = drawn(other, 100, "X1:1");
+	QVERIFY(of_a->addTerminal(three->realTerminal()));
+	QVERIFY(of_a->addTerminal(one->realTerminal()));
+	QCOMPARE(labels(of_a), QStringLiteral("X1:3 X1:1"));
+	const int before = project.undoStack()->index();
+
+	TerminalStripAutoImport::importFreeTerminals(&project, true, true);
+	QCOMPARE(labels(of_a), QStringLiteral("X1:1 x1:2 X1:3"));
+	QCOMPARE(project.terminalStrip().size(), 2);
+	QVERIFY(of_b->realTerminal()->parentStrip() && of_b->realTerminal()->parentStrip() != of_a);
+	QCOMPARE(project.undoStack()->index(), before + 1);
+	project.undoStack()->undo();
+	QCOMPARE(labels(of_a), QStringLiteral("X1:3 X1:1"));
+	QCOMPARE(project.terminalStrip().size(), 1);
+	project.undoStack()->redo();
+	QCOMPARE(labels(of_a), QStringLiteral("X1:1 x1:2 X1:3"));
+}
+
 	/// X1:1 drawn again on a wire with another number: which one stays is
 	/// asked, as everywhere else
 void tst_partplacement::joiningAsksForTheNumber()
 {
+	QFETCH(bool, label_names_strip);
+	QetSettings::setTerminalLabelNamesStrip(label_names_strip);
+	const auto names_off = qScopeGuard([]() {QetSettings::setTerminalLabelNamesStrip(false);});
 	QETProject project;
 	project.setTerminalsJoinByLabel(true);
 	project.setJoinedTerminalsOneCircuit(true);

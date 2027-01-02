@@ -59,6 +59,7 @@ class tst_newprojectdefaults : public QObject
 		d.plant_and_location_inherited = true;
 		d.terminal_sides = true;
 		d.number_wires = true;
+		d.number_cables = true;
 		d.designation_display = LabelShows::Short;
 		d.drawing_standard = Standard::Iec;
 		return d;
@@ -73,6 +74,7 @@ class tst_newprojectdefaults : public QObject
 		QCOMPARE(project.terminalSides(), d.terminal_sides);
 		QCOMPARE(project.projectProperties().value(QStringLiteral("wire_number_pattern_active")).toString()
 				 == QLatin1String("true"), d.number_wires);
+		QCOMPARE(project.hasCableAutoNum(), d.number_cables);
 		QCOMPARE(project.designationDisplay(), d.designation_display);
 		QCOMPARE(project.drawingStandard(), d.drawing_standard);
 	}
@@ -130,6 +132,7 @@ private slots:
 		differ += one.plant_and_location_inherited != built.plant_and_location_inherited;
 		differ += one.terminal_sides != built.terminal_sides;
 		differ += one.number_wires != built.number_wires;
+		differ += one.number_cables != built.number_cables;
 		differ += one.designation_display != built.designation_display;
 		differ += one.drawing_standard != built.drawing_standard;
 		QCOMPARE(differ, 1);
@@ -141,7 +144,7 @@ private slots:
 	/// the settings say later; one saved before does not take them
 	void aProjectKeepsItsOwn()
 	{
-		QCOMPARE(optionKeys().size(), 8);
+		QCOMPARE(optionKeys().size(), 9);
 		const QString before = m_dir.filePath(QStringLiteral("before.qet"));
 		const QString after = m_dir.filePath(QStringLiteral("after.qet"));
 		{
@@ -206,7 +209,7 @@ private slots:
 			auto *options = page.findChild<NewProjectOptionsWidget *>();
 			QVERIFY(options);
 			const QList<QCheckBox *> boxes = options->findChildren<QCheckBox *>();
-			QCOMPARE(boxes.size(), 6);
+			QCOMPARE(boxes.size(), 7);
 			for (QCheckBox *box : boxes) box->toggle();
 			auto *display = options->findChild<QComboBox *>(QStringLiteral("designationDisplay"));
 			display->setCurrentIndex(display->findData(static_cast<int>(LabelShows::Short)));

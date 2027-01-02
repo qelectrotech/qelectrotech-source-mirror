@@ -25,6 +25,9 @@
 
 #include "autoNum/wirenumberpattern.h"
 #include "autoconnect.h"
+#include "cable/cable.h"
+#include "cable/cablemanager.h"
+#include "cablelist/cabletypelist.h"
 #include "conductorproperties.h"
 #include "diagramview.h"
 #include "project/newprojectdefaults.h"
@@ -490,6 +493,23 @@ private slots:
 		WorkflowPresets::use(Kind::Structured);
 		QCOMPARE(QetSettings::splitWireNumbers(), Split::Keep);
 		QVERIFY(!AutoConnect::dragPlacesWithAutoConductor());
+}
+
+	/// The first cable is W1 without a question, the next one W2
+	void partsDrivenNumbersTheCables()
+	{
+		WorkflowPresets::use(Kind::PartsDriven);
+		QETProject fresh;
+		Diagram *folio = fresh.addNewDiagram();
+		QVERIFY(fresh.hasCableAutoNum());
+		QCOMPARE(CableManager::nextDesignation(&fresh, folio), QStringLiteral("W1"));
+		fresh.newCable()->setDesignation(QStringLiteral("W1"));
+		QCOMPARE(CableManager::nextDesignation(&fresh, folio), QStringLiteral("W2"));
+		QVERIFY(CableTypeList::typeIsPartNumber());
+		WorkflowPresets::use(Kind::Structured);
+		QETProject other;
+		QVERIFY(!other.hasCableAutoNum());
+		QVERIFY(!CableTypeList::typeIsPartNumber());
 	}
 
 	void theWindow()

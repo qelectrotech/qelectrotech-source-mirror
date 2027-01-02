@@ -457,7 +457,9 @@ QUndoCommand *JoinTerminalDialog::join(TerminalElement *symbol,
 		new_info_.remove(QETInformation::ELMT_FORMULA_ID);
 	}
 	if (new_info_ != old_info_) {
-		new ChangeElementInformationCommand(symbol, old_info_, new_info_, undo_);
+			//It goes where the block is, whatever strip the label names
+		(new ChangeElementInformationCommand(symbol, old_info_, new_info_, undo_))
+				->setStaysInStrip();
 	}
 	new JoinTerminalsCommand(strip_, head, {symbol->realTerminal()}, undo_);
 	return undo_;

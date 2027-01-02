@@ -117,6 +117,11 @@ class CableTypeList
 		//Cable semantics
 		static QString designation(const CableTypeRecord &record);
 		static QString typeName(const CableTypeRecord &record, bool unified = false);
+			///Whether typeName() of a line of the material file is the
+			///maker's part number, not its description, which can be too
+			///long to stand beside the cable. Off by default.
+		static bool typeIsPartNumber();
+		static void setTypeIsPartNumber(bool part_number);
 		static int coreCount(const CableTypeRecord &record);
 		static QStringList coreColors(const CableTypeRecord &record);
 		static QString manufacturer(const CableTypeRecord &record);

@@ -779,6 +779,7 @@ void ElementInfoWidget::updateUi()
 		bool any_terminal = false;
 		bool all_terminal = !alive.isEmpty();
 		bool any_non_report = false;
+		bool any_id = false;
 		bool all_non_report = !alive.isEmpty();
 		for (Element *el : std::as_const(alive)) {
 			if (!elementSupportsInfo(el)) {
@@ -787,6 +788,8 @@ void ElementInfoWidget::updateUi()
 			const bool is_term = (el->elementData().m_type == ElementData::Terminal);
 			any_terminal = any_terminal || is_term;
 			all_terminal = all_terminal && is_term;
+			any_id = any_id || (el->linkType()
+						& (Element::Master | Element::Simple | Element::Terminale));
 			const bool is_report = (el->linkType() & Element::AllReport);
 			any_non_report = any_non_report || !is_report;
 			all_non_report = all_non_report && !is_report;
@@ -817,6 +820,9 @@ void ElementInfoWidget::updateUi()
 				m_multi_initial_values.insert(key, common);
 				eipw->setText(common);
 			}
+				//After the text: what is there already is not refused
+			if (key == QETInformation::ELMT_LABEL)
+				eipw->setIsId(any_id, any_terminal);
 			eipw->setEnabled(all_support_info);
 		}
 
@@ -892,6 +898,11 @@ void ElementInfoWidget::updateUi()
 	for (ElementInfoPartWidget *eipw : m_eipw_list) {
 		eipw -> setText (element_info[eipw->key()].toString());
 	}
+		//A contact may name the place of its device: +CP1-K1
+	const auto type = m_element->linkType();
+	if (auto *label = infoPartWidgetForKey(QETInformation::ELMT_LABEL))
+		label->setIsId(type & (Element::Master | Element::Simple | Element::Terminale),
+					   type & Element::Terminale);
 	refreshSchemeRow();
 	if (m_freeze_cb) {
 		m_freeze_cb->setChecked(m_element->isFreezeLabel());

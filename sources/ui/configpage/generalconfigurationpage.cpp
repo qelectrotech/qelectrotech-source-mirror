@@ -252,6 +252,8 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 		QetSettings::stripHeaderFitsItsBox());
 	ui->m_strip_sort_by_label->setChecked(QetSettings::stripSortedByLabel());
 	ui->m_cable_cores_by_role_cb->setChecked(QetSettings::cableCoresByRole());
+	ui->m_cable_cores_clear_cb->setChecked(QetSettings::cableCoresClearOfTexts());
+	ui->m_cable_type_part_number_cb->setChecked(CableTypeList::typeIsPartNumber());
 	ui->m_new_folio_group_cb->setChecked(QetSettings::newFolioTakesPreviousGroup());
 	ui->m_folios_by_group_cb->setChecked(QetSettings::foliosListedByGroup());
 	ui->m_macro_ask_labels_cb->setChecked(QetSettings::askLabelsPlacingMacro());
@@ -261,9 +263,17 @@ GeneralConfigurationPage::GeneralConfigurationPage(QWidget *parent) :
 	connect(ui->m_symbol_ask_label_part_cb, &QCheckBox::toggled,
 			ui->m_ask_label_part_row_cb, &QWidget::setEnabled);
 	ui->m_ask_label_in_use_cb->setChecked(QetSettings::askLabelInUse());
+	ui->m_refuse_signs_cb->setChecked(QetSettings::refuseReservedSigns());
+	ui->m_wires_below_first_cb->setChecked(QetSettings::renumberWiresBelowFirst());
+	ui->m_renumber_devices_cb->setChecked(QetSettings::renumberDevicesByLabel());
 	ui->m_ask_unknown_part_cb->setChecked(QetSettings::askUnknownPart());
 	ui->m_terminals_placed_with_sides_cb->setChecked(QetSettings::terminalsPlacedWithSides());
+	ui->m_terminals_without_pin_cb->setChecked(QetSettings::terminalsWithoutPinInReports());
 	ui->m_terminals_join_strip_cb->setChecked(QetSettings::terminalsJoinStripOfLabel());
+	ui->m_parts_fit_types_cb->setChecked(QetSettings::checkPartsFitDeviceTypes());
+	ui->m_folio_numbers_cb->setChecked(QetSettings::checkFolioNumbers());
+	ui->m_copies_get_next_ids_cb->setChecked(QetSettings::copiesGetNextIds());
+	ui->m_terminal_label_names_strip_cb->setChecked(QetSettings::terminalLabelNamesStrip());
 	ui->m_check_while_drawing_cb->setChecked(QetSettings::checkWhileDrawing());
 	ui->m_list_unfinished_cb->setChecked(QetSettings::listUnfinishedWhileDrawing());
 	ui->m_list_unfinished_cb->setEnabled(ui->m_check_while_drawing_cb->isChecked());
@@ -749,9 +759,17 @@ void GeneralConfigurationPage::applyConf()
 	QetSettings::setAskLabelAndPartPlacingSymbol(ui->m_symbol_ask_label_part_cb->isChecked());
 	QetSettings::setAskLabelAndPartForRow(ui->m_ask_label_part_row_cb->isChecked());
 	QetSettings::setAskLabelInUse(ui->m_ask_label_in_use_cb->isChecked());
+	QetSettings::setRefuseReservedSigns(ui->m_refuse_signs_cb->isChecked());
+	QetSettings::setRenumberWiresBelowFirst(ui->m_wires_below_first_cb->isChecked());
+	QetSettings::setRenumberDevicesByLabel(ui->m_renumber_devices_cb->isChecked());
 	QetSettings::setAskUnknownPart(ui->m_ask_unknown_part_cb->isChecked());
 	QetSettings::setTerminalsPlacedWithSides(ui->m_terminals_placed_with_sides_cb->isChecked());
+	QetSettings::setTerminalsWithoutPinInReports(ui->m_terminals_without_pin_cb->isChecked());
 	QetSettings::setTerminalsJoinStripOfLabel(ui->m_terminals_join_strip_cb->isChecked());
+	QetSettings::setCheckPartsFitDeviceTypes(ui->m_parts_fit_types_cb->isChecked());
+	QetSettings::setCheckFolioNumbers(ui->m_folio_numbers_cb->isChecked());
+	QetSettings::setCopiesGetNextIds(ui->m_copies_get_next_ids_cb->isChecked());
+	QetSettings::setTerminalLabelNamesStrip(ui->m_terminal_label_names_strip_cb->isChecked());
 	QetSettings::setCheckWhileDrawing(ui->m_check_while_drawing_cb->isChecked());
 	QetSettings::setListUnfinishedWhileDrawing(ui->m_list_unfinished_cb->isChecked());
 	QetSettings::setSplitWireNumbers(QetSettings::SplitWireNumbers(
@@ -812,6 +830,8 @@ void GeneralConfigurationPage::applyConf()
 	}
 	QetSettings::setStripSortedByLabel(ui->m_strip_sort_by_label->isChecked());
 	QetSettings::setCableCoresByRole(ui->m_cable_cores_by_role_cb->isChecked());
+	QetSettings::setCableCoresClearOfTexts(ui->m_cable_cores_clear_cb->isChecked());
+	CableTypeList::setTypeIsPartNumber(ui->m_cable_type_part_number_cb->isChecked());
 	WiringRules::setMasterEnabled(ui->m_wiring_rules_cb->isChecked());
 	{
 		const WiringRules::Settings before = WiringRules::applicationSettings();

@@ -129,15 +129,17 @@ namespace MacroLabels
 			}
 			return changed ? document.toHtml() : html;
 		}
+	}
 
-			/// The place of a folio or device: =plant+location
-		QString placeOf(const QString &plant, const QString &location)
-		{
-			QString place;
-			if (!plant.isEmpty()) place += QLatin1Char('=') + plant;
-			if (!location.isEmpty()) place += QLatin1Char('+') + location;
-			return place;
-		}
+	/**
+		@return the place of a folio or device: =plant+location
+	*/
+	QString placeOf(const QString &plant, const QString &location)
+	{
+		QString place;
+		if (!plant.isEmpty()) place += QLatin1Char('=') + plant;
+		if (!location.isEmpty()) place += QLatin1Char('+') + location;
+		return place;
 	}
 
 	/**
@@ -198,14 +200,24 @@ namespace MacroLabels
 	{
 		QList<Field> list;
 		QSet<QPair<int, QString>> known;
-		const auto add = [&](Field::Kind kind, const QString &value) {
+		const auto add = [&](Field::Kind kind, const QString &value, const QString &link = QString()) {
 			const QString saved = value.trimmed();
-			if (saved.isEmpty() || known.contains({kind, saved})) return;
+			if (saved.isEmpty()) return;
+			if (kind == Field::Label && known.contains({kind, saved})) {
+				for (Field &field : list) {
+					if (field.kind != kind || field.saved != saved) continue;
+					field.is_id = field.is_id || link != QLatin1String("slave");
+					field.terminal = field.terminal || link == QLatin1String("terminal");
+				}
+			}
+			if (known.contains({kind, saved})) return;
 			known.insert({kind, saved});
 			Field field;
 			field.kind = kind;
 			field.saved = saved;
 			field.value = saved;
+			field.is_id = link != QLatin1String("slave");
+			field.terminal = link == QLatin1String("terminal");
 			list << field;
 		};
 		const auto addText = [&](const QString &text) {
@@ -225,7 +237,7 @@ namespace MacroLabels
 					if (report) {
 						addText(info.text());
 					} else {
-						add(Field::Label, info.text());
+						add(Field::Label, info.text(), link);
 					}
 				} else if (name != QLatin1String(FormulaKey)) {
 					addText(info.text());
@@ -266,7 +278,8 @@ namespace MacroLabels
 			}
 		}
 		if (isFree(label)) return label;
-		static const QRegularExpression last_number(QStringLiteral("(\\d+)(\\D*)$"));
+			//Not one before a colon: X1:PE is a pin of X1, its copy no pin of X2
+		static const QRegularExpression last_number(QStringLiteral("(\\d+)([^\\d:]*)$"));
 		const auto match = last_number.match(label);
 		if (!match.hasMatch()) {
 			for (int n = 1 ; ; ++n)
@@ -274,8 +287,11 @@ namespace MacroLabels
 		}
 		const QString head = label.left(match.capturedStart(1));
 		const QString tail = match.captured(2);
+			//K01 is followed by K02
+		const int width = match.captured(1).startsWith(QLatin1Char('0'))
+				? int(match.capturedLength(1)) : 0;
 		for (qlonglong n = match.captured(1).toLongLong() + 1 ; ; ++n) {
-			const QString candidate = head + QString::number(n) + tail;
+			const QString candidate = head + QStringLiteral("%1").arg(n, width, 10, QLatin1Char('0')) + tail;
 			if (isFree(candidate)) return candidate;
 		}
 	}
@@ -293,9 +309,11 @@ namespace MacroLabels
 		@return the designations (=plant+location-label) the devices of
 		@p folio's project hold. A label typed with its sign ("-K1") is
 		the same designation as "K1"; the ones typed so are also put in
-		@p typed_with_sign, without it, when given.
+		@p typed_with_sign, without it, when given. The devices @p except
+		hold none.
 	*/
-	QSet<QString> taken(Diagram *folio, QSet<QString> *typed_with_sign)
+	QSet<QString> taken(Diagram *folio, QSet<QString> *typed_with_sign,
+						const QSet<QUuid> &except)
 	{
 		QSet<QString> taken;
 		if (!folio || !folio->project()) return taken;
@@ -305,7 +323,8 @@ namespace MacroLabels
 			//The ID a contact waits for is free: the device may be this one
 		const QSet<QUuid> waiting = DeviceById::waitingContacts(project);
 		while (query.next()) {
-			if (waiting.contains(QUuid(query.value(3).toString()))) continue;
+			const QUuid uuid(query.value(3).toString());
+			if (waiting.contains(uuid) || except.contains(uuid)) continue;
 			QString label = query.value(0).toString().trimmed();
 			if (label.startsWith(QLatin1Char('-'))) {
 				label.remove(0, 1);

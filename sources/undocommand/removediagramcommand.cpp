@@ -19,6 +19,7 @@
 
 #include <qetproject.h>
 #include <diagram.h>
+#include "../TerminalStrip/UndoCommand/terminalsfollowlabelcommand.h"
 #include "circuits/circuitcommands.h"
 #include "../dataBase/projectdatabase.h"
 #include "../qetgraphicsitem/element.h"
@@ -65,7 +66,10 @@ RemoveDiagramCommand::RemoveDiagramCommand(QETProject *project, Diagram *diagram
 		//The circuit instances drawn on the folio go with it
 	RemoveCircuitInstancesCommand::forRemovedFolio(diagram, this);
 
-	if (!project || !diagram || !project->contactsFollowId()) return;
+	if (!project || !diagram) return;
+	TerminalsFollowLabelCommand::forRemovedFolio(project, diagram, &m_leave_strips);
+
+	if (!project->contactsFollowId()) return;
 	project->buildFoliosHoldingSymbols(linkedAcross(project, diagram));
 	for (Element *element : diagram->elements())
 		LinkElementCommand::leaveWaiting(element, &m_leave_waiting, {}, diagram);
@@ -90,6 +94,7 @@ void RemoveDiagramCommand::redo()
 		return;
 	}
 	m_leave_waiting.redo();
+	m_leave_strips.redo();
 	m_project->detachDiagram(m_diagram);
 	m_owns_diagram = true;
 	QUndoCommand::redo();
@@ -102,6 +107,7 @@ void RemoveDiagramCommand::undo()
 	}
 	QUndoCommand::undo();
 	m_project->addDiagram(m_diagram, m_position);
+	m_leave_strips.undo();
 	m_leave_waiting.undo();
 	m_owns_diagram = false;
 }

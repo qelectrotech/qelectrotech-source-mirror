@@ -36,6 +36,8 @@ class MacroLabelsDialog : public QDialog
 		explicit MacroLabelsDialog(const QList<MacroLabels::Field> &fields, QWidget *parent = nullptr);
 		QList<MacroLabels::Field> fields() const;
 
+		void accept() override;
+
 	public slots:
 		void acceptAll();
 

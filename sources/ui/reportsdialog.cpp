@@ -146,6 +146,15 @@ void ReportsDialog::refresh()
 		for (int c = 0 ; c < m_shown.headers.size() ; ++c)
 			m_table->setItem(r, c, new QTableWidgetItem(m_shown.rows.at(r).at(c)));
 	m_table->resizeColumnsToContents();
+		//A long description must not push the part number out of sight: such
+		//a column starts narrower, with the whole text in the tooltip
+	const int widest = 40 * m_table->fontMetrics().averageCharWidth();
+	for (int c = 0 ; c < m_table->columnCount() ; ++c) {
+		if (m_table->columnWidth(c) <= widest) continue;
+		m_table->setColumnWidth(c, widest);
+		for (int r = 0 ; r < m_table->rowCount() ; ++r)
+			m_table->item(r, c)->setToolTip(m_table->item(r, c)->text());
+	}
 	if (m_shown.error.isEmpty())
 		m_summary->setText(tr("%n row(s).", nullptr, int(m_shown.rows.size())));
 	else

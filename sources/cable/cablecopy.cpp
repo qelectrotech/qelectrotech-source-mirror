@@ -25,11 +25,13 @@
 #include <diagram.h>
 #include <qetgraphicsitem/conductor.h>
 #include <qetproject.h>
+#include <utils/qetutils.h>
 
 #include <QDomDocument>
 #include <QHash>
 #include <QSet>
 
+#include <algorithm>
 #include <utility>
 
 namespace
@@ -171,10 +173,28 @@ QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root,
 		//a cable running over two of them stays one cable in the copy.
 	QHash<QUuid, Cable *> own_copies;
 	QHash<QUuid, Cable *> &copies = shared ? *shared : own_copies;
+		//The fragment has the lines in the order the scene gave them. The
+		//copies are numbered in the order of the cables copied from, so
+		//that of two cables the first one stays the first
+	QList<QPair<QString, QDomElement>> elements;
 	for (QDomElement element = block.firstChildElement(QStringLiteral("cable"));
 		 !element.isNull();
 		 element = element.nextSiblingElement(QStringLiteral("cable")))
 	{
+		Cable named;
+		named.fromXml(element);
+			//"-W10" and "W9" in one project are in their order too
+		QString name = named.designation().trimmed();
+		if (name.startsWith(QLatin1Char('-'))) name.remove(0, 1);
+		elements.append({name, element});
+	}
+	std::stable_sort(elements.begin(), elements.end(),
+					 [](const auto &a, const auto &b) {
+		return QETUtils::naturalLessThan(a.first, b.first);
+	});
+	for (const auto &entry : std::as_const(elements))
+	{
+		const QDomElement element = entry.second;
 		if (element.attribute(QStringLiteral("x1")).isEmpty()) continue;
 
 			//The section of the copy, standing where the section it was

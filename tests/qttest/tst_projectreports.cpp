@@ -29,6 +29,7 @@
 #include "reports/projectreports.h"
 #include "ui/plantslocationsdialog.h"
 #include "ui/reportsdialog.h"
+#include "utils/qetsettings.h"
 
 #include <QComboBox>
 #include <QDomDocument>
@@ -175,6 +176,45 @@ class tst_projectreports : public QObject
 		folio->addItem(conductor);
 		const auto again = ProjectReports::read(&project, ProjectReports::report(QStringLiteral("wires")));
 		QVERIFY(column(again, 4).contains(QStringLiteral("=FACTORY+CP1-X5:1")));
+	}
+
+		/// With the setting a terminal is X5:1 on both sides, in each list
+	void terminalsWithoutTheirPin()
+	{
+		const auto clean = qScopeGuard([]() {QetSettings::setTerminalsWithoutPinInReports(false);});
+		QETProject project;
+		build(project);
+		Diagram *folio = project.folios().first();
+		Element *x = symbol(folio, QStringLiteral("X5:1"), QStringLiteral("terminal"));
+		Element *loose = symbol(folio, QStringLiteral("T7"), QStringLiteral("terminal"));
+		Element *k = symbol(folio, QStringLiteral("K3"));
+		Element *m = symbol(folio, QStringLiteral("M3"));
+		QVERIFY(x && loose && k && m);
+		wire(folio, k, x, QStringLiteral("201"));
+		wire(folio, x, m, QStringLiteral("202"));
+		wire(folio, m, loose, QStringLiteral("203"));
+		const auto ends = [&project](const char *id, int from, int to) {
+			const auto table = ProjectReports::read(&project, ProjectReports::report(QLatin1String(id)));
+			QStringList all{table.error};
+			for (const QStringList &row : table.rows)
+				all << row.at(from).split(QStringLiteral(", ")) << row.at(to).split(QStringLiteral(", "));
+			return all;
+		};
+		const QString name = QStringLiteral("=FACTORY+CP1-X5:1");
+		const QString second = QStringLiteral("=FACTORY+CP1-X5:1:2");
+			//As before: the second pin is added
+		QCOMPARE(ends("wires", 3, 4).count(name), 1);
+		QCOMPARE(ends("wires", 3, 4).count(second), 1);
+		QetSettings::setTerminalsWithoutPinInReports(true);
+		QCOMPARE(ends("wires", 3, 4).count(name), 2);
+		QCOMPARE(ends("wires", 3, 4).count(second), 0);
+		QVERIFY(ends("potentials", 3, 3).contains(name));
+		QVERIFY(!ends("potentials", 3, 3).contains(second));
+			//A device keeps its pin, and so does a terminal of no strip
+		QVERIFY(ends("wires", 3, 4).contains(QStringLiteral("=FACTORY+CP1-K3:2")));
+		QVERIFY(ends("wires", 3, 4).contains(QStringLiteral("=FACTORY+CP1-T7:1")));
+		for (const auto &report : ProjectReports::all())
+			QCOMPARE(ProjectReports::read(&project, report).error, QString());
 	}
 
 	void limitedToAPlace()
@@ -472,6 +512,27 @@ class tst_projectreports : public QObject
 		table.rows.clear();
 		QCOMPARE(ProjectReports::writePdf(table, QStringLiteral("Wire list"), QString(),
 										  m_dir.filePath(QStringLiteral("empty.pdf"))), 1);
+	}
+
+		/// A long description leaves the columns after it in sight
+	void longTextsStartNarrow()
+	{
+		QETProject project;
+		build(project);
+		const QString text = QStringLiteral("Motor, 3-phase, foot mounted ").repeated(12).trimmed();
+		auto *element = project.diagrams().first()->elements().first();
+		auto info = element->elementInformations();
+		info.addValue(QStringLiteral("description"), text);
+		element->setElementInformations(info);
+		ReportsDialog dialog(&project);
+		auto *table = dialog.findChild<QTableWidget *>(QStringLiteral("reportTable"));
+		QVERIFY(table);
+		const auto found = table->findItems(text, Qt::MatchExactly);
+		QCOMPARE(found.size(), 1);
+		QCOMPARE(found.first()->toolTip(), text);
+		const int column = found.first()->column();
+		QVERIFY(table->columnWidth(column) <= 40 * table->fontMetrics().averageCharWidth());
+		QVERIFY(table->columnViewportPosition(column + 2) < dialog.width() * 2 / 3);
 	}
 
 	void dialogShowsAndExports()

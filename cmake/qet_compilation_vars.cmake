@@ -231,6 +231,12 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/import/splan/splanimportdialog.h
   ${QET_DIR}/sources/diagramevent/macrolabels.cpp
   ${QET_DIR}/sources/diagramevent/macrolabels.h
+  ${QET_DIR}/sources/reservedsigns.cpp
+  ${QET_DIR}/sources/reservedsigns.h
+  ${QET_DIR}/sources/autoNum/devicerenumber.cpp
+  ${QET_DIR}/sources/autoNum/devicerenumber.h
+  ${QET_DIR}/sources/ui/devicerenumberdialog.cpp
+  ${QET_DIR}/sources/ui/devicerenumberdialog.h
   ${QET_DIR}/sources/ui/macrolabelsdialog.cpp
   ${QET_DIR}/sources/ui/macrolabelsdialog.h
   ${QET_DIR}/sources/drawinglayers/drawinglayers.cpp
@@ -486,6 +492,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/shortcutbarsettings.h
   ${QET_DIR}/sources/connectionsymbols.cpp
   ${QET_DIR}/sources/connectionsymbols.h
+  ${QET_DIR}/sources/copiedids.cpp
+  ${QET_DIR}/sources/copiedids.h
   ${QET_DIR}/sources/diagramtoolbarsettings.cpp
   ${QET_DIR}/sources/diagramtoolbarsettings.h
   ${QET_DIR}/sources/toolbarsettings.cpp
@@ -1066,6 +1074,8 @@ set(QET_SRC_FILES
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/setstripbridgescommand.h
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.cpp
   ${QET_DIR}/sources/TerminalStrip/UndoCommand/sortterminalstripcommand.h
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/terminalsfollowlabelcommand.cpp
+  ${QET_DIR}/sources/TerminalStrip/UndoCommand/terminalsfollowlabelcommand.h
   ${QET_DIR}/sources/TerminalStrip/GraphicsItem/demoterminalstrip.cpp
   ${QET_DIR}/sources/TerminalStrip/GraphicsItem/demoterminalstrip.h
   ${QET_DIR}/sources/TerminalStrip/GraphicsItem/terminalstripitem.cpp
