@@ -9786,6 +9786,14 @@ class ZippedProjectWithoutBinary(unittest.TestCase):
         self.assertEqual((scan["total"], scan["non_empty"]), (2, 2))
         self.assertEqual(scan["skipped_qetz"], ["p2.qetz"])
 
+    def test_scan_counts_no_numbering_rule_as_a_wire(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "p.qet").write_text(
+                "<project><autonum><conductor cable='x'/></autonum><diagram><conductors>"
+                "<conductor cable='W1'/></conductors></diagram></project>")
+            scan = m.tool_scan(tmp)
+        self.assertEqual((scan["total"], scan["distinct_values"]), (1, [("W1", 1)]))
+
     def test_scan_reads_a_database_project(self):
         with tempfile.TemporaryDirectory() as tmp:
             m._forget_qetz_copies()
@@ -9927,7 +9935,8 @@ class TestLinksThatLeadOut(unittest.TestCase):
             ws, other = Path(d, "ws").resolve(), Path(d, "other").resolve()
             ws.mkdir()
             other.mkdir()
-            (other / "p.qet").write_text("<project><conductor cable='private'/></project>")
+            (other / "p.qet").write_text("<project><conductors><conductor cable='private'/>"
+                                          "</conductors></project>")
             (other / "s.elmt").write_text("<definition><names><name lang='en'>Hidden</name>"
                                           "</names></definition>")
             (ws / "p.qet").symlink_to(other / "p.qet")

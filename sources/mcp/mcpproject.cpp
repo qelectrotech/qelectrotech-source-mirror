@@ -1095,8 +1095,13 @@ QJsonObject scan(const QJsonObject &arguments,
 			continue;
 		}
 		qint64 here = 0;
-		const Elements found = all(document.documentElement(), tag);
-		for (const QDomElement &e : found) {
+		Elements found = all(document.documentElement(), tag);
+		// A folio's numbering rule is a <conductor> too, and no wire
+		if (tag == QLatin1String("conductor"))
+			found.removeIf([](const QDomElement &e) {
+				return e.parentNode().nodeName() != QLatin1String("conductors");
+			});
+		for (const QDomElement &e : std::as_const(found)) {
 			const QString value = e.attribute(name).trimmed();
 			if (value.isEmpty()) continue;
 			++here;

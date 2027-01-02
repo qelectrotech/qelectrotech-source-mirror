@@ -939,7 +939,9 @@ def tool_scan(directory: str, tag: str = "conductor",
             unreadable.append({"file": f.name, "error": str(exc)})
             continue
         n = ne = 0
-        for node in root.iter(tag):
+        # a folio's numbering rule is a <conductor> too, and no wire
+        for node in (root.iterfind(".//conductors/conductor") if tag == "conductor"
+                     else root.iter(tag)):
             n += 1
             v = (node.get(attribute) or "").strip()
             if v:

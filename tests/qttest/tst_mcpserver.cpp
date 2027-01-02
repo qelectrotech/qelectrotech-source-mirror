@@ -852,14 +852,18 @@ JSON.parse(cases).map(function (c, i) {
 			const QString folder = m_ws + "/scan";
 			QVERIFY(QDir().mkpath(folder));
 			write(folder + "/in.qet",
-					"<project><conductor cable='W1'/></project>");
+					"<project><autonum><conductor cable='W2'/></autonum>"
+					"<conductors><conductor "
+					"cable='W1'/></conductors></project>");
 			write(m_ws + "-other/out.qet",
-					"<project><conductor cable='W-secret-9'/></project>");
+					"<project><conductors><conductor cable='W-secret-9'/>"
+					"</conductors></project>");
 			QVERIFY(QFile::link(m_ws + "-other/out.qet", folder + "/link.qet"));
 			McpServer s = server();
 			const QJsonObject r = call(s, "qet_scan",
 					{{ "directory",
 						folder }});
+			QCOMPARE(answer(r)["total"].toInt(), 1); // the rule is no wire
 			QCOMPARE(answer(r)["non_empty"].toInt(), 1);
 			QVERIFY(text(r).contains("leads out"));
 			QVERIFY(!text(r).contains("W-secret-9"));
