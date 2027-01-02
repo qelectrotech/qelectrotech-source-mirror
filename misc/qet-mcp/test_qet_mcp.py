@@ -3353,6 +3353,14 @@ class PathPolicy(unittest.TestCase):
             self.assertFalse(m._other_share("C:\\a.qet", []))
             self.assertFalse(m._other_share("\\\\?\\C:\\a.qet", []))     # a long path, here
 
+    def test_no_folder_is_made_outside_on_the_way_to_the_output(self):
+        way = self.outside / "made" / ".." / ".." / "workspace" / "sub" / "a.elmt"
+        args = {"output": str(way)}
+        m.enforce_path_policy("qet_element_build", args)
+        Path(args["output"]).parent.mkdir(parents=True)
+        self.assertFalse((self.outside / "made").exists())
+        self.assertTrue((self.root / "sub").is_dir())
+
     def test_a_symbol_path_that_is_not_text_is_refused(self):
         op = {"op": "add_element", "folio": 0, "path": ["common://a.elmt"], "x": 0, "y": 0}
         with self.assertRaisesRegex(ValueError, "must be text"):

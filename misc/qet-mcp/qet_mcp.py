@@ -8623,6 +8623,10 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
         if arg not in arguments:
             continue
         out = _check_path(arguments[arg], arg, "write", roots)
+        if ".." in Path(arguments[arg]).parts:
+            # Making its folders would make those before the ".." as well,
+            # which can be anywhere
+            arguments[arg] = str(out)
         # Writing over something that is already there is the one step this
         # server cannot undo, so it is the one step it will not take on its
         # own. qet_project_new already had this flag; the others now match it.
