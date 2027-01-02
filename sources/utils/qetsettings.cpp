@@ -455,6 +455,66 @@ namespace QetSettings
 		settings.setValue("diagrameditor/strip_list_filtered", filter);
 	}
 
+	bool stripPlanKeptOnSheet()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_plan_kept_on_sheet", false).toBool();
+	}
+
+	void setStripPlanKeptOnSheet(bool keep)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_plan_kept_on_sheet", keep);
+	}
+
+	bool stripPlanSplitToSheet()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_plan_split_to_sheet", false).toBool();
+	}
+
+	void setStripPlanSplitToSheet(bool split)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_plan_split_to_sheet", split);
+	}
+
+	bool stripCableDetailsShown()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_cable_details_shown", false).toBool();
+	}
+
+	void setStripCableDetailsShown(bool show)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_cable_details_shown", show);
+	}
+
+	bool stripPlanSplitByHeight()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_plan_split_by_height", false).toBool();
+	}
+
+	void setStripPlanSplitByHeight(bool split)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_plan_split_by_height", split);
+	}
+
+	bool stripPlanOwnSheet()
+	{
+		QSettings settings;
+		return settings.value("diagrameditor/strip_plan_own_sheet", false).toBool();
+	}
+
+	void setStripPlanOwnSheet(bool own)
+	{
+		QSettings settings;
+		settings.setValue("diagrameditor/strip_plan_own_sheet", own);
+	}
+
 	bool renumberDevicesByLabel()
 	{
 		QSettings settings;

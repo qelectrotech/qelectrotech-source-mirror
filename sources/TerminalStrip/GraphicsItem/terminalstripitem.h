@@ -43,6 +43,9 @@ class TerminalStripItem : public QetGraphicsItem
 		Q_PROPERTY(int drawStyleIndex READ drawStyleIndex WRITE setDrawStyleIndex)
 
 	public:
+			/// The room around the drawing within boundingRect()
+		static constexpr qreal drawing_margin{5};
+
 		TerminalStripItem(QPointer<TerminalStrip> strip, QGraphicsItem *parent = nullptr);
 		TerminalStripItem(QGraphicsItem *parent = nullptr);
 

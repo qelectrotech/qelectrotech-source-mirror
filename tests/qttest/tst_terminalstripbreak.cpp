@@ -49,6 +49,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QRandomGenerator>
 #include <QSignalSpy>
 #include <QStyleOptionGraphicsItem>
 #include <QTableWidget>
@@ -59,6 +60,14 @@
 #include <algorithm>
 
 #include "ui/alignmenttextdialog.h"
+#include "ui/configpage/projectconfigpages.h"
+#include "ui/projectpropertiesdialog.h"
+#include "ui/titleblockpropertieswidget.h"
+#include "cable/cable.h"
+#include "placerename.h"
+#include "titleblock/templatescollection.h"
+#include "titleblocktemplate.h"
+#include "utils/qetsettings.h"
 
 /**
 	The break of a terminal strip: a strip wider than the width the
@@ -295,6 +304,77 @@ class tst_terminalstripbreak : public QObject
 		const auto whole_ = sectionsOf(strip_, widthFor(strip_, 4));
 		QCOMPARE(whole_.size(), 1);
 		QCOMPARE(whole_.first().count, 4);
+	}
+
+		//The wires of a terminal are looked for through the drawing, so
+		//finding the breaks asks for them once
+	void breakingAsksForTheWiresOfATerminalOnce()
+	{
+		int asked_ = 0;
+		struct Real : TerminalStripDrawer::AbstractRealTerminalInterface
+		{
+			int *asked;
+			QString label() const override {return QStringLiteral("X1:1");}
+			bool isBridged() const override {return false;}
+			TerminalStripDrawer::AbstractBridgeInterface *bridge() const override
+			{return nullptr;}
+			QString xref() const override {return QString();}
+			QVector<Wire> wires() const override
+			{
+				++*asked;
+				return {Wire{QStringLiteral("K1:A1"), {}}};
+			}
+			bool hasWire() const override {return true;}
+		};
+		struct Block : TerminalStripDrawer::AbstractPhysicalTerminalInterface
+		{
+			QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface> real;
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface>>
+			realTerminals() const override {return {real};}
+		};
+		struct Strip : TerminalStripDrawer::AbstractTerminalStripInterface
+		{
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>> blocks;
+			QString installation() const override {return QString();}
+			QString location() const override {return QString();}
+			QString name() const override {return QStringLiteral("X1");}
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>>
+			physicalTerminal() const override {return blocks;}
+		};
+		auto strip_ = QSharedPointer<Strip>::create();
+		for (int i = 0 ; i < 40 ; ++i) {
+			auto real_ = QSharedPointer<Real>::create();
+			real_->asked = &asked_;
+			auto block_ = QSharedPointer<Block>::create();
+			block_->real = real_;
+			strip_->blocks << block_;
+		}
+		QETProject project;
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		const auto style_ = TerminalStripLayoutPattern::DrawStyle::Schematic;
+		const auto width_ = [&](int first, int count) {
+			TerminalStripDrawer::TerminalStripDrawer drawer_{
+				QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+							strip_, first, count), pattern_};
+			return drawer_.boundingRect().width();
+		};
+		const qreal max_ = width_(0, 15) + 1;
+		asked_ = 0;
+		const auto sections_ = TerminalStripDrawer::calculateSections(
+					strip_, pattern_, style_, max_);
+		QVERIFY(asked_ <= 40);
+		QCOMPARE(sections_.size(), 3);
+			//Each part is as long as fits, and no longer
+		int next_ = 0;
+		for (const auto &section_ : sections_) {
+			QCOMPARE(section_.first, next_);
+			next_ += section_.count;
+			QVERIFY(width_(section_.first, section_.count) <= max_);
+			QVERIFY(next_ == 40
+					|| width_(section_.first, section_.count + 1) > max_);
+		}
+		QCOMPARE(next_, 40);
 	}
 
 		//A part of a strip is saved with the folio and read back as the
@@ -1190,6 +1270,1090 @@ class tst_terminalstripbreak : public QObject
 			below_ = 0;
 		}
 		QCOMPARE(bottom_right_.bottom(), floor_ - below_);
+	}
+
+		//With the setting, the wires above the terminals and the cables
+		//under them are inside the sheet too, whatever the point chosen;
+		//a plan which has the room stays at that point
+	void thePlanIsKeptOnTheSheet()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		const QRectF room_ = folio_->border_and_titleblock.insideBorderRect();
+		AddTerminalStripItemDialog dialog(folio_);
+		const QRectF body_(0, 0, 300, 150);
+		const QRectF drawn_(-40, -120, 400, 420);
+
+		dialog.m_placement = Qt::AlignTop | Qt::AlignLeft;
+		QVERIFY(!room_.contains(drawn_.translated(
+				dialog.placementPos(folio_, body_, drawn_))));
+
+		QetSettings::setStripPlanKeptOnSheet(true);
+		for (const auto vertical_ : {Qt::AlignTop, Qt::AlignVCenter, Qt::AlignBottom}) {
+			for (const auto horizontal_ : {Qt::AlignLeft, Qt::AlignHCenter, Qt::AlignRight}) {
+				dialog.m_placement = vertical_ | horizontal_;
+				const QRectF placed_ = drawn_.translated(
+						dialog.placementPos(folio_, body_, drawn_));
+				QVERIFY(room_.contains(placed_));
+				QVERIFY(!placed_.intersects(
+						folio_->border_and_titleblock.titleBlockRect()));
+			}
+		}
+		dialog.m_placement = Qt::AlignCenter;
+		const QPointF at_ = dialog.placementPos(folio_, body_, body_);
+			//Nearly as big as the sheet: the margin gives way
+		const QRectF tight_(-10, -10, room_.width() - 8, room_.height() - 20);
+		QVERIFY(room_.contains(tight_.translated(
+				dialog.placementPos(folio_, body_, tight_))));
+			//Too big: its top left shows
+		const QRectF big_(-10, -10, 5000, 5000);
+		const QRectF shown_ = big_.translated(
+				dialog.placementPos(folio_, body_, big_));
+		QetSettings::setStripPlanKeptOnSheet(false);
+		QCOMPARE(at_, dialog.placementPos(folio_, body_, body_));
+		QCOMPARE(shown_.topLeft(), room_.topLeft() + QPointF(25, 25));
+	}
+
+		//With the setting, a strip wider than the sheet is in parts that
+		//fit it, all of its terminals once; the width of the project,
+		//when it has one, comes first
+	void aStripIsSplitToTheSheet()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *strip_ = stripOf(project, QStringLiteral("X1"), 120);
+		stripOf(project, QStringLiteral("X2"), 3);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QCOMPARE(tableOf(dialog)->rowCount(), 2);
+		}
+
+		QetSettings::setStripPlanSplitToSheet(true);
+		QetSettings::setStripPlanKeptOnSheet(true);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QVERIFY(tableOf(dialog)->rowCount() > 3);
+				//The new sheets are narrower than this one
+			auto border_ = project.defaultBorderProperties();
+			border_.columns_count /= 2;
+			project.setDefaultBorderProperties(border_);
+			const int parts_ = tableOf(dialog)->rowCount();
+			dialog.findChild<QCheckBox *>(QStringLiteral("m_place_all_cb"))
+					->setChecked(true);
+			QVERIFY(tableOf(dialog)->rowCount() > parts_);
+			dialog.place();
+		}
+		QMap<int, int> parts_;
+		for (auto *item_ : itemsOf(project)) {
+			const QRectF room_ = item_->diagram()->border_and_titleblock
+					.insideBorderRect();
+			QVERIFY(room_.contains(item_->boundingRect()
+								   .translated(item_->pos())));
+			if (item_->terminalStrip() == strip_) {
+				parts_.insert(item_->sectionFirst(), item_->sectionCount());
+			}
+		}
+		int next_ = 0;
+		for (auto it = parts_.cbegin() ; it != parts_.cend() ; ++it) {
+			QCOMPARE(it.key(), next_);
+			next_ += it.value();
+		}
+		QCOMPARE(next_, 120);
+
+		project.projectPropertiesHandler().terminalStripLayoutHandler()
+				.setStripBreak(true, widthFor(strip_, 60));
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QCOMPARE(tableOf(dialog)->rowCount(), 3);
+		}
+		QetSettings::setStripPlanSplitToSheet(false);
+		QetSettings::setStripPlanKeptOnSheet(false);
+	}
+
+		//The format and the title block of the terminal plan sheets are
+		//kept with the project, before its first strip too ; a project
+		//without them is saved as before
+	void thePlanSheetIsKept_data()
+	{
+		QTest::addColumn<QString>("file");
+		QTest::newRow("qet") << QStringLiteral("plan_sheet.qet");
+		QTest::newRow("qetz") << QStringLiteral("plan_sheet.qetz");
+	}
+
+	void thePlanSheetIsKept()
+	{
+		QFETCH(QString, file);
+		const QString path_ = m_dir.filePath(file);
+		TerminalPlanSheet sheet_;
+		sheet_.border.columns_count = 7;
+		sheet_.border.rows_height = 123;
+		sheet_.title_block.plant = QStringLiteral("TPLAN");
+		sheet_.title_block.title = QStringLiteral("Strip %{strip}");
+		sheet_.title_block.context.addValue(QStringLiteral("drawn"),
+											QStringLiteral("me"));
+		{
+			QETProject project;
+			project.addNewDiagram();
+			QVERIFY(!project.toXml().toString()
+					.contains(QLatin1String("terminal_plan_sheet")));
+			project.projectPropertiesHandler().terminalStripLayoutHandler()
+					.setPlanSheet(sheet_);
+			QVERIFY(projectDataBase::foreignChildren(
+						project.toXml().documentElement(), false).isEmpty());
+			project.setFilePath(path_);
+			QVERIFY(project.write().isOk());
+		}
+		QETProject again_(path_);
+		QCOMPARE(again_.state(), QETProject::Ok);
+		auto &handler_ = again_.projectPropertiesHandler()
+				.terminalStripLayoutHandler();
+		auto kept_ = handler_.planSheet();
+		QVERIFY(kept_.has_value());
+		QCOMPARE(kept_->border.columns_count, 7);
+		QCOMPARE(kept_->border.rows_height, 123.);
+		QCOMPARE(kept_->title_block.plant, QStringLiteral("TPLAN"));
+		QCOMPARE(kept_->title_block.title, QStringLiteral("Strip %{strip}"));
+		QCOMPARE(kept_->title_block.context.value(QStringLiteral("drawn"))
+				 .toString(), QStringLiteral("me"));
+		handler_.setPlanSheet(std::nullopt);
+		QVERIFY(!again_.toXml().toString()
+				.contains(QLatin1String("terminal_plan_sheet")));
+	}
+
+		//"Place all" makes its sheets like that with the setting alone,
+		//each named after its plan, and one undo takes them away
+	void theSheetsOfThePlansHaveTheirOwnFormat()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		stripOf(project, QStringLiteral("X1"), 3);
+		stripOf(project, QStringLiteral("X2"), 3);
+		TerminalPlanSheet sheet_;
+		sheet_.border = project.defaultBorderProperties();
+		sheet_.border.columns_count += 4;
+		sheet_.title_block.plant = QStringLiteral("TPLAN");
+		sheet_.title_block.title = QStringLiteral("Strip %{strip}");
+		sheet_.title_block.context.addValue(QStringLiteral("block"),
+											QStringLiteral("%{strip}!"));
+		project.projectPropertiesHandler().terminalStripLayoutHandler()
+				.setPlanSheet(sheet_);
+		const auto place_all_ = [&] {
+			AddTerminalStripItemDialog dialog(folio_);
+			dialog.findChild<QCheckBox *>(QStringLiteral("m_place_all_cb"))
+					->setChecked(true);
+			dialog.place();
+		};
+
+		place_all_();
+		QCOMPARE(project.diagrams().size(), 3);
+		QCOMPARE(project.diagrams().last()->border_and_titleblock.columnsCount(),
+				 project.defaultBorderProperties().columns_count);
+		project.undoStack()->undo();
+		QCOMPARE(project.diagrams().size(), 1);
+
+		QetSettings::setStripPlanOwnSheet(true);
+		place_all_();
+		QetSettings::setStripPlanOwnSheet(false);
+		QCOMPARE(project.diagrams().size(), 3);
+		for (int i : {1, 2}) {
+			auto &made_ = project.diagrams().at(i)->border_and_titleblock;
+			const QString strip_ = QStringLiteral("X%1").arg(i);
+			QCOMPARE(made_.columnsCount(), sheet_.border.columns_count);
+			QCOMPARE(made_.plant(), QStringLiteral("TPLAN"));
+			QCOMPARE(made_.title(), QStringLiteral("Strip ") + strip_);
+			QCOMPARE(made_.exportTitleBlock().context
+					 .value(QStringLiteral("block")).toString(), strip_ + "!");
+		}
+		QCOMPARE(folio_->border_and_titleblock.columnsCount(),
+				 project.defaultBorderProperties().columns_count);
+		project.undoStack()->undo();
+		QCOMPARE(project.diagrams().size(), 1);
+	}
+
+		//Chosen on the page of the project properties, which has it with
+		//the setting alone
+	void thePlanSheetIsChosenOnThePage()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		project.setModified(false);
+		const auto &handler_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler();
+		const auto group_ = [](QWidget &page) {
+			return page.findChild<QCheckBox *>(QStringLiteral("m_plan_sheet_check"));
+		};
+		{
+			TerminalStripProjectConfigPage page_(&project);
+			QVERIFY(!group_(page_));
+		}
+		QetSettings::setStripPlanOwnSheet(true);
+		{
+			TerminalStripProjectConfigPage page_(&project);
+			QVERIFY(group_(page_) && !group_(page_)->isChecked());
+			page_.applyProjectConf();
+			QVERIFY(!project.projectOptionsWereModified());
+			group_(page_)->setChecked(true);
+			page_.applyProjectConf();
+			QVERIFY(project.projectOptionsWereModified());
+			auto sheet_ = handler_.planSheet();
+			QVERIFY(sheet_.has_value());
+			QVERIFY(sheet_->border == project.defaultBorderProperties());
+		}
+		project.setModified(false);
+		{
+			TerminalStripProjectConfigPage page_(&project);
+			QVERIFY(group_(page_)->isChecked());
+			page_.applyProjectConf();
+			QVERIFY(!project.projectOptionsWereModified());
+			group_(page_)->setChecked(false);
+			page_.applyProjectConf();
+			QVERIFY(!handler_.planSheet().has_value());
+		}
+		QetSettings::setStripPlanOwnSheet(false);
+	}
+
+		//With the setting, a plan higher than the sheet is in parts that
+		//fit it, all of its terminals once. Where no part would fit, the
+		//strip stays whole
+	void aStripTooHighForTheSheetIsSplit()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *strip_ = project.newTerminalStrip(QString(), QString(),
+												QStringLiteral("X1"));
+			//A cable each, its box so wide that it stands under the last
+		for (int i = 0 ; i < 12 ; ++i) {
+			ElementData data_;
+			auto &info_ = data_.m_informations;
+			info_.addValue(QStringLiteral("label"), QString::number(i + 1));
+			info_.addValue(RealTerminal::cableInfoKey(),
+						   QStringLiteral("W%1").arg(i + 1));
+			info_.addValue(RealTerminal::cableTargetInfoKey(),
+						   QString(60, QLatin1Char('M')));
+			strip_->addTerminal(RealTerminal::createSpare(data_));
+		}
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		const auto height_ = [&](int first, int count) {
+			return TerminalStripDrawer::TerminalStripDrawer(
+				QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+					interfaceOf(strip_), first, count), pattern_)
+					.boundingRect().height();
+		};
+		QVERIFY(height_(0, 12) > height_(0, 6) + 20);
+		const auto split_ = [&](qreal max_height) {
+			return TerminalStripDrawer::calculateSections(
+				interfaceOf(strip_), pattern_,
+				TerminalStripLayoutPattern::DrawStyle::Schematic, 0, max_height);
+		};
+		QCOMPARE(split_(height_(0, 12)).size(), 1);
+		const auto halves_ = split_(height_(0, 12) - 1);
+		QCOMPARE(halves_.size(), 2);
+		QCOMPARE(halves_.at(0).count, 6);
+		QCOMPARE(halves_.at(1).first, 6);
+		QCOMPARE(halves_.at(1).count, 6);
+		QCOMPARE(split_(height_(0, 1) - 1).size(), 1);
+
+			//A sheet with room for eight of them
+		auto border_ = folio_->border_and_titleblock.exportBorder();
+		border_.rows_count = 3;
+		border_.rows_height = (height_(0, 8) + 3) / 3;
+		folio_->border_and_titleblock.importBorder(border_);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QCOMPARE(tableOf(dialog)->rowCount(), 1);
+		}
+		QetSettings::setStripPlanSplitByHeight(true);
+		QetSettings::setStripPlanKeptOnSheet(true);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QCOMPARE(tableOf(dialog)->rowCount(), 2);
+			tableOf(dialog)->selectRow(1);
+			dialog.place();
+		}
+		QetSettings::setStripPlanSplitByHeight(false);
+		QetSettings::setStripPlanKeptOnSheet(false);
+		const auto items_ = itemsOf(folio_);
+		QCOMPARE(items_.size(), 1);
+		QCOMPARE(items_.first()->sectionFirst(), 6);
+		QVERIFY(folio_->border_and_titleblock.insideBorderRect().contains(
+				items_.first()->boundingRect().translated(
+					items_.first()->pos())));
+	}
+
+		//A strip whose terminals have a cable each, the box of it so wide
+		//that it stands under the last one
+	static TerminalStrip *cabledStripOf(QETProject &project, int terminals)
+	{
+		auto *strip_ = project.newTerminalStrip(QString(), QString(),
+												QStringLiteral("X1"));
+		for (int i = 0 ; i < terminals ; ++i) {
+			ElementData data_;
+			auto &info_ = data_.m_informations;
+			info_.addValue(QStringLiteral("label"), QString::number(i + 1));
+			info_.addValue(RealTerminal::cableInfoKey(),
+						   QStringLiteral("W%1").arg(i + 1));
+			info_.addValue(RealTerminal::cableTargetInfoKey(),
+						   QString(60, QLatin1Char('M')));
+			strip_->addTerminal(RealTerminal::createSpare(data_));
+		}
+		return strip_;
+	}
+
+	static qreal heightOf(TerminalStrip *strip, int first, int count)
+	{
+		return TerminalStripDrawer::TerminalStripDrawer(
+			QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+				interfaceOf(strip), first, count),
+			strip->project()->projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout())
+				.boundingRect().height();
+	}
+
+	static void placeAll(Diagram *folio)
+	{
+		AddTerminalStripItemDialog dialog(folio);
+		dialog.findChild<QCheckBox *>(QStringLiteral("m_place_all_cb"))
+				->setChecked(true);
+		dialog.place();
+	}
+
+		//A title block template in the project
+	static void embed(QETProject &project, const QString &name,
+					  const QString &align = QString())
+	{
+		QDomDocument document_;
+		QVERIFY(document_.setContent(titleBlockXml(name, align)));
+		project.embeddedTitleBlockTemplatesCollection()
+				->setTemplateXmlDescription(name, document_.documentElement());
+	}
+
+	static QString titleBlockXml(const QString &text, const QString &align)
+	{
+		return QStringLiteral(
+			"<titleblocktemplate name=\"%1\"><information/><logos/>"
+			"<grid rows=\"50;\" cols=\"t100%;\" align=\"%2\">"
+			"<field row=\"0\" col=\"0\" name=\"a\"><value>"
+			"<translation lang=\"en\">%1</translation></value></field></grid>"
+			"</titleblocktemplate>").arg(text, align);
+	}
+
+		//Sheets larger than the one of the first plan: a terminal which
+		//is on no plan is not taken for placed
+	void everyTerminalIsPlacedOnSheetsOfAnotherSize()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		stripOf(project, QStringLiteral("X1"), 120);
+		const auto times_drawn_ = [&] {
+			QVector<int> times_(120, 0);
+			for (auto *item_ : itemsOf(project)) {
+				const int end_ = item_->sectionCount() < 0
+						? 120 : item_->sectionFirst() + item_->sectionCount();
+				for (int i = item_->sectionFirst() ; i < end_ ; ++i) {
+					++times_[i];
+				}
+			}
+			return times_;
+		};
+		QetSettings::setStripPlanSplitToSheet(true);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			QVERIFY(tableOf(dialog)->rowCount() > 1);
+			tableOf(dialog)->selectRow(1);
+			dialog.place();
+		}
+		auto border_ = project.defaultBorderProperties();
+		border_.columns_count = border_.columns_count * 3 / 2;
+		project.setDefaultBorderProperties(border_);
+		placeAll(folio_);
+		QetSettings::setStripPlanSplitToSheet(false);
+		QCOMPARE(times_drawn_(), QVector<int>(120, 1));
+
+			//No break any more: the rest goes on one plan
+		project.undoStack()->undo();
+		QCOMPARE(itemsOf(project).size(), 1);
+		placeAll(folio_);
+		QCOMPARE(times_drawn_(), QVector<int>(120, 1));
+	}
+
+		//A long strip which needs parts smaller than a third of it
+	void aLongStripIsSplitInManyParts()
+	{
+		QETProject project;
+		auto *strip_ = cabledStripOf(project, 60);
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		const auto split_ = [&](qreal max_height) {
+			return TerminalStripDrawer::calculateSections(
+				interfaceOf(strip_), pattern_,
+				TerminalStripLayoutPattern::DrawStyle::Schematic, 0, max_height);
+		};
+		const qreal room_ = heightOf(strip_, 0, 15) + 1;
+		const auto parts_ = split_(room_);
+		QVERIFY(parts_.size() >= 4);
+		int next_ = 0;
+		for (const auto &part_ : parts_) {
+			QCOMPARE(part_.first, next_);
+			next_ += part_.count;
+			QVERIFY(heightOf(strip_, part_.first, part_.count) <= room_);
+		}
+		QCOMPARE(next_, 60);
+			//Not into parts of a few terminals only
+		QCOMPARE(split_(heightOf(strip_, 0, 3) + 1).size(), 1);
+	}
+
+		//A plan which only just fits is on the sheet
+	void aPlanThatJustFitsIsOnTheSheet()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *strip_ = cabledStripOf(project, 12);
+		QetSettings::setStripPlanSplitByHeight(true);
+		QetSettings::setStripPlanKeptOnSheet(true);
+		QStringList wrong_;
+		for (int more_ = 0 ; more_ < 14 ; ++more_)
+		{
+			auto border_ = folio_->border_and_titleblock.exportBorder();
+			border_.rows_count = 3;
+			border_.rows_height = (heightOf(strip_, 0, 12) + more_
+				- (border_.display_columns
+				   ? 0 : border_.columns_header_height)) / 3;
+			folio_->border_and_titleblock.importBorder(border_);
+			{
+				AddTerminalStripItemDialog dialog(folio_);
+				tableOf(dialog)->selectRow(0);
+				dialog.place();
+			}
+			auto *item_ = itemsOf(folio_).first();
+			if (!folio_->border_and_titleblock.insideBorderRect().contains(
+						item_->boundingRect().translated(item_->pos()))) {
+				wrong_ << QString::number(more_);
+			}
+			project.undoStack()->undo();
+		}
+		QetSettings::setStripPlanSplitByHeight(false);
+		QetSettings::setStripPlanKeptOnSheet(false);
+		QCOMPARE(wrong_, QStringList());
+	}
+
+		//The list of the cables is no narrower under one terminal than
+		//under many, so it breaks no strip
+	void theListOfTheCablesBreaksNoStrip()
+	{
+		struct Real : TerminalStripDrawer::AbstractRealTerminalInterface
+		{
+			QString number;
+			QUuid uuid = QUuid::createUuid();
+			QString label() const override {return number;}
+			bool isBridged() const override {return false;}
+			TerminalStripDrawer::AbstractBridgeInterface *bridge() const override
+			{return nullptr;}
+			QString xref() const override {return QString();}
+			QString cable() const override {return "W" + number;}
+			QVector<TerminalStripDrawer::CableConnection>
+			cableConnections() const override
+			{return {{uuid, "W" + number, "1"}};}
+			QStringList cableDetails(const QUuid &) const override
+			{return {QStringLiteral("MM ").repeated(60)};}
+		};
+		struct Block : TerminalStripDrawer::AbstractPhysicalTerminalInterface
+		{
+			QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface> real;
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface>>
+			realTerminals() const override {return {real};}
+		};
+		struct Strip : TerminalStripDrawer::AbstractTerminalStripInterface
+		{
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>> blocks;
+			QString installation() const override {return QString();}
+			QString location() const override {return QString();}
+			QString name() const override {return QStringLiteral("X1");}
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>>
+			physicalTerminal() const override {return blocks;}
+		};
+		auto strip_ = QSharedPointer<Strip>::create();
+		for (int i = 0 ; i < 40 ; ++i) {
+			auto real_ = QSharedPointer<Real>::create();
+			real_->number = QString::number(i + 1);
+			auto block_ = QSharedPointer<Block>::create();
+			block_->real = real_;
+			strip_->blocks << block_;
+		}
+		QETProject project;
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		const auto parts_ = [&] {
+			return TerminalStripDrawer::calculateSections(
+				strip_, pattern_,
+				TerminalStripLayoutPattern::DrawStyle::Schematic, 300).size();
+		};
+		const auto without_ = parts_();
+		QVERIFY(without_ > 1 && without_ < 10);
+		QetSettings::setStripCableDetailsShown(true);
+		const auto with_ = parts_();
+		QetSettings::setStripCableDetailsShown(false);
+		QCOMPARE(with_, without_);
+	}
+
+		//A plan on an open folio follows its cables, and the settings a
+		//workflow changes
+	void aPlacedPlanIsDrawnAgain()
+	{
+		auto *view_ = QetAppTest::view();
+		QVERIFY(view_);
+		Diagram *folio_ = view_->diagram();
+		auto *project_ = folio_->project();
+		auto *item_ = new TerminalStripItem(
+				stripOf(*project_, QStringLiteral("X1"), 4));
+		folio_->addItem(item_);
+		const auto redrawn_ = [&](const std::function<void()> &act) {
+			QTest::qWait(50);
+			QSignalSpy spy_(folio_, &QGraphicsScene::changed);
+			act();
+			QTest::qWait(100);
+			for (const auto &change_ : spy_) {
+				for (const QRectF &rect_ : change_.at(0).value<QList<QRectF>>()) {
+					if (rect_.intersects(item_->sceneBoundingRect())) {
+						return true;
+					}
+				}
+			}
+			return false;
+		};
+		const auto data_changed_ = [&] {
+			emit project_->dataBase()->dataBaseUpdated();
+		};
+		QVERIFY(!redrawn_([] {}));
+		QVERIFY(!redrawn_(data_changed_));
+		QetSettings::setStripCableDetailsShown(true);
+		const bool with_details_ = redrawn_(data_changed_);
+		QetSettings::setStripCableDetailsShown(false);
+		const bool with_settings_ = redrawn_([] {
+			QETApp::instance()->settingsChosen();
+		});
+		folio_->removeItem(item_);
+		delete item_;
+		QVERIFY(with_details_);
+		QVERIFY(with_settings_);
+	}
+
+		//What the page of the project properties shows of the sheets is
+		//what they get: a date which is the current one, a template the
+		//project holds
+	void thePageKeepsTheTitleBlockOfThePlanSheets()
+	{
+		QetSettings::setStripPlanOwnSheet(true);
+		QETProject project;
+		project.addNewDiagram();
+		auto &handler_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler();
+		auto title_block_ = project.defaultTitleBlockProperties();
+		title_block_.useDate = TitleBlockProperties::CurrentDate;
+		title_block_.date = QDate::currentDate();
+		project.setDefaultTitleBlockProperties(title_block_);
+		{
+			TerminalStripProjectConfigPage page_(&project);
+			page_.findChild<QCheckBox *>(QStringLiteral("m_plan_sheet_check"))
+					->setChecked(true);
+			page_.applyProjectConf();
+		}
+		QCOMPARE(int(handler_.planSheet()->title_block.useDate),
+				 int(TitleBlockProperties::CurrentDate));
+
+			//Its own collection is not on this computer
+		embed(project, QStringLiteral("mine"));
+		auto sheet_ = *handler_.planSheet();
+		sheet_.title_block.template_name = QStringLiteral("mine");
+		sheet_.title_block.collection = QET::Custom;
+		handler_.setPlanSheet(sheet_);
+		{
+			TerminalStripProjectConfigPage page_(&project);
+			page_.applyProjectConf();
+		}
+		QetSettings::setStripPlanOwnSheet(false);
+		QCOMPARE(handler_.planSheet()->title_block.template_name,
+				 QStringLiteral("mine"));
+	}
+
+		//Another template of the same name is in the project: keeping
+		//both, the sheets get the one picked; cancelled, the one before
+	void thePlanSheetNamesTheTemplatePicked()
+	{
+		QetSettings::setStripPlanOwnSheet(true);
+		QVERIFY(QDir().mkpath(QETApp::customTitleBlockTemplatesDir()));
+		QFile file_(QETApp::customTitleBlockTemplatesDir()
+					+ QStringLiteral("/A3.titleblock"));
+		QVERIFY(file_.open(QIODevice::WriteOnly));
+		file_.write(titleBlockXml(QStringLiteral("new"), QString()).toUtf8());
+		file_.close();
+		auto *custom_ = QETApp::customTitleBlockTemplatesCollection();
+		QMetaObject::invokeMethod(custom_, "fileSystemChanged",
+								  Q_ARG(QString, QString()));
+		QVERIFY(custom_->templates().contains(QStringLiteral("A3")));
+
+		QETProject project;
+		project.addNewDiagram();
+		embed(project, QStringLiteral("A3"));
+		auto &handler_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler();
+		const auto pick_ = [&](bool keep) {
+			TerminalStripProjectConfigPage page_(&project);
+			page_.findChild<QCheckBox *>(QStringLiteral("m_plan_sheet_check"))
+					->setChecked(true);
+			TitleBlockProperties title_block_;
+			title_block_.template_name = QStringLiteral("A3");
+			title_block_.collection = QET::Custom;
+			page_.findChild<TitleBlockPropertiesWidget *>()
+					->setProperties(title_block_);
+			bool asked_ = false;
+			QTimer::singleShot(200, &page_, [&] {
+				if (auto *window_ = qobject_cast<QDialog *>(
+							QApplication::activeModalWidget())) {
+					asked_ = true;
+					keep ? window_->accept() : window_->reject();
+				}
+			});
+			page_.applyProjectConf();
+			return asked_;
+		};
+		QVERIFY(pick_(false));
+		QCOMPARE(handler_.planSheet()->title_block.template_name,
+				 project.defaultTitleBlockProperties().template_name);
+		QVERIFY(pick_(true));
+		QetSettings::setStripPlanOwnSheet(false);
+		const auto named_ = handler_.planSheet()->title_block.template_name;
+		auto *embedded_ = project.embeddedTitleBlockTemplatesCollection();
+		QVERIFY(named_ != QLatin1String("A3"));
+		QVERIFY(embedded_->templates().contains(named_));
+
+			//Cleaning the project takes the one nothing uses only
+		embedded_->deleteUnusedTitleBlocKTemplates();
+		QCOMPARE(embedded_->templates(), QList<QString>{named_});
+	}
+
+		//Every text of the title block can name the plan, and the group
+		//of the folio before is taken unless there is one of their own
+	void theTitleBlockOfThePlanSheetsNamesThePlan()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto before_ = folio_->border_and_titleblock.exportTitleBlock();
+		before_.folio_group = QStringLiteral("G1");
+		before_.higher_plant = QStringLiteral("HP");
+		folio_->border_and_titleblock.importTitleBlock(before_);
+		project.newTerminalStrip(QStringLiteral("PL"), QStringLiteral("LO"),
+								 QStringLiteral("X1"));
+		TerminalPlanSheet sheet_;
+		sheet_.border = project.defaultBorderProperties();
+		sheet_.title_block.plant = QStringLiteral("%{installation}");
+		sheet_.title_block.locmach = QStringLiteral("%{location}");
+		sheet_.title_block.author = QStringLiteral("%{strip}");
+		auto &handler_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler();
+		handler_.setPlanSheet(sheet_);
+		QetSettings::setStripPlanOwnSheet(true);
+		const auto made_ = [&](bool take_group) {
+			QetSettings::setNewFolioTakesPreviousGroup(take_group);
+			placeAll(folio_);
+			QetSettings::setNewFolioTakesPreviousGroup(false);
+			const auto title_block_ = project.diagrams().last()
+					->border_and_titleblock.exportTitleBlock();
+			project.undoStack()->undo();
+			return title_block_;
+		};
+		const auto plain_ = made_(false);
+		const auto grouped_ = made_(true);
+		sheet_.title_block.folio_group = QStringLiteral("PLANS");
+		handler_.setPlanSheet(sheet_);
+		const auto own_ = made_(true);
+			//Typed as a variable which this strip leaves empty
+		sheet_.title_block.folio_group = QStringLiteral("%{installation}");
+		handler_.setPlanSheet(sheet_);
+		project.terminalStrip().first()->setInstallation(QString());
+		const auto empty_ = made_(true);
+		QetSettings::setStripPlanOwnSheet(false);
+		QCOMPARE(plain_.plant, QStringLiteral("PL"));
+		QCOMPARE(plain_.locmach, QStringLiteral("LO"));
+		QCOMPARE(plain_.author, QStringLiteral("X1"));
+		QCOMPARE(plain_.folio_group, QString());
+		QCOMPARE(grouped_.folio_group, QStringLiteral("G1"));
+		QCOMPARE(grouped_.higher_plant, QStringLiteral("HP"));
+		QCOMPARE(own_.folio_group, QStringLiteral("PLANS"));
+		QCOMPARE(own_.higher_plant, QStringLiteral("HP"));
+		QCOMPARE(empty_.folio_group, QString());
+	}
+
+		//A plant renamed in the whole project is renamed for the sheets
+		//of the plans still to come, and back with undo
+	void renamingAPlantRenamesThePlanSheets()
+	{
+		QETProject project;
+		project.addNewDiagram();
+		auto &handler_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler();
+		TerminalPlanSheet sheet_;
+		sheet_.title_block.plant = QStringLiteral("A1");
+		handler_.setPlanSheet(sheet_);
+		PlaceRename::Request request_;
+		request_.plant = QStringLiteral("A1");
+		request_.new_name = QStringLiteral("B1");
+		auto *command_ = PlaceRename::command(&project, request_);
+		QVERIFY(command_);
+		project.undoStack()->push(command_);
+		QCOMPARE(handler_.planSheet()->title_block.plant, QStringLiteral("B1"));
+		project.undoStack()->undo();
+		QCOMPARE(handler_.planSheet()->title_block.plant, QStringLiteral("A1"));
+
+			//A location of that plant
+		sheet_.title_block.locmach = QStringLiteral("L1");
+		handler_.setPlanSheet(sheet_);
+		request_.rename_location = true;
+		request_.location = QStringLiteral("L1");
+		request_.new_name = QStringLiteral("L2");
+		command_ = PlaceRename::command(&project, request_);
+		QVERIFY(command_);
+		project.undoStack()->push(command_);
+		QCOMPARE(handler_.planSheet()->title_block.locmach, QStringLiteral("L2"));
+		QCOMPARE(handler_.planSheet()->title_block.plant, QStringLiteral("A1"));
+		project.undoStack()->undo();
+		QCOMPARE(handler_.planSheet()->title_block.locmach, QStringLiteral("L1"));
+	}
+
+		//Where a long strip breaks is found in a few tries, not by trying
+		//each number of terminals: that took seconds
+	void theHeightOfALongStripIsTriedAFewTimes()
+	{
+		struct Real : TerminalStripDrawer::AbstractRealTerminalInterface
+		{
+			int *asked{nullptr};
+			QString number;
+			QUuid uuid = QUuid::createUuid();
+			QString label() const override {++*asked; return number;}
+			bool isBridged() const override {++*asked; return false;}
+			bool isShield() const override {++*asked; return false;}
+			qreal widthMm() const override {++*asked; return 0;}
+			int stage() const override {++*asked; return 0;}
+			bool hasSeparatorAfter() const override
+			{++*asked; return false;}
+			bool hasEndStopAfter() const override
+			{++*asked; return false;}
+			ElementData::TerminalType type() const override
+			{++*asked; return ElementData::TTGeneric;}
+			TerminalStripDrawer::AbstractBridgeInterface *bridge() const override
+			{++*asked; return nullptr;}
+			QString xref() const override {return QString();}
+			QString cable() const override {return "W" + number;}
+			QVector<TerminalStripDrawer::CableConnection>
+			cableConnections() const override
+			{return {{uuid, "W" + number, "1"}};}
+			QVector<QString> cableTarget() const override
+			{return {QString(60, 'M')};}
+			QVector<QString> cableTarget(const QUuid &) const override
+			{return {QString(60, 'M')};}
+		};
+		struct Block : TerminalStripDrawer::AbstractPhysicalTerminalInterface
+		{
+			QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface> real;
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface>>
+			realTerminals() const override {return {real};}
+		};
+		struct Strip : TerminalStripDrawer::AbstractTerminalStripInterface
+		{
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>> blocks;
+			QString installation() const override {return QString();}
+			QString location() const override {return QString();}
+			QString name() const override {return QStringLiteral("X1");}
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>>
+			physicalTerminal() const override {return blocks;}
+		};
+		int asked_ = 0;
+		auto strip_ = QSharedPointer<Strip>::create();
+		for (int i = 0 ; i < 200 ; ++i) {
+			auto real_ = QSharedPointer<Real>::create();
+			real_->asked = &asked_;
+			real_->number = QString::number(i + 1);
+			auto block_ = QSharedPointer<Block>::create();
+			block_->real = real_;
+			strip_->blocks << block_;
+		}
+		QETProject project;
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		const auto height_ = [&](int first, int count) {
+			return TerminalStripDrawer::TerminalStripDrawer(
+				QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+					strip_, first, count), pattern_).boundingRect().height();
+		};
+		const qreal room_ = height_(0, 15) + 1;
+		asked_ = 0;
+		QVERIFY(height_(0, 200) > room_);
+		const int once_ = asked_;
+		QVERIFY(once_ > 0);
+		asked_ = 0;
+		const auto parts_ = TerminalStripDrawer::calculateSections(
+				strip_, pattern_,
+				TerminalStripLayoutPattern::DrawStyle::Schematic, 0, room_);
+		const int drawn_ = asked_ / once_;
+		QVERIFY(parts_.size() >= 200 / 15);
+		QVERIFY2(drawn_ <= 20 * parts_.size(),
+				 qPrintable(QString::number(drawn_)));
+	}
+
+		//The list of the cables has fewer lines under a wider part, which
+		//can fit where a small one does not
+	void aWidePartWithFewerLinesIsFound()
+	{
+		struct Real : TerminalStripDrawer::AbstractRealTerminalInterface
+		{
+			QUuid uuid;
+			QString details;
+			QString label() const override {return QStringLiteral("1");}
+			bool isBridged() const override {return false;}
+			TerminalStripDrawer::AbstractBridgeInterface *bridge() const override
+			{return nullptr;}
+			QString xref() const override {return QString();}
+			QString cable() const override {return QStringLiteral("W1");}
+			QVector<TerminalStripDrawer::CableConnection>
+			cableConnections() const override
+			{return {{uuid, "W1", "1"}};}
+			QStringList cableDetails(const QUuid &) const override
+			{return {details};}
+		};
+		struct Block : TerminalStripDrawer::AbstractPhysicalTerminalInterface
+		{
+			QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface> real;
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface>>
+			realTerminals() const override {return {real};}
+		};
+		struct Strip : TerminalStripDrawer::AbstractTerminalStripInterface
+		{
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>> blocks;
+			QString installation() const override {return QString();}
+			QString location() const override {return QString();}
+			QString name() const override {return QStringLiteral("X1");}
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>>
+			physicalTerminal() const override {return blocks;}
+		};
+			//A cable of 26 terminals with a long text, then 18 with a
+			//line each
+		const QUuid long_cable_{QUuid::createUuid()};
+		auto strip_ = QSharedPointer<Strip>::create();
+		for (int i = 0 ; i < 44 ; ++i) {
+			auto real_ = QSharedPointer<Real>::create();
+			real_->uuid = i < 26 ? long_cable_ : QUuid::createUuid();
+			real_->details = QStringLiteral("MMM ").repeated(i < 26 ? 400 : 1);
+			auto block_ = QSharedPointer<Block>::create();
+			block_->real = real_;
+			strip_->blocks << block_;
+		}
+		QETProject project;
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		const auto height_ = [&](int first, int count) {
+			return TerminalStripDrawer::TerminalStripDrawer(
+				QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+					strip_, first, count), pattern_).boundingRect().height();
+		};
+		QetSettings::setStripCableDetailsShown(true);
+		const qreal room_ = qMax(height_(0, 26), height_(26, 18)) + 1;
+		const qreal few_ = height_(0, 5);
+		const qreal whole_ = height_(0, 44);
+		const auto parts_ = TerminalStripDrawer::calculateSections(
+				strip_, pattern_,
+				TerminalStripLayoutPattern::DrawStyle::Schematic, 0, room_);
+		qreal highest_ = 0;
+		for (const auto &part_ : parts_) {
+			highest_ = qMax(highest_, height_(part_.first, part_.count));
+		}
+		QetSettings::setStripCableDetailsShown(false);
+		QVERIFY2(few_ > room_ && whole_ > room_, qPrintable(
+				QStringLiteral("%1 %2 %3").arg(few_).arg(whole_).arg(room_)));
+		QVERIFY(parts_.size() > 1);
+		QVERIFY(highest_ <= room_);
+	}
+
+		//Where the two halves of a strip fit, all its parts do, whatever its
+		//cables are like
+	void twoHalvesWhichFitAreFound()
+	{
+		struct Real : TerminalStripDrawer::AbstractRealTerminalInterface
+		{
+			QUuid uuid;
+			QString details;
+			int target{0};
+			QString label() const override {return QStringLiteral("1");}
+			bool isBridged() const override {return false;}
+			TerminalStripDrawer::AbstractBridgeInterface *bridge() const override
+			{return nullptr;}
+			QString xref() const override {return QString();}
+			QString cable() const override {return QStringLiteral("W1");}
+			QVector<TerminalStripDrawer::CableConnection>
+			cableConnections() const override
+			{return {{uuid, "W1", "1"}};}
+			QVector<QString> cableTarget() const override
+			{return {QString(target, 'M')};}
+			QVector<QString> cableTarget(const QUuid &) const override
+			{return {QString(target, 'M')};}
+			QStringList cableDetails(const QUuid &) const override
+			{return {details};}
+		};
+		struct Block : TerminalStripDrawer::AbstractPhysicalTerminalInterface
+		{
+			QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface> real;
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface>>
+			realTerminals() const override {return {real};}
+		};
+		struct Strip : TerminalStripDrawer::AbstractTerminalStripInterface
+		{
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>> blocks;
+			QString installation() const override {return QString();}
+			QString location() const override {return QString();}
+			QString name() const override {return QStringLiteral("X1");}
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>>
+			physicalTerminal() const override {return blocks;}
+		};
+		QETProject project;
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		QetSettings::setStripCableDetailsShown(true);
+		QRandomGenerator random_(7);
+		int tried_ = 0;
+		QStringList wrong_;
+		for (int round_ = 0 ; round_ < 150 ; ++round_)
+		{
+			const int count_ = 20 + random_.bounded(50);
+			const int cores_ = QList<int>{1, 4, 12, 30}.at(random_.bounded(4));
+			auto strip_ = QSharedPointer<Strip>::create();
+			auto real_ = QSharedPointer<Real>::create();
+			for (int i = 0, left_ = 0 ; i < count_ ; ++i, --left_) {
+				if (!left_) {
+					left_ = 1 + random_.bounded(cores_);
+					real_ = QSharedPointer<Real>::create();
+					real_->uuid = QUuid::createUuid();
+					real_->target = random_.bounded(60);
+					real_->details = QStringLiteral("MMM ")
+							.repeated(1 + random_.bounded(60));
+				}
+				auto block_ = QSharedPointer<Block>::create();
+				block_->real = real_;
+				strip_->blocks << block_;
+			}
+			const auto height_ = [&](int first, int count) {
+				return TerminalStripDrawer::TerminalStripDrawer(
+					QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+						strip_, first, count), pattern_).boundingRect().height();
+			};
+			const int half_ = (count_ + 1) / 2;
+			const qreal room_ = qMax(height_(0, half_),
+									 height_(half_, count_ - half_));
+			if (height_(0, count_) <= room_) {
+				continue;
+			}
+			++tried_;
+			for (const auto &part_ : TerminalStripDrawer::calculateSections(
+					 strip_, pattern_,
+					 TerminalStripLayoutPattern::DrawStyle::Schematic, 0, room_)) {
+				if (height_(part_.first, part_.count) > room_) {
+					wrong_ << QStringLiteral("%1: %2+%3").arg(round_)
+							  .arg(part_.first).arg(part_.count);
+				}
+			}
+		}
+		QetSettings::setStripCableDetailsShown(false);
+		QVERIFY(tried_ > 20);
+		QCOMPARE(wrong_, QStringList());
+	}
+
+		//A plan of terminals the strip has no more says nothing about
+		//the ones it has
+	void aPlanPastTheEndOfTheStripPlacesNothing()
+	{
+		QETProject project;
+		Diagram *folio_ = project.addNewDiagram();
+		auto *item_ = new TerminalStripItem(
+				stripOf(project, QStringLiteral("X1"), 4));
+		item_->setSection(6, 2);
+		folio_->addItem(item_);
+		AddTerminalStripItemDialog dialog(folio_);
+		QCOMPARE(textsOfColumn(tableOf(dialog), 2),
+				 QStringList{QStringLiteral("no")});
+
+			//A strip without terminals is placed as it is
+		project.newTerminalStrip(QString(), QString(), QStringLiteral("X2"));
+		const auto placed_ = [&] {
+			AddTerminalStripItemDialog other_(folio_);
+			return textsOfColumn(tableOf(other_), 2).last();
+		};
+		QCOMPARE(placed_(), QStringLiteral("no"));
+		folio_->addItem(new TerminalStripItem(project.terminalStrip().last()));
+		QCOMPARE(placed_(), QStringLiteral("yes"));
+	}
+
+		//A title block which stands at the right inside the drawing area
+		//is kept clear, on a new sheet and on the one which is open
+	void theTitleBlockAtTheRightIsKeptClear()
+	{
+		QETProject project;
+		embed(project, QStringLiteral("inside"), QStringLiteral("bottom"));
+		auto title_block_ = project.defaultTitleBlockProperties();
+		title_block_.template_name = QStringLiteral("inside");
+		title_block_.collection = QET::Embedded;
+		title_block_.display_at = Qt::RightEdge;
+		project.setDefaultTitleBlockProperties(title_block_);
+		Diagram *folio_ = project.addNewDiagram();
+		stripOf(project, QStringLiteral("X1"), 120);
+		QetSettings::setStripPlanSplitToSheet(true);
+		QetSettings::setStripPlanKeptOnSheet(true);
+		{
+			AddTerminalStripItemDialog dialog(folio_);
+			tableOf(dialog)->selectRow(0);
+			dialog.place();
+		}
+		placeAll(folio_);
+		QetSettings::setStripPlanSplitToSheet(false);
+		QetSettings::setStripPlanKeptOnSheet(false);
+		const auto items_ = itemsOf(project);
+		QVERIFY(items_.size() > 2);
+		for (auto *item_ : items_) {
+			const auto &sheet_ = item_->diagram()->border_and_titleblock;
+			const QRectF plan_ = item_->boundingRect().translated(item_->pos());
+			QVERIFY(sheet_.insideBorderRect()
+					.intersects(sheet_.titleBlockRect()));
+			QVERIFY(sheet_.insideBorderRect().contains(plan_));
+			QVERIFY(!plan_.intersects(sheet_.titleBlockRect()));
+		}
+	}
+
+		//The paper sizes of the plan sheets follow the drawing scale
+		//picked in the same visit to the project properties
+	void thePaperOfThePlanSheetsFollowsTheScale()
+	{
+		QetSettings::setStripPlanOwnSheet(true);
+		QETProject project;
+		project.addNewDiagram();
+		QWidget parent_;
+		ProjectPropertiesDialog dialog_(&project, &parent_);
+		QetSettings::setStripPlanOwnSheet(false);
+		auto *main_ = parent_.findChild<ProjectMainConfigPage *>();
+		auto *page_ = parent_.findChild<TerminalStripProjectConfigPage *>();
+		QVERIFY(main_ && page_);
+		page_->findChild<QCheckBox *>(QStringLiteral("m_plan_sheet_check"))
+				->setChecked(true);
+		auto *paper_ = page_->findChild<QComboBox *>(QStringLiteral("m_paper_cb"));
+		QVERIFY(paper_);
+		const auto size_ = [&] {
+			page_->applyProjectConf();
+			const auto border_ = project.projectPropertiesHandler()
+					.terminalStripLayoutHandler().planSheet()->border;
+			return border_.columns_count * border_.columns_width;
+		};
+		paper_->setCurrentIndex(1);
+		emit paper_->activated(1);
+		emit main_->paperPxPerMmChanged(4);
+		const qreal small_ = size_();
+		emit main_->paperPxPerMmChanged(8);
+		QVERIFY(size_() > 1.5 * small_);
 	}
 
 		//Pressing OK in the project settings with the break off is no

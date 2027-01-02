@@ -111,6 +111,7 @@ namespace TerminalStripDrawer
 			QString cableWire() const override;
 			QStringList cableCoreTargets(const QString &name, const QUuid &uuid,
 										 int slot) const override;
+			QStringList cableDetails(const QUuid &uuid) const override;
 			QVector<CableConnection> cableConnections() const override;
 			bool isShield() const override;
 			QVector<QString> cableTarget() const override;

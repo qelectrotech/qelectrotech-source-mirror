@@ -120,6 +120,26 @@ namespace QetSettings
 		// others). Off by default.
 	bool refuseReservedSigns();
 	void setRefuseReservedSigns(bool refuse);
+		// Whether a project can have a format, a title block and a plant
+		// of its own for the sheets of its terminal plans. Off by default.
+	bool stripPlanOwnSheet();
+	void setStripPlanOwnSheet(bool own);
+		// Whether a terminal plan too high for the sheet is placed in parts
+		// of fewer terminals. Off by default.
+	bool stripPlanSplitByHeight();
+	void setStripPlanSplitByHeight(bool split);
+		// Whether a terminal plan writes the type, the part number, the
+		// length and the free cores of its cables. Off by default.
+	bool stripCableDetailsShown();
+	void setStripCableDetailsShown(bool show);
+		// Whether a strip too long for the sheet is placed in parts that fit,
+		// in a project without a break width of its own. Off by default.
+	bool stripPlanSplitToSheet();
+	void setStripPlanSplitToSheet(bool split);
+		// Whether a terminal plan is placed with its wires and cables
+		// inside the sheet, not its terminals alone. Off by default.
+	bool stripPlanKeptOnSheet();
+	void setStripPlanKeptOnSheet(bool keep);
 		// Whether the list of the terminal block manager can be narrowed
 		// by plant, location and name. Off by default.
 	bool stripListFiltered();

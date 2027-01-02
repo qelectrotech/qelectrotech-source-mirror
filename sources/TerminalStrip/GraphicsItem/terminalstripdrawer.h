@@ -128,6 +128,8 @@ namespace TerminalStripDrawer
 			virtual QString cableWire() const { return QString(); }
 			virtual QStringList cableCoreTargets(const QString &, const QUuid &,
 												 int) const { return {}; }
+			//Type, part number, length and free cores of that cable
+			virtual QStringList cableDetails(const QUuid &) const { return {}; }
 			virtual QVector<CableConnection> cableConnections() const
 			{
 				const QString name = cable();
@@ -284,12 +286,17 @@ namespace TerminalStripDrawer
 		/// terminal wider than @a max_width gets a part of its own. A
 		/// strip which fits is one part of all its terminals. The width
 		/// of a part is the width of the drawing of it, header and
-		/// terminals included.
+		/// terminals included, and without the list of its cables,
+		/// which is as wide under one terminal as under many. With a
+		/// @a max_height, a part drawn higher than it gets fewer
+		/// terminals when that helps. Only the @a count terminals from
+		/// @a first on, -1 for all that follow it.
 	QVector<StripSection> calculateSections(
 			const QSharedPointer<AbstractTerminalStripInterface> &strip,
 			const QSharedPointer<TerminalStripLayoutPattern> &pattern,
 			TerminalStripLayoutPattern::DrawStyle style,
-			qreal max_width);
+			qreal max_width, qreal max_height = 0,
+			int first = 0, int count = -1);
 
 	class TerminalStripDrawer
 	{
@@ -300,6 +307,8 @@ namespace TerminalStripDrawer
 			void setStrip(QSharedPointer<AbstractTerminalStripInterface> strip);
 			void paint(QPainter *painter);
 			QRectF boundingRect() const;
+				/// boundingRect() without the list of the cables
+			QRectF drawingRect() const;
 				/// The strip itself -- the header and the terminals --
 				/// without the room around it for the wires and the
 				/// cables: what the placement of a plan on a folio
@@ -322,6 +331,8 @@ namespace TerminalStripDrawer
 			QVector<XrefRect> xrefRects() const;
 
         private:
+			QStringList cableDetails(qreal width) const;
+			void paintCableDetails(QPainter *painter) const;
             qreal height() const;
             qreal width() const;
 

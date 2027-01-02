@@ -234,6 +234,10 @@ class QETProject : public QObject
 
 		TitleBlockProperties defaultTitleBlockProperties() const;
 		void                 setDefaultTitleBlockProperties(const TitleBlockProperties &);
+		QString integrateTitleBlock(const TitleBlockProperties &titleblock);
+		Diagram *addNewDiagramWith(const BorderProperties &border,
+								   const TitleBlockProperties &titleblock,
+								   int pos = -1);
 
 		ConductorProperties defaultConductorProperties() const;
 		void                setDefaultConductorProperties(const ConductorProperties &);

@@ -61,6 +61,7 @@ class SpaceMouseListener;
 class QETApp : public QObject
 {
 	Q_OBJECT
+	friend class tst_terminalstripbreak;
 		// constructors, destructor
 	public:
 		QETApp();

@@ -1159,6 +1159,56 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="m_strip_plan_on_sheet_cb">
+            <property name="text">
+             <string>Keep a terminal plan placed on a sheet within the sheet, wires and cables included</string>
+            </property>
+            <property name="toolTip">
+             <string>The point chosen for the plan is the point of its terminals; what is drawn above and below them can go past the edge of the sheet. Checked, the plan is moved until all of it is inside, when it is not too big for the sheet.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_plan_split_cb">
+            <property name="text">
+             <string>Split a terminal strip wider than the sheet into several terminal plans</string>
+            </property>
+            <property name="toolTip">
+             <string>For a project which does not break its terminal strips at a width of its own (Project properties &gt; Terminal plan). Each part fits the current sheet, or the new sheets of &quot;Place all unplaced terminal strips&quot;.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_cable_details_cb">
+            <property name="text">
+             <string>Write the type, part number, length and free cores of a cable on the terminal plan</string>
+            </property>
+            <property name="toolTip">
+             <string>Under the plan, a line for each of its cables. What a cable has no value for is left out. The boxes at the end of the cables are written smaller, so that the plan takes about the same room.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_plan_height_cb">
+            <property name="text">
+             <string>Place a terminal plan too high for the sheet in parts of fewer terminals</string>
+            </property>
+            <property name="toolTip">
+             <string>The boxes of the cables stand one under the other where they are close together, and a plan can be higher than the sheet. Checked, it is offered in parts which fit the height, unless they would have a few terminals only.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="m_strip_plan_own_sheet_cb">
+            <property name="text">
+             <string>Let a project give its terminal plans a sheet format and a title block of their own</string>
+            </property>
+            <property name="toolTip">
+             <string>The project properties then have a tab for it, on their Terminal plan page. The new sheets "Place all unplaced terminal strips" makes are like that.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QCheckBox" name="m_renumber_devices_cb">
             <property name="text">
              <string>Show Numbering &gt; Renumber devices...</string>
@@ -3124,6 +3174,11 @@
   <tabstop>m_strip_move_cb</tabstop>
   <tabstop>m_strip_part_cb</tabstop>
   <tabstop>m_strip_filter_cb</tabstop>
+  <tabstop>m_strip_plan_on_sheet_cb</tabstop>
+  <tabstop>m_strip_plan_split_cb</tabstop>
+  <tabstop>m_strip_cable_details_cb</tabstop>
+  <tabstop>m_strip_plan_height_cb</tabstop>
+  <tabstop>m_strip_plan_own_sheet_cb</tabstop>
   <tabstop>m_renumber_devices_cb</tabstop>
   <tabstop>m_ask_unknown_part_cb</tabstop>
   <tabstop>m_terminals_placed_with_sides_cb</tabstop>

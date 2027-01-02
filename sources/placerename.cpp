@@ -60,7 +60,8 @@ namespace
 		public:
 			ProjectDataCommand(QETProject *project, bool location,
 							   const QString &old_name, const QString &new_name,
-							   bool defaults, const QList<CounterChange> &counters,
+							   bool defaults, bool plan_sheet,
+							   const QList<CounterChange> &counters,
 							   QUndoCommand *parent = nullptr) :
 				QUndoCommand(parent),
 				m_project(project),
@@ -68,6 +69,7 @@ namespace
 				m_old_name(old_name),
 				m_new_name(new_name),
 				m_defaults(defaults),
+				m_plan_sheet(plan_sheet),
 				m_counters(counters)
 			{
 				setText(Text::tr("Change the new folio defaults and wire counters"));
@@ -83,6 +85,14 @@ namespace
 					TitleBlockProperties defaults = m_project->defaultTitleBlockProperties();
 					(m_location ? defaults.locmach : defaults.plant) = redo ? m_new_name : m_old_name;
 					m_project->setDefaultTitleBlockProperties(defaults);
+				}
+				auto &strips = m_project->projectPropertiesHandler()
+						.terminalStripLayoutHandler();
+				if (auto sheet = strips.planSheet(); m_plan_sheet && sheet) {
+					(m_location ? sheet->title_block.locmach
+								: sheet->title_block.plant)
+							= redo ? m_new_name : m_old_name;
+					strips.setPlanSheet(sheet);
 				}
 					//A plant leaves before the other arrives, so a counter
 					//moved onto a name is not removed by the one leaving it
@@ -100,6 +110,7 @@ namespace
 			QString m_old_name;
 			QString m_new_name;
 			bool m_defaults;
+			bool m_plan_sheet;
 			QList<CounterChange> m_counters;
 	};
 
@@ -176,7 +187,7 @@ namespace PlaceRename
 	int Plan::count() const
 	{
 		return int(folios.size() + boxes.size() + symbols.size())
-				+ (defaults ? 1 : 0) + int(counter_schemes.size());
+				+ (defaults ? 1 : 0) + (plan_sheet ? 1 : 0) + int(counter_schemes.size());
 	}
 
 	/**
@@ -286,6 +297,10 @@ namespace PlaceRename
 
 		const TitleBlockProperties defaults = project->defaultTitleBlockProperties();
 		plan.defaults = titleBlockMatches(defaults, request);
+		const auto plan_sheet = project->projectPropertiesHandler()
+				.terminalStripLayoutHandler().planSheet();
+		plan.plan_sheet = plan_sheet
+				&& titleBlockMatches(plan_sheet->title_block, request);
 		if (!request.rename_location) {
 			const auto counters = project->conductorPlantCounters();
 			for (auto it = counters.constBegin() ; it != counters.constEnd() ; ++it)
@@ -365,9 +380,10 @@ namespace PlaceRename
 		}
 
 		const QList<CounterChange> counters = counterChanges(project, request, policy);
-		if (plan.defaults || !counters.isEmpty())
+		if (plan.defaults || plan.plan_sheet || !counters.isEmpty())
 			new ProjectDataCommand(project, request.rename_location, what,
-								   request.new_name, plan.defaults, counters, parent);
+								   request.new_name, plan.defaults,
+								   plan.plan_sheet, counters, parent);
 		return parent;
 	}
 }

@@ -45,10 +45,12 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(QETProject *project, QWidget *p
 	ProjectAutoNumConfigPage *projectAutoNumConfigPage = new ProjectAutoNumConfigPage (project);
 	m_properties_dialog -> addPage(projectAutoNumConfigPage);
 
-	m_properties_dialog->addPage(new TerminalStripProjectConfigPage { project, parent });
+	auto *terminalStripPage = new TerminalStripProjectConfigPage { project, parent };
+	m_properties_dialog->addPage(terminalStripPage);
 	m_properties_dialog->addPage(new RevisionsConfigPage(project));
 
 	connect(mainPage, &ProjectMainConfigPage::paperPxPerMmChanged, newDiagramPage, &NewDiagramPage::setPaperPxPerMm);
+	connect(mainPage, &ProjectMainConfigPage::paperPxPerMmChanged, terminalStripPage, &TerminalStripProjectConfigPage::setPaperPxPerMm);
 	connect(mainPage, &ProjectMainConfigPage::drawingStandardChosen, newDiagramPage, &NewDiagramPage::setDrawingStandard);
 	connect(projectAutoNumConfigPage, qOverload<QString>(&ProjectAutoNumConfigPage::setAutoNum), newDiagramPage, &NewDiagramPage::setFolioAutonum);
 	connect(projectAutoNumConfigPage, &ProjectAutoNumConfigPage::saveCurrentTbp, newDiagramPage, &NewDiagramPage::saveCurrentTbp);

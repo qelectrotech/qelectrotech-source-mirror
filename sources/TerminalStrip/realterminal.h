@@ -116,6 +116,8 @@ class RealTerminal
 		QStringList cableCoreTargets(const QString &cable_name,
 									 const QUuid &cable_uuid = {},
 									 int slot = -1) const;
+			///What to know to fit that cable (Cable::details())
+		QStringList cableDetails(const QUuid &cable_uuid) const;
 		QVector<TerminalStripDrawer::CableConnection> cableConnections() const;
 		QVector<TerminalStripDrawer::CableConnection>
 				ownCableConnections() const;

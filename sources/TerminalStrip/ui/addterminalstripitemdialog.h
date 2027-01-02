@@ -21,6 +21,7 @@
 #include <QDialog>
 #include <QHash>
 #include <QPointer>
+#include <QUuid>
 #include <QVector>
 #include <Qt>
 
@@ -29,6 +30,7 @@ class Element;
 class QETProject;
 class SheetTitleWidget;
 class TerminalStrip;
+struct TerminalPlanSheet;
 
 namespace Ui {
 	class AddTerminalStripItemDialog;
@@ -85,9 +87,26 @@ class AddTerminalStripItemDialog : public QDialog
 		};
 
 		int selectedRow() const;
+		QSizeF newSheetRoom() const;
+		QRectF sheetRoom(const Diagram *folio) const;
+		qreal breakWidth() const;
+		qreal breakHeight() const;
+		TerminalPlanSheet newSheet() const;
+		Diagram *addSheet(const PlanRow &row) const;
 		void fillTable();
 		void applyFilters();
 		void updatePlacedStates();
+
+			/// A plan which is on a folio already: of the terminals of a
+			/// strip, all from first on with a count of -1, or of a device
+		struct PlacedPlan
+		{
+			QUuid device;
+			QUuid strip;
+			int first{0};
+			int count{-1};
+		};
+		QVector<PlacedPlan> placedPlans() const;
 		void placeRow(const PlanRow &row, Diagram *folio);
 			/// The sheet title typed in the dialog, with its variables
 			/// read from @a row -- the plan placed on that sheet.
@@ -102,7 +121,8 @@ class AddTerminalStripItemDialog : public QDialog
 			/// Where on @p folio the plan is placed: the point chosen
 			/// in the dialog, the drawing of the plan (@p body) aligned
 			/// at it inside the drawing area of the folio and clear of
-			/// a title block at its bottom
+			/// a title block at its bottom, or at its right when the
+			/// plan is kept on the sheet
 		QPointF placementPos(Diagram *folio, const QRectF &body, const QRectF &bounding) const;
 
 	private slots:

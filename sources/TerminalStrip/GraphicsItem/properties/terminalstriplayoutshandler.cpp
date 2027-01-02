@@ -121,6 +121,36 @@ void TerminalStripLayoutsHandler::setReverseLevels(bool reverse)
 }
 
 /**
+ * @brief TerminalStripLayoutsHandler::planSheet
+ * @return the format and the title block of the sheets made for the
+ * terminal plans, nothing when they are as every other new sheet
+ */
+std::optional<TerminalPlanSheet> TerminalStripLayoutsHandler::planSheet() const
+{
+	return m_plan_sheet;
+}
+
+/**
+ * @brief TerminalStripLayoutsHandler::setPlanSheet
+ * @param sheet : the sheets made for the terminal plans, nothing to make
+ * them as every other new sheet
+ */
+void TerminalStripLayoutsHandler::setPlanSheet(
+		const std::optional<TerminalPlanSheet> &sheet)
+{
+	if (!sheet && !m_plan_sheet) {
+		return;
+	}
+	if (sheet && m_plan_sheet && m_plan_sheet->border == sheet->border
+		&& m_plan_sheet->title_block == sheet->title_block) {
+		return;
+	}
+	m_plan_sheet = sheet;
+		//The project stores what this handler holds
+	emit changed();
+}
+
+/**
  * @brief TerminalStripLayoutsHandler::toXml
  * Append the default layout (font included) as a child of @a parent_element
  * @param parent_element
@@ -143,6 +173,19 @@ void TerminalStripLayoutsHandler::toXml(QDomElement &parent_element) const
 		//before
 	if (m_reverse_levels) {
 		parent_element.appendChild(document.createElement(QStringLiteral("reverse_levels")));
+	}
+
+		//And so are the sheets of the terminal plans, when they have a
+		//format of their own
+	if (m_plan_sheet) {
+		auto sheet_element = document.createElement(QStringLiteral("terminal_plan_sheet"));
+		auto border_element = document.createElement(QStringLiteral("border"));
+		m_plan_sheet->border.toXml(border_element);
+		sheet_element.appendChild(border_element);
+		auto title_element = document.createElement(QStringLiteral("inset"));
+		m_plan_sheet->title_block.toXml(title_element);
+		sheet_element.appendChild(title_element);
+		parent_element.appendChild(sheet_element);
 	}
 }
 
@@ -168,4 +211,15 @@ void TerminalStripLayoutsHandler::fromXml(const QDomElement &parent_element)
 		//drawn foot first the way every older file draws them
 	m_reverse_levels = !parent_element
 			.firstChildElement(QStringLiteral("reverse_levels")).isNull();
+
+	m_plan_sheet.reset();
+	const auto sheet_element = parent_element.firstChildElement(
+			QStringLiteral("terminal_plan_sheet"));
+	if (!sheet_element.isNull()) {
+		TerminalPlanSheet sheet;
+		auto border_element = sheet_element.firstChildElement(QStringLiteral("border"));
+		sheet.border.fromXml(border_element);
+		sheet.title_block.fromXml(sheet_element.firstChildElement(QStringLiteral("inset")));
+		m_plan_sheet = sheet;
+	}
 }
