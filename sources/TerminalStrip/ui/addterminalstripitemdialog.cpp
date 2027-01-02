@@ -232,6 +232,57 @@ Diagram *AddTerminalStripItemDialog::addSheet(const PlanRow &row) const
 }
 
 /**
+ * @brief AddTerminalStripItemDialog::newSheetRoom
+ * @return the drawing area of the sheets made for the plans, without the
+ * part a title block standing inside of it takes
+ */
+QSizeF AddTerminalStripItemDialog::newSheetRoom() const
+{
+	const auto new_{newSheet()};
+	const auto &border_{new_.border};
+	QSizeF room_{border_.columns_count * border_.columns_width
+				 + (border_.display_rows ? 0 : border_.rows_header_width),
+				 border_.rows_count * border_.rows_height
+				 + (border_.display_columns
+					? 0 : border_.columns_header_height)};
+	const auto &name_{new_.title_block.template_name};
+	const TitleBlockTemplate *template_{name_.isEmpty() ? nullptr
+		: m_diagram->project()->embeddedTitleBlockTemplatesCollection()
+				->getTemplate(name_)};
+	if (!template_) {
+		template_ = QETApp::defaultTitleBlockTemplate();
+	}
+	if (template_ && template_->align().testFlag(Qt::AlignBottom))
+	{
+			//At the right it is turned: its height goes off the width
+		if (new_.title_block.display_at == Qt::BottomEdge) {
+			room_.rheight() -= template_->height();
+		} else {
+			room_.rwidth() -= template_->height();
+		}
+	}
+	return room_;
+}
+
+/**
+ * @brief AddTerminalStripItemDialog::sheetRoom
+ * @return the drawing area of @a folio, without the part a title block
+ * standing inside of it takes
+ */
+QRectF AddTerminalStripItemDialog::sheetRoom(const Diagram *folio) const
+{
+	const auto &sheet_{folio->border_and_titleblock};
+	QRectF room_{sheet_.insideBorderRect()};
+	const QRectF title_{sheet_.titleBlockRect()};
+	if (sheet_.titleBlockEdge() == Qt::BottomEdge) {
+		room_.setBottom(qMin(room_.bottom(), title_.top()));
+	} else {
+		room_.setRight(qMin(room_.right(), title_.left()));
+	}
+	return room_;
+}
+
+/**
  * @brief AddTerminalStripItemDialog::breakWidth
  * @return the width a part of a strip does not exceed: the one of the
  * project, else, with the setting, the room of the sheet the plans go
@@ -247,14 +298,9 @@ qreal AddTerminalStripItemDialog::breakWidth() const
 	if (!QetSettings::stripPlanSplitToSheet()) {
 		return 0;
 	}
-	qreal width_{m_diagram->border_and_titleblock.insideBorderRect().width()};
-	if (ui->m_place_all_cb->isChecked())
-	{
-			//New sheets, of the size the project gives them
-		const auto border_{newSheet().border};
-		width_ = border_.columns_count * border_.columns_width
-				 + (border_.display_rows ? 0 : border_.rows_header_width);
-	}
+	const qreal width_{ui->m_place_all_cb->isChecked()
+					   ? newSheetRoom().width()
+					   : sheetRoom(m_diagram).width()};
 	return qMax<qreal>(1, width_ - 2 * placement_gap);
 }
 
@@ -268,39 +314,14 @@ qreal AddTerminalStripItemDialog::breakHeight() const
 	if (!QetSettings::stripPlanSplitByHeight()) {
 		return 0;
 	}
-	qreal height_{0};
-		//A title block can stand inside the drawing area
-	if (ui->m_place_all_cb->isChecked())
-	{
-		const auto new_{newSheet()};
-		height_ = new_.border.rows_count * new_.border.rows_height
-				  + (new_.border.display_columns
-					 ? 0 : new_.border.columns_header_height);
-		const auto &name_{new_.title_block.template_name};
-		const TitleBlockTemplate *template_{name_.isEmpty() ? nullptr
-			: m_diagram->project()->embeddedTitleBlockTemplatesCollection()
-					->getTemplate(name_)};
-		if (!template_) {
-			template_ = QETApp::defaultTitleBlockTemplate();
-		}
-		if (template_ && new_.title_block.display_at == Qt::BottomEdge
-			&& template_->align().testFlag(Qt::AlignBottom)) {
-			height_ -= template_->height();
-		}
-	}
-	else
-	{
-		const auto &sheet_{m_diagram->border_and_titleblock};
-		const QRectF room_{sheet_.insideBorderRect()};
-		height_ = room_.height();
-		if (sheet_.titleBlockEdge() == Qt::BottomEdge) {
-			height_ -= qMax<qreal>(0, room_.bottom()
-									  - sheet_.titleBlockRect().top());
-		}
-	}
-		//Kept on the sheet, a plan can use the margin too (placementPos())
-	return qMax<qreal>(1, QetSettings::stripPlanKeptOnSheet()
-						  ? height_ : height_ - 2 * placement_gap);
+	const qreal height_{ui->m_place_all_cb->isChecked()
+						? newSheetRoom().height()
+						: sheetRoom(m_diagram).height()};
+		//Kept on the sheet, a plan can use the margin too, down to the
+		//room every item has around its drawing (placementPos())
+	return qMax<qreal>(1, height_ - 2 * (QetSettings::stripPlanKeptOnSheet()
+										 ? TerminalStripItem::drawing_margin
+										 : placement_gap));
 }
 
 /**
@@ -310,7 +331,10 @@ qreal AddTerminalStripItemDialog::breakHeight() const
  * of them, then the connectors drawn as a device, one line each. The
  * parts are worked out again whenever this runs: a realistic style
  * draws wider terminals than the schematic one, so the same strip does
- * not break at the same place in every style.
+ * not break at the same place in every style. A part never holds
+ * terminals which are on a plan already beside others which are not: the
+ * sheets need not be as large as the one of those plans, and the others
+ * would count as placed.
  */
 void AddTerminalStripItemDialog::fillTable()
 {
@@ -323,17 +347,46 @@ void AddTerminalStripItemDialog::fillTable()
 		const auto style_{static_cast<TerminalStripLayoutPattern::DrawStyle>(selectedDrawStyle())};
 		const qreal break_width_{breakWidth()};
 		const qreal break_height_{breakHeight()};
+		const auto placed_{placedPlans()};
 
 		for (auto *strip_ : project_->terminalStrip())
 		{
 			QVector<TerminalStripDrawer::StripSection> sections_;
-			if (break_width_ > 0 || break_height_ > 0)
+				//Without a break too, the rest of a strip which was broken
+				//before is a part of its own
+			const bool in_parts_{std::any_of(
+					placed_.cbegin(), placed_.cend(), [&](const auto &plan_) {
+				return plan_.count >= 0 && plan_.strip == strip_->uuid();
+			})};
+			if (break_width_ > 0 || break_height_ > 0 || in_parts_)
 			{
 				const auto pattern_{strip_->isConnector() ? handler_.connectorLayout()
 														 : handler_.defaultLayout()};
 				const auto interface_ = QSharedPointer<TerminalStripDrawer::TrueTerminalStrip>::create(strip_);
-				sections_ = TerminalStripDrawer::calculateSections(interface_, pattern_, style_,
-																  break_width_, break_height_);
+				const int count_{int(interface_->physicalTerminal().size())};
+				QVector<bool> drawn_(count_, false);
+				for (const auto &plan_ : placed_)
+				{
+					if (plan_.strip.isNull() || plan_.strip != strip_->uuid()) {
+						continue;
+					}
+					const int end_{plan_.count < 0 ? count_
+						: int(qMin<qint64>(count_, qint64(plan_.first)
+												   + plan_.count))};
+					for (int i = qMax(0, plan_.first) ; i < end_ ; ++i) {
+						drawn_[i] = true;
+					}
+				}
+				for (int from_{0}, to_ ; from_ < count_ ; from_ = to_)
+				{
+					to_ = from_ + 1;
+					while (to_ < count_ && drawn_.at(to_) == drawn_.at(from_)) {
+						++to_;
+					}
+					sections_ += TerminalStripDrawer::calculateSections(
+							interface_, pattern_, style_, break_width_,
+							break_height_, from_, to_ - from_);
+				}
 			}
 			if (sections_.isEmpty()) {
 					//One line for the whole strip, the way every strip
@@ -417,6 +470,56 @@ void AddTerminalStripItemDialog::applyFilters()
 }
 
 /**
+ * @brief AddTerminalStripItemDialog::placedPlans
+ * @return every terminal plan of the project, on a folio built or one not
+ * built yet (lazy folios)
+ */
+QVector<AddTerminalStripItemDialog::PlacedPlan>
+AddTerminalStripItemDialog::placedPlans() const
+{
+	QVector<PlacedPlan> plans_;
+	if (m_diagram && m_diagram->project())
+	{
+		for (const auto &folio_ : m_diagram->project()->folios())
+		{
+			if (folio_->isLoaded())
+			{
+				for (const auto *qgi_ : folio_->items())
+				{
+					if (qgi_->type() != TerminalStripItem::Type) {
+						continue;
+					}
+					const auto item_ = static_cast<const TerminalStripItem *>(qgi_);
+					plans_ << PlacedPlan{item_->deviceUuid(),
+								 item_->terminalStrip() ? item_->terminalStrip()->uuid() : QUuid(),
+								 item_->sectionFirst(), item_->sectionCount()};
+				}
+			}
+			else
+			{
+					//A folio not built yet (lazy folios): its items are
+					//the ones its xml keeps
+				for (const auto &item_ : QET::findInDomElement(folio_->deferredXml(),
+															   QStringLiteral("terminal_strip_items"),
+															   QStringLiteral("terminal_strip_item")))
+				{
+					const auto device_ = item_.firstChildElement(QStringLiteral("device"));
+					const auto strip_ = item_.firstChildElement(QStringLiteral("terminal_strip"));
+					const int first_{strip_.attribute(QStringLiteral("first")).toInt()};
+					const int count_{strip_.hasAttribute(QStringLiteral("count"))
+									 ? strip_.attribute(QStringLiteral("count")).toInt()
+									 : -1};
+					plans_ << PlacedPlan{QUuid(device_.attribute(QStringLiteral("uuid"))),
+								 QUuid(strip_.attribute(QStringLiteral("uuid"))),
+								 first_, count_};
+				}
+			}
+		}
+	}
+	return plans_;
+}
+
+/**
  * @brief AddTerminalStripItemDialog::updatePlacedStates
  * Say of every line whether its plan is already placed somewhere in the
  * project, on a folio built or one not built yet (lazy folios). A line
@@ -452,43 +555,8 @@ void AddTerminalStripItemDialog::updatePlacedStates()
 		}
 	};
 
-	if (m_diagram && m_diagram->project())
-	{
-		for (const auto &folio_ : m_diagram->project()->folios())
-		{
-			if (folio_->isLoaded())
-			{
-				for (const auto *qgi_ : folio_->items())
-				{
-					if (qgi_->type() != TerminalStripItem::Type) {
-						continue;
-					}
-					const auto item_ = static_cast<const TerminalStripItem *>(qgi_);
-					mark_placed_(item_->deviceUuid(),
-								 item_->terminalStrip() ? item_->terminalStrip()->uuid() : QUuid(),
-								 item_->sectionFirst(), item_->sectionCount());
-				}
-			}
-			else
-			{
-					//A folio not built yet (lazy folios): its items are
-					//the ones its xml keeps
-				for (const auto &item_ : QET::findInDomElement(folio_->deferredXml(),
-															   QStringLiteral("terminal_strip_items"),
-															   QStringLiteral("terminal_strip_item")))
-				{
-					const auto device_ = item_.firstChildElement(QStringLiteral("device"));
-					const auto strip_ = item_.firstChildElement(QStringLiteral("terminal_strip"));
-					const int first_{strip_.attribute(QStringLiteral("first")).toInt()};
-					const int count_{strip_.hasAttribute(QStringLiteral("count"))
-									 ? strip_.attribute(QStringLiteral("count")).toInt()
-									 : -1};
-					mark_placed_(QUuid(device_.attribute(QStringLiteral("uuid"))),
-								 QUuid(strip_.attribute(QStringLiteral("uuid"))),
-								 first_, count_);
-				}
-			}
-		}
+	for (const auto &plan_ : placedPlans()) {
+		mark_placed_(plan_.device, plan_.strip, plan_.first, plan_.count);
 	}
 
 	for (int i = 0 ; i < m_rows.size() ; ++i) {
@@ -625,10 +693,7 @@ QPointF AddTerminalStripItemDialog::placementPos(Diagram *folio, const QRectF &b
 
 	if (QetSettings::stripPlanKeptOnSheet())
 	{
-		QRectF sheet_{room_};
-		if (title_below_) {
-			sheet_.setBottom(title_.top());
-		}
+		QRectF sheet_{sheetRoom(folio)};
 			//The margin gives way before the plan goes past the edge
 		const auto margin_ = [](qreal left_over) {
 			return left_over < 0 ? placement_gap

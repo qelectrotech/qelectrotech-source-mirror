@@ -3283,7 +3283,10 @@ class KnownStrip : public AbstractTerminalStripInterface
 /**
  * @brief sizeOfPart
  * The size the drawing of the terminals [@p first, @p first + @p count)
- * of @p strip takes in the given style, header and texts included.
+ * of @p strip takes in the given style, header and texts included. The
+ * list of the cables counts in the height only : its lines are broken to
+ * the width of the drawing, but not narrower than they can be read, and
+ * fewer terminals would not make them so.
  */
 static QSizeF sizeOfPart(const QSharedPointer<AbstractTerminalStripInterface> &strip,
 						 const QSharedPointer<TerminalStripLayoutPattern> &pattern,
@@ -3293,16 +3296,17 @@ static QSizeF sizeOfPart(const QSharedPointer<AbstractTerminalStripInterface> &s
 	const auto part_{QSharedPointer<SectionStrip>::create(strip, first, count)};
 	TerminalStripDrawer drawer_{part_, pattern};
 	drawer_.setDrawStyle(style);
-	return drawer_.boundingRect().size();
+	return {drawer_.drawingRect().width(), drawer_.boundingRect().height()};
 }
 
 /**
  * @brief countForHeight
  * @return how many of the @p count terminals from @p first on are drawn
  * together to be at most @p max_height high. Cut as near the middle as
- * both halves fit, else as late as the first part fits. Neither has less
- * than a third of the terminals: cables close together can be too high
- * however few they are, and then all of @p count stay together.
+ * both halves fit, else as late as the first part fits. A part has no
+ * less than a third of the terminals, or few_terminals of a long strip:
+ * cables close together can be too high however few they are, and then all
+ * of @p count stay together.
  */
 static int countForHeight(const QSharedPointer<AbstractTerminalStripInterface> &strip,
 						  const QSharedPointer<TerminalStripLayoutPattern> &pattern,
@@ -3316,19 +3320,21 @@ static int countForHeight(const QSharedPointer<AbstractTerminalStripInterface> &
 	if (count < 2 || fits_(first, count)) {
 		return count;
 	}
-	const int least_{qMax(1, (count + 2) / 3)};
+	constexpr int few_terminals{5};
+	const int third_{qMax(1, (count + 2) / 3)};
+	const int least_{qMin(third_, few_terminals)};
 	const int middle_{(count + 1) / 2};
-	for (int away_{0} ; middle_ - away_ >= least_ ; ++away_)
+	for (int away_{0} ; middle_ - away_ >= third_ ; ++away_)
 	{
 		for (const int size_ : {middle_ - away_, middle_ + away_})
 		{
-			if (count - size_ >= least_ && fits_(first, size_)
+			if (count - size_ >= third_ && fits_(first, size_)
 				&& fits_(first + size_, count - size_)) {
 				return size_;
 			}
 		}
 	}
-	for (int size_{count - least_} ; size_ >= least_ ; --size_) {
+	for (int size_{count - third_} ; size_ >= least_ ; --size_) {
 		if (fits_(first, size_)) {
 			return size_;
 		}
@@ -3344,6 +3350,8 @@ static int countForHeight(const QSharedPointer<AbstractTerminalStripInterface> &
  * @param max_width : the width a part does not exceed, in pixels
  * @param max_height : the height a part does not exceed when fewer
  * terminals help (countForHeight()), 0 when the height does not count
+ * @param first : the first terminal the parts are made of
+ * @param count : how many terminals from there on, -1 for all of them
  * @return how the terminals of @a strip fall into parts: the break
  * falls after the last whole terminal which fits, and a terminal wider
  * than @a max_width gets a part of its own. A strip which fits is one
@@ -3353,26 +3361,29 @@ QVector<StripSection> calculateSections(
 		const QSharedPointer<AbstractTerminalStripInterface> &strip,
 		const QSharedPointer<TerminalStripLayoutPattern> &pattern,
 		TerminalStripLayoutPattern::DrawStyle style,
-		qreal max_width, qreal max_height)
+		qreal max_width, qreal max_height, int first, int count)
 {
 	QVector<StripSection> sections_;
 	if (!strip || !pattern) {
 		return sections_;
 	}
 
-	const int total_{int(strip->physicalTerminal().size())};
-	if (total_ <= 0) {
+		//The end of the terminals the parts are made of
+	const int known_count_{int(strip->physicalTerminal().size())};
+	const int total_{count < 0 ? known_count_
+							   : qMin(known_count_, first + count)};
+	if (total_ <= first) {
 		return sections_;
 	}
 	if (max_width <= 0 && max_height <= 0) {
-			//No break asked for: one part of the whole strip
-		sections_ << StripSection{0, total_};
+			//No break asked for: one part of all of them
+		sections_ << StripSection{first, total_ - first};
 		return sections_;
 	}
 
 	const QSharedPointer<AbstractTerminalStripInterface> known_{
 		new KnownStrip(strip)};
-	int first_{0};
+	int first_{first};
 	while (first_ < total_)
 	{
 		int count_{max_width > 0 ? 1 : total_ - first_};
