@@ -28,6 +28,8 @@
 #include <QIcon>
 #include <QMenu>
 #include <QPixmap>
+#include <QStyleOptionToolButton>
+#include <QStylePainter>
 
 namespace {
 
@@ -38,6 +40,11 @@ QIcon swatch(const PotentialType &type)
 	pixmap.fill(type.color);
 	return QIcon(pixmap);
 }
+
+	/// Height of the line that shows the colour of the chosen type
+constexpr int color_line = 4;
+	/// Room left free on each side of the name
+constexpr int side_margin = 3;
 
 } // namespace
 
@@ -88,26 +95,93 @@ void PotentialTypeToolButton::updateState()
 		&& project->potentialTypes().mode()
 			== PotentialTypes::Mode::PerWire);
 
-		//Always as wide as a colour and "None", whatever the types are
-		//called, or a long name would take the room of other buttons and
-		//those after this one would move. The short names (24V, 230V)
-		//fit, a longer one is cut and stands whole in the tooltip
-	const QString none = tr("None");
+		//One width whatever the types are called and whatever the language
+		//is, or a long name would take the room of other buttons and those
+		//after this one would move. "None" is not translated here for that
+		//reason. A name too long for it is cut by shownText(). The height is
+		//that of a button with an icon, or the line would touch the name
 	setIcon(swatch(PotentialType()));
-	setText(none);
-	setFixedWidth(sizeHint().width());
+	setText(QStringLiteral("None"));
+	const QSize size = sizeHint();
+	setFixedWidth(size.width());
+	setMinimumHeight(size.height());
+	setIcon(QIcon());
 
 	PotentialType type;
 	if (project && project->potentialTypes().find(
 			project->nextPotentialType(), &type)) {
-		setIcon(swatch(type));
-		setText(fontMetrics().elidedText(type.name, Qt::ElideRight,
-			fontMetrics().horizontalAdvance(none)));
+		m_color = type.color;
+		setText(type.name);
 	} else {
-		setIcon(QIcon());
+		m_color = QColor();
+		setText(tr("None"));
 	}
+	update();
 	setToolTip(tr("Potential type of the next conductors drawn") + QLatin1Char('\n')
 		+ nextConductorText(project));
+}
+
+/**
+	@brief PotentialTypeToolButton::shownFont
+	@return the font of the name: one size below the font of the toolbar,
+	so that a voltage and its AC or DC fit
+*/
+QFont PotentialTypeToolButton::shownFont() const
+{
+	QFont small = font();
+	if (small.pointSizeF() > 1) {
+		small.setPointSizeF(small.pointSizeF() - 1);
+	} else if (small.pixelSize() > 1) {
+		small.setPixelSize(small.pixelSize() - 1);
+	}
+	return small;
+}
+
+/**
+	@brief PotentialTypeToolButton::shownText
+	@return the name of the type as the button shows it, cut when it is
+	too long; the tooltip tells it whole
+*/
+QString PotentialTypeToolButton::shownText() const
+{
+	return QFontMetrics(shownFont(), this).elidedText(text(),
+		Qt::ElideRight, width() - 2 * side_margin);
+}
+
+/**
+	@brief PotentialTypeToolButton::paintEvent
+	The button of the style, with the name of the type over a line of its
+	colour. The arrow of the menu is drawn here too, above that line: the
+	style would put it behind.
+*/
+void PotentialTypeToolButton::paintEvent(QPaintEvent *)
+{
+	QStylePainter painter(this);
+	QStyleOptionToolButton option;
+	initStyleOption(&option);
+	option.text.clear();
+	option.features &= ~QStyleOptionToolButton::HasMenu;
+	painter.drawComplexControl(QStyle::CC_ToolButton, option);
+
+	const int raise = color_line / 2;
+	painter.setFont(shownFont());
+	painter.drawItemText(rect().adjusted(side_margin, 0, -side_margin, -raise),
+		Qt::AlignCenter, palette(), isEnabled(), shownText(),
+		QPalette::ButtonText);
+
+	QStyleOption arrow;
+	arrow.initFrom(this);
+	arrow.rect = QStyle::visualRect(layoutDirection(), rect(),
+		QRect(width() - 9, height() - 9 - raise, 7, 7));
+	painter.drawPrimitive(QStyle::PE_IndicatorArrowDown, arrow);
+
+	if (m_color.isValid()) {
+		if (!isEnabled()) {
+			painter.setOpacity(0.4);
+		}
+		painter.fillRect(2, height() - 2 - color_line, width() - 4,
+			color_line, m_color);
+	}
 }
 
 /**

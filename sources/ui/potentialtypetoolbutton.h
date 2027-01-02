@@ -19,6 +19,7 @@
 #ifndef POTENTIALTYPETOOLBUTTON_H
 #define POTENTIALTYPETOOLBUTTON_H
 
+#include <QColor>
 #include <QPointer>
 #include <QToolButton>
 
@@ -44,16 +45,24 @@ class PotentialTypeToolButton : public QToolButton
 		explicit PotentialTypeToolButton(QETDiagramEditor *editor,
 			QWidget *parent = nullptr);
 
+		QString shownText() const;
+
 	public slots:
 		void updateState();
 
+	protected:
+		void paintEvent(QPaintEvent *event) override;
+
 	private:
+		QFont shownFont() const;
 		static QString nextConductorText(const QETProject *project);
 		void rebuildMenu();
 		void choose(const QString &name);
 
 		QETDiagramEditor *m_editor = nullptr;
 		QPointer<QETProject> m_project;
+			/// Of the type chosen, invalid when there is none
+		QColor m_color;
 };
 
 #endif // POTENTIALTYPETOOLBUTTON_H
