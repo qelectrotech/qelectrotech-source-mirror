@@ -20,6 +20,7 @@
 
 #include <QDockWidget>
 #include <QPointer>
+#include <QSet>
 #include <QStandardItemModel>
 #include <QUuid>
 
@@ -52,7 +53,8 @@ class CabinetLayoutDeviceModel : public QStandardItemModel
 			/// The roles of a device row
 		enum Role {
 			UuidRole = Qt::UserRole + 1,
-			PlaceableRole
+			PlaceableRole,
+			FolioRole
 		};
 
 		explicit CabinetLayoutDeviceModel(QObject *parent = nullptr);
@@ -93,6 +95,8 @@ class CabinetLayoutDockWidget : public QDockWidget
 	private:
 		void scheduleReload();
 		void reloadNow();
+		void applyExpansion();
+		QModelIndex proxyIndexOf(const QUuid &uuid, int role) const;
 
 		CabinetLayoutDeviceModel *m_model = nullptr;
 		QSortFilterProxyModel *m_proxy = nullptr;
@@ -102,6 +106,9 @@ class CabinetLayoutDockWidget : public QDockWidget
 		QPointer<QETProject> m_project;
 		QList<QMetaObject::Connection> m_project_connections;
 		bool m_dirty = true;
+			//The folios the user collapsed, kept across reloads
+		QSet<QUuid> m_collapsed;
+		bool m_restoring = false;
 };
 
 #endif // CABINETLAYOUTDOCKWIDGET_H

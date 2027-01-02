@@ -37,8 +37,12 @@
 
 #include <QDomDocument>
 #include <QFile>
+#include <QLineEdit>
 #include <QTemporaryDir>
 #include <QMimeData>
+#include <QSignalSpy>
+#include <QSortFilterProxyModel>
+#include <QTreeView>
 #include <memory>
 #include <QtTest>
 
@@ -626,6 +630,59 @@ private slots:
 		m_layout->setCabinetLayoutView(Diagram::CabinetLayoutSide);
 		model = listFor(m_layout);
 		QVERIFY(rowOf(*model, m_device->uuid()).data(CabinetLayoutDeviceModel::PlaceableRole).toBool());
+	}
+
+		//Review of #2361: a reload keeps the folios the user collapsed and
+		//the selected device; a filter opens every folio until cleared
+	void dockKeepsCollapsedFoliosAndSelection()
+	{
+		m_project->dataBase()->updateDB();
+		CabinetLayoutDockWidget dock;
+		dock.show();
+		dock.setProject(m_project);
+		dock.setActiveFolio(m_layout);
+		auto *tree = dock.findChild<QTreeView *>();
+		QVERIFY(tree);
+		QTRY_VERIFY(tree->model()->rowCount() > 0);
+
+		const auto deviceRow = [tree, this]() {
+			const QModelIndexList found = tree->model()->match(tree->model()->index(0, 0),
+				CabinetLayoutDeviceModel::UuidRole, m_device->uuid(), 1,
+				Qt::MatchExactly | Qt::MatchRecursive);
+			return found.isEmpty() ? QModelIndex() : found.first();
+		};
+		QModelIndex device = deviceRow();
+		QVERIFY(device.isValid());
+		tree->setCurrentIndex(device);
+			//As a user would: on the laid out list
+		tree->doItemsLayout();
+		tree->collapse(device.parent());
+		QVERIFY(!tree->isExpanded(device.parent()));
+
+			//Another reload, as after a device is placed
+		QSignalSpy reloaded(dock.model(), &QAbstractItemModel::rowsInserted);
+		dock.setActiveFolio(m_device->diagram());
+		QTRY_VERIFY(!reloaded.isEmpty());
+		QApplication::processEvents();
+		device = deviceRow();
+		QVERIFY(device.isValid());
+		QVERIFY(!tree->isExpanded(device.parent()));
+		QCOMPARE(tree->currentIndex(), device);
+
+			//The other folios stay open
+		for (int row = 0 ; row < tree->model()->rowCount() ; ++row) {
+			const QModelIndex folio = tree->model()->index(row, 0);
+			if (folio != device.parent()) QVERIFY(tree->isExpanded(folio));
+		}
+
+		auto *filter = dock.findChild<QLineEdit *>();
+		QVERIFY(filter);
+		filter->setText(device.data().toString());
+		device = deviceRow();
+		QVERIFY(tree->isExpanded(device.parent()));
+		filter->clear();
+		device = deviceRow();
+		QVERIFY(!tree->isExpanded(device.parent()));
 	}
 
 		//A drop on a cabinet layout folio starts the placement of the box;
