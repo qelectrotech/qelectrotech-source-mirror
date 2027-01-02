@@ -302,6 +302,13 @@ class tst_mcpserver : public QObject
 				QVERIFY2(McpWorkspace::isOtherShare(other, ours), other);
 			QVERIFY(!McpWorkspace::isOtherShare("//server/SHARE/x.qet", ours));
 			QVERIFY(!McpWorkspace::isOtherShare("C:/x/y.qet", ours));
+			// The name it was set up with, when Windows knows it by another
+			qputenv("QET_MCP_WORKSPACE", "\\\\corp\\dfs\\projects");
+			QVERIFY(!McpWorkspace::isOtherShare(
+					"\\\\corp\\dfs\\projects\\x.qet", {"//fs01/projects$"}));
+			QVERIFY(McpWorkspace::isOtherShare(
+					"//corp/other/x.qet", {"//fs01/projects$"}));
+			qputenv("QET_MCP_WORKSPACE", m_ws.toUtf8());
 			McpServer s = server();
 			QVERIFY(text(
 					call(s, "qet_query", {{"project", "//nohost/share/x.qet"}}))

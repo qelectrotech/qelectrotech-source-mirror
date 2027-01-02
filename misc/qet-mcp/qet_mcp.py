@@ -8366,10 +8366,17 @@ def _other_share(raw: str, allowed: list) -> bool:
         return False
     def share(path) -> list:
         name = str(path).replace("\\", "/").lower()
+        name = re.sub(r"^//\?/unc/", "//", name)
         return re.sub(r"^//\?/(?=[a-z]:)", "", name).split("/")[:4]
     given = share(raw)
-    return (given[:2] == ["", ""] and len(given) > 2
-            and given not in [share(folder) for folder in allowed])
+    if given[:2] != ["", ""] or len(given) < 3:
+        return False
+    # A share can have two names: resolved, a folder may be on another server
+    # than the one it was set up with, which is as good
+    typed = [os.getcwd(), os.environ.get("QET_BINARY", "").strip()]
+    for name in ("QET_MCP_WORKSPACE", "QET_MCP_ELEMENTS", "QET_MCP_BINARIES"):
+        typed += os.environ.get(name, "").split(os.pathsep)
+    return given not in [share(folder) for folder in [*allowed, *typed]]
 
 
 def _within_workspace(path: Path, roots: list) -> bool:

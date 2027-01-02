@@ -3353,6 +3353,11 @@ class PathPolicy(unittest.TestCase):
                          mock.patch.object(m, "_collection_roots", return_value=[]):
                         m._check_elements_dir({"elements_dir": given}, [self.root])
             self.assertFalse(m._other_share(share + "a.qet", ["//SERVER/share/projects"]))
+            self.assertTrue(m._other_share(share + "a.qet", ["//server/other"]))
+            # the name it was set up with, when Windows knows it by another
+            for typed in (share + "projects", "\\\\?\\UNC\\server\\share"):
+                with mock.patch.dict(os.environ, {"QET_MCP_WORKSPACE": typed}):
+                    self.assertFalse(m._other_share(share + "a.qet", ["//fs01/projects$"]))
             self.assertFalse(m._other_share("C:\\a.qet", []))
             self.assertFalse(m._other_share("\\\\?\\C:\\a.qet", []))     # a long path, here
 
