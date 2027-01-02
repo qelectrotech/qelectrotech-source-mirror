@@ -53,9 +53,8 @@ QDomDocument parse(const Text &xml, QString *error, bool namespaces = false)
 #endif
 	*error = ok ? QString()
 				: QStringLiteral("%1: line %2, column %3")
-							 .arg(message)
-							 .arg(line)
-							 .arg(column);
+							 .arg(message, QString::number(line),
+									 QString::number(column));
 	return document;
 }
 

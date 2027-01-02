@@ -143,10 +143,14 @@ class tst_mcpprogram : public QObject
 
 		void notAProject()
 		{
-			QFile f(m_dir.path() + "/broken.qet");
-			QVERIFY(f.open(QIODevice::WriteOnly));
-			f.write("<project");
-			f.close();
+			for (const char *name : {"/broken.qet", "/odd%2b.qet"}) {
+				QFile f(m_dir.path() + name);
+				QVERIFY(f.open(QIODevice::WriteOnly));
+				f.write("<project");
+			}
+			QVERIFY(call("qet_query", {{"project", "odd%2b.qet"}})["stderr"]
+							.toString()
+							.contains("odd%2b.qet (state "));
 			const QJsonObject a =
 					call("qet_query", {{"project", "broken.qet"}});
 			QCOMPARE(a["ok"].toBool(true), false);

@@ -445,8 +445,8 @@ QJsonObject McpServer::newProject(const Json &arguments)
 		result["hint"] =
 				QStringLiteral("the file on disk has title '%1' and %2 "
 							   "folio(s), not what was requested")
-						.arg(info["title"].toString())
-						.arg(info["folio_count"].toInt());
+						.arg(info["title"].toString(),
+								QString::number(info["folio_count"].toInt()));
 	}
 	result["output"] = output;
 	result["project"] = info;

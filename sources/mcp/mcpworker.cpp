@@ -183,8 +183,8 @@ int exec()
 			if (p.project->state() != QETProject::Ok) {
 				messages << QStringLiteral(
 						"Failed to open project: %1 (state %2)")
-									.arg(path)
-									.arg(int(p.project->state()));
+									.arg(path, QString::number(int(
+													   p.project->state())));
 				answer[QStringLiteral("failed")] = true;
 				projects.pop_back();
 			} else {
