@@ -112,6 +112,15 @@ constexpr int kModernTtlMs = 3600000; // the tools never change while it runs
 
 constexpr int kStartTimeoutMs = 30000;
 
+/// True if @p path, below some folder, has a step up in it, or a name like
+/// ".. ": Windows drops dots and spaces at the end of some names.
+bool climbs(const QString &path)
+{
+	static const QRegularExpression upward(
+			QStringLiteral("(^|[/\\\\])(?!\\.?([/\\\\]|$))[ .]+([/\\\\]|$)"));
+	return path.contains(upward);
+}
+
 struct PathArguments {
 		QStringList read, write;
 };
@@ -559,9 +568,8 @@ void McpServer::checkPaths(const QString &name, Json &arguments) const
 		}
 		// QElectroTech takes the name out wherever it is
 		const QString rest = QString(symbol).remove(match.captured());
-		static const QRegularExpression separator(QStringLiteral("[/\\\\]"));
 		const QString folder = arguments["elements_dir"].toString();
-		if (rest.split(separator).contains(QLatin1String("..")) ||
+		if (climbs(rest) ||
 				(match.captured(1) == QLatin1String("common") &&
 						!folder.isEmpty() &&
 						!McpWorkspace::isWithin(
@@ -786,10 +794,7 @@ QString McpServer::collectionFile(
 												 "\"elements_dir\".")
 								: QString())};
 	const QString rest = name.mid(match.capturedLength());
-	// Windows takes ".. " for ".."
-	static const QRegularExpression upward(
-			QStringLiteral("(^|[/\\\\])(?!\\.?([/\\\\]|$))[ .]+([/\\\\]|$)"));
-	installed = !rest.contains(upward) &&
+	installed = !climbs(rest) &&
 				McpWorkspace::isWithin(
 						McpWorkspace::resolve(folder), collectionRoots());
 	return folder + '/' + rest;

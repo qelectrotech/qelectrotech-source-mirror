@@ -2136,7 +2136,7 @@
      },
      "elements_dir": {
       "type": "string",
-      "description": "the collection that common:// stands for, if not the installed one: the directory you searched"
+      "description": "what common:// stands for: the directory you searched, if it is not in the installed collection"
      }
     },
     "required": [

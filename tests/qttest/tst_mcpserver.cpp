@@ -1084,7 +1084,8 @@ JSON.parse(cases).map(function (c, i) {
 			QVERIFY(edit("../ws-other/a.elmt").contains("outside"));
 			for (const char *out : {"common://../../ws-other/a.elmt",
 						 "custom://x/../../a.elmt", "common://..\\a.elmt",
-						 "common://.common://./a.elmt"})
+						 "common://.common://./a.elmt",
+						 "common://x/.. /.. /a.elmt", "common://.../a.elmt"})
 				QVERIFY2(edit(out).contains("leads out"), out);
 			for (const QString &in :
 					{m_ws + "/lib/a.elmt", QString("common://x/a..b.elmt"),

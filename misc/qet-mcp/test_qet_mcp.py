@@ -3228,7 +3228,8 @@ class PathPolicy(unittest.TestCase):
             with self.subTest(args=args), self.assertRaisesRegex(ValueError, "not a reference"):
                 edit(*args)
         for path in ("common://../../outside/a.elmt", "custom://x/../../a.elmt",
-                     "common://..\\a.elmt", "common://.common://./a.elmt"):
+                     "common://..\\a.elmt", "common://.common://./a.elmt",
+                     "common://x/.. /.. /a.elmt", "common://.../a.elmt"):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "leads out"):
                 edit(path)
         with mock.patch.object(m, "_leads_out", return_value=False) as asked:
@@ -3321,6 +3322,8 @@ class PathPolicy(unittest.TestCase):
         with mock.patch.object(os, "getcwd", return_value=self.root.anchor):
             with self.assertRaisesRegex(ValueError, "nothing yet"):
                 m.enforce_path_policy("qet_project_info", dict(secret))
+            with self.assertRaisesRegex(ValueError, "nothing yet"):
+                m.enforce_path_policy("qet_project_info", {"path": os.devnull})
             self.assertEqual(m.tool_about()["server"]["workspace"], [])
         os.environ["QET_MCP_WORKSPACE"] = self.root.anchor     # a choice
         m.enforce_path_policy("qet_project_info", dict(secret))
@@ -3360,6 +3363,21 @@ class PathPolicy(unittest.TestCase):
         Path(args["output"]).parent.mkdir(parents=True)
         self.assertFalse((self.outside / "made").exists())
         self.assertTrue((self.root / "sub").is_dir())
+        # live mode wants an absolute path, and says so itself
+        os.environ["QET_MCP_WORKSPACE"] = os.getcwd()
+        args = {"path": "x/../no-such-project.qet"}
+        m.enforce_path_policy("qet_live_new_project", args)
+        self.assertEqual(args["path"], "x/../no-such-project.qet")
+
+    def test_a_space_after_the_dots_is_refused_too(self):
+        """Windows drops it from some names"""
+        with mock.patch.object(m, "_WINDOWS", True):
+            for given in ("made/.. /a.qet", "made\\.. \\a.qet", "made./a.qet", "a.qet "):
+                with self.subTest(given=given), self.assertRaisesRegex(ValueError, "dot or a space"):
+                    m._check_path(f"{self.root}/{given}", "output", "write", [self.root.resolve()])
+            m._check_path(f"{self.root}/made/.././a b.c/.x.qet", "output", "write", [self.root.resolve()])
+        self.assertTrue(m._climbs("made/.. /a.qet"))
+        self.assertFalse(m._climbs("/made/./a..b/.hidden/a.qet"))
 
     def test_a_symbol_path_that_is_not_text_is_refused(self):
         op = {"op": "add_element", "folio": 0, "path": ["common://a.elmt"], "x": 0, "y": 0}

@@ -7099,8 +7099,8 @@ TOOLS = [
                                     "path to a .elmt file, or its name in a collection, "
                                     "e.g. common://... as qet_element_search gives it"},
                            "elements_dir": {"type": "string", "description":
-                                            "the collection that common:// stands for, if not "
-                                            "the installed one: the directory you searched"}},
+                                            "what common:// stands for: the directory you "
+                                            "searched, if it is not in the installed collection"}},
             "required": ["path"],
         },
         "handler": lambda a: tool_element_info(a["path"]),
@@ -8371,6 +8371,8 @@ def _other_share(raw: str, allowed: list) -> bool:
 
 def _within_workspace(path: Path, roots: list) -> bool:
     for root in roots:
+        if root == _NO_FOLDER:
+            continue
         try:
             if path == root or path.is_relative_to(root):
                 return True
@@ -8503,6 +8505,13 @@ def _collection_roots() -> list:
 _COLLECTION_READS = {("qet_element_search", "directory")}
 
 
+def _climbs(path: str) -> bool:
+    """True if `path` has a step up in it, or a name like ".. ": Windows
+    drops dots and spaces at the end of some names."""
+    return any(part not in ("", ".") and not part.strip(" .")
+               for part in re.split(r"[/\\]", path))
+
+
 def _symbol_file(name, elements_dir, roots: list) -> str:
     """The file of a symbol, which may be named as qet_element_search names
     it: common://..., custom://..., company://... The links of an installed
@@ -8518,10 +8527,7 @@ def _symbol_file(name, elements_dir, roots: list) -> str:
     folder = Path(folder).expanduser().resolve()
     rest = name[scheme.end():]
     file = f"{folder}/{rest}"
-    # Windows takes ".. " for ".."
-    upward = any(part not in ("", ".") and not part.strip(" .")
-                 for part in re.split(r"[/\\]", rest))
-    if not upward and _within_workspace(folder, _collection_roots()):
+    if not _climbs(rest) and _within_workspace(folder, _collection_roots()):
         return file
     return str(_check_path(file, "path", "read", roots and roots + _collection_roots()))
 
@@ -8557,6 +8563,12 @@ def _check_path(raw, arg: str, mode: str, roots: list) -> Path:
     """
     if not isinstance(raw, str) or not raw:
         raise ValueError(f"{arg!r} must be a non-empty path")
+    if _WINDOWS and roots and any(part not in (".", "..") and part.endswith((".", " "))
+                                  for part in re.split(r"[/\\]", raw)):
+        # Windows drops those at the end of some names: the file would not
+        # be the one that was checked
+        raise ValueError(f"{arg!r} cannot be followed, as a name in it ends in "
+                         f"a dot or a space: {raw}")
     resolved = Path(raw)
     if not roots or not _other_share(raw, roots):
         resolved = resolved.expanduser().resolve()
@@ -8580,7 +8592,7 @@ def _check_symbol(symbol: str, arg: str, elements_dir, roots: list) -> str:
         return str(_check_path(symbol, arg, "read", roots + _collection_roots()))
     # QElectroTech takes the name out wherever it is
     rest = symbol.replace(scheme[0], "")
-    out = ".." in re.split(r"[/\\]", rest)
+    out = _climbs(rest)
     if not out and scheme[1] == "common" and elements_dir:
         folder = Path(elements_dir).expanduser().resolve()
         if not _within_workspace(folder, _collection_roots()):
@@ -8623,7 +8635,7 @@ def enforce_path_policy(tool_name: str, arguments: dict) -> None:
         if arg not in arguments:
             continue
         out = _check_path(arguments[arg], arg, "write", roots)
-        if ".." in Path(arguments[arg]).parts:
+        if _climbs(arguments[arg]) and not tool_name.startswith("qet_live_"):
             # Making its folders would make those before the ".." as well,
             # which can be anywhere
             arguments[arg] = str(out)
