@@ -49,6 +49,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QRandomGenerator>
 #include <QSignalSpy>
 #include <QStyleOptionGraphicsItem>
 #include <QTableWidget>
@@ -2170,6 +2171,98 @@ class tst_terminalstripbreak : public QObject
 				QStringLiteral("%1 %2 %3").arg(few_).arg(whole_).arg(room_)));
 		QVERIFY(parts_.size() > 1);
 		QVERIFY(highest_ <= room_);
+	}
+
+		//Where the two halves of a strip fit, all its parts do, whatever its
+		//cables are like
+	void twoHalvesWhichFitAreFound()
+	{
+		struct Real : TerminalStripDrawer::AbstractRealTerminalInterface
+		{
+			QUuid uuid;
+			QString details;
+			int target{0};
+			QString label() const override {return QStringLiteral("1");}
+			bool isBridged() const override {return false;}
+			TerminalStripDrawer::AbstractBridgeInterface *bridge() const override
+			{return nullptr;}
+			QString xref() const override {return QString();}
+			QString cable() const override {return QStringLiteral("W1");}
+			QVector<TerminalStripDrawer::CableConnection>
+			cableConnections() const override
+			{return {{uuid, "W1", "1"}};}
+			QVector<QString> cableTarget() const override
+			{return {QString(target, 'M')};}
+			QVector<QString> cableTarget(const QUuid &) const override
+			{return {QString(target, 'M')};}
+			QStringList cableDetails(const QUuid &) const override
+			{return {details};}
+		};
+		struct Block : TerminalStripDrawer::AbstractPhysicalTerminalInterface
+		{
+			QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface> real;
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractRealTerminalInterface>>
+			realTerminals() const override {return {real};}
+		};
+		struct Strip : TerminalStripDrawer::AbstractTerminalStripInterface
+		{
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>> blocks;
+			QString installation() const override {return QString();}
+			QString location() const override {return QString();}
+			QString name() const override {return QStringLiteral("X1");}
+			QVector<QSharedPointer<TerminalStripDrawer::AbstractPhysicalTerminalInterface>>
+			physicalTerminal() const override {return blocks;}
+		};
+		QETProject project;
+		const auto pattern_ = project.projectPropertiesHandler()
+				.terminalStripLayoutHandler().defaultLayout();
+		QetSettings::setStripCableDetailsShown(true);
+		QRandomGenerator random_(7);
+		int tried_ = 0;
+		QStringList wrong_;
+		for (int round_ = 0 ; round_ < 150 ; ++round_)
+		{
+			const int count_ = 20 + random_.bounded(50);
+			const int cores_ = QList<int>{1, 4, 12, 30}.at(random_.bounded(4));
+			auto strip_ = QSharedPointer<Strip>::create();
+			auto real_ = QSharedPointer<Real>::create();
+			for (int i = 0, left_ = 0 ; i < count_ ; ++i, --left_) {
+				if (!left_) {
+					left_ = 1 + random_.bounded(cores_);
+					real_ = QSharedPointer<Real>::create();
+					real_->uuid = QUuid::createUuid();
+					real_->target = random_.bounded(60);
+					real_->details = QStringLiteral("MMM ")
+							.repeated(1 + random_.bounded(60));
+				}
+				auto block_ = QSharedPointer<Block>::create();
+				block_->real = real_;
+				strip_->blocks << block_;
+			}
+			const auto height_ = [&](int first, int count) {
+				return TerminalStripDrawer::TerminalStripDrawer(
+					QSharedPointer<TerminalStripDrawer::SectionStrip>::create(
+						strip_, first, count), pattern_).boundingRect().height();
+			};
+			const int half_ = (count_ + 1) / 2;
+			const qreal room_ = qMax(height_(0, half_),
+									 height_(half_, count_ - half_));
+			if (height_(0, count_) <= room_) {
+				continue;
+			}
+			++tried_;
+			for (const auto &part_ : TerminalStripDrawer::calculateSections(
+					 strip_, pattern_,
+					 TerminalStripLayoutPattern::DrawStyle::Schematic, 0, room_)) {
+				if (height_(part_.first, part_.count) > room_) {
+					wrong_ << QStringLiteral("%1: %2+%3").arg(round_)
+							  .arg(part_.first).arg(part_.count);
+				}
+			}
+		}
+		QetSettings::setStripCableDetailsShown(false);
+		QVERIFY(tried_ > 20);
+		QCOMPARE(wrong_, QStringList());
 	}
 
 		//A plan of terminals the strip has no more says nothing about

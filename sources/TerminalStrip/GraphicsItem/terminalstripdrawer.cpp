@@ -3323,6 +3323,10 @@ static int countForHeight(const QSharedPointer<AbstractTerminalStripInterface> &
 	constexpr int few_terminals{5};
 	const int third_{qMax(1, (count + 2) / 3)};
 	const int least_{qMin(third_, few_terminals)};
+	const int middle_{(count + 1) / 2};
+	if (fits_(first, middle_) && fits_(first + middle_, count - middle_)) {
+		return middle_;
+	}
 	int most_{least_};
 	if (fits_(first, least_))
 	{
@@ -3359,7 +3363,7 @@ static int countForHeight(const QSharedPointer<AbstractTerminalStripInterface> &
 		const int size_{below_ + (fewest_ - below_) / 2};
 		(fits_(first + size_, count - size_) ? fewest_ : below_) = size_;
 	}
-	const int half_{qBound(fewest_, (count + 1) / 2, most_)};
+	const int half_{qBound(fewest_, middle_, most_)};
 	return fits_(first, half_) && fits_(first + half_, count - half_)
 			? half_ : most_;
 }
