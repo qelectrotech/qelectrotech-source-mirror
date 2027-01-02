@@ -6,6 +6,7 @@ test writes itself, the refusal of archives without project data, and the readab
 With ZW1_TEST_ARCHIVE naming a .zw1 and QET_BINARY a QElectroTech built with scripting, the archive is also
 imported end to end.
 """
+import collections
 import os
 import shutil
 import struct
@@ -14,6 +15,7 @@ import sys
 import tempfile
 import unittest
 import zlib
+from unittest import mock
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 PROGRAMM = os.path.join(HIER, "..", "zw1_nach_qet.py")
@@ -389,18 +391,70 @@ class Wege(unittest.TestCase):
             hoehen.append(max(q[1] for q in weg))
         self.assertEqual(hoehen, [80, 90])
 
-    def test_voltages_and_ratings_are_no_wire_numbers(self):
-        import wege
+    def _leiterdaten(self, records, texte=(), pfeile=()):
+        """Run _leiterdaten on wires in a row, one per record: (folio, end, end, record) -> operations, report."""
+        import types
+        import eplan_nach_qet as N
+        teile, blaetter = {}, {}
 
-        def zuordnen(text):
-            t = {"t": text, "x": 50, "y": 51, "h": 2.5, "ang": 0.0, "ausr": 4}
-            return wege.nummern_zuordnen([t], {0: ("net", [(0, 50), (100, 50)])}, lambda s, h: len(s) * h * 0.6)
-        for text in ("24V", "230V", "400V", "10A", "16A", "DC24V", "24VA", "C16A"):
+        def ende(name):
+            if name not in teile:
+                teile[name] = mock.Mock(ref=name)
+            return teile[name], 0
+        draehte, wege = [], collections.defaultdict(dict)
+        for i, (folio, a, z, r) in enumerate(records):
+            blatt = blaetter.setdefault(folio, types.SimpleNamespace(folio=folio, ops=[]))
+            wege[folio][i] = [(100 * i, 50), (100 * i + 100, 50)]
+            draehte.append((blatt, ende(a), ende(z), r))
+        belegt = collections.Counter(e for _, a, z, _ in draehte for e in (a, z))
+        texte = [{"art": "seite", "folio": f, "t": t, "x": x, "y": 51, "h": 2.5, "ang": 0.0, "ausr": 4}
+                 for f, t, x in texte]
+        paare = [(0, ende(a)[0], 0, ende(z)[0]) for a, z in pfeile]
+        N._leiterdaten(draehte, paare, wege, belegt, texte, collections.Counter())
+        return [o for b in blaetter.values() for o in b.ops], N.BERICHT["leiterdaten_hinweise"]
+
+    def test_stored_name_is_taken_as_it_is_and_before_a_text(self):
+        for name in ("24V", "230V", "0.1ana", "L1"):
+            with self.subTest(name):
+                ops, bericht = self._leiterdaten([(0, "A", "B", {"33000 Potenzialname": name})], [(0, "101", 50)])
+                self.assertEqual([(o["property"], o["value"], "scope" in o) for o in ops], [("num", name, False)])
+                self.assertEqual(bericht, [f"folio 1: named as in EPLAN, with another text beside the wire: {name} (101)"])
+        ops, _ = self._leiterdaten([(0, "A", "B", {"31011 Verbindungsbezeichnung": "W7", "33000 Potenzialname": "L1"})])
+        self.assertEqual([o["value"] for o in ops], ["W7"])
+
+    def test_text_beside_the_wire_is_listed_in_the_report(self):
+        for text in ("24V", "101"):
             with self.subTest(text):
-                self.assertEqual(zuordnen(text), ({}, [], []))
-        for text in ("24", "101", "W101", "101B", "L11"):
-            with self.subTest(text):
-                self.assertEqual(zuordnen(text), ({"net": text}, [], []))
+                ops, bericht = self._leiterdaten([(0, "A", "B", {})], [(0, text, 50)])
+                self.assertEqual([o["value"] for o in ops], [text])
+                self.assertEqual(bericht, [f"folio 1: wire names taken from the text beside the wire, please check: {text}"])
+
+    def test_name_is_set_once_for_the_whole_net(self):
+        # the middle wire shares both ends and cannot be named by a terminal; the net goes on over a page arrow
+        name = {"33000 Potenzialname": "L1"}
+        ops, _ = self._leiterdaten([(0, "A", "B", {}), (0, "B", "C", name), (0, "C", "P1", {}), (1, "P2", "D", name)],
+                                   pfeile=[("P1", "P2")])
+        self.assertEqual([(o["property"], o["value"], "scope" in o) for o in ops], [("num", "L1", False)])
+
+    def test_different_stored_names_in_one_net_stay_on_their_wires(self):
+        ops, bericht = self._leiterdaten([(0, "A", "B", {"33000 Potenzialname": "L1"}),
+                                          (0, "B", "C", {"33000 Potenzialname": "L2"})])
+        self.assertEqual([(o["value"], o.get("scope")) for o in ops], [("L1", "wire"), ("L2", "wire")])
+        self.assertEqual(len(bericht), 1)
+
+    def test_data_of_one_wire_come_after_those_of_a_net(self):
+        from planvorlagen import blatt as B
+        plan = B.Plan("t", ".")
+        for eig, bereich in (("cable", {"scope": "wire"}), ("num", {}), ("color", {})):
+            plan.blatt("p", "", "", "1").ops.append({"op": "set_conductor", "property": eig, **bereich})
+        gelaufen = []
+
+        def erzeuger(leer, out, ops, **_):
+            gelaufen.extend(o["property"] for o in ops if o["op"] == "set_conductor")
+            raise InterruptedError
+        with mock.patch.object(B, "ERZEUGER", erzeuger), self.assertRaises(InterruptedError):
+            plan.erzeuge("x.qet")
+        self.assertEqual(gelaufen, ["color", "num", "cable"])
 
     def test_leftover_bytes_behind_the_padding_are_not_read(self):
         import eod_symbole

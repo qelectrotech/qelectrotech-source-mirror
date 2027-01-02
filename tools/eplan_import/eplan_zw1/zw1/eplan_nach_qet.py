@@ -637,8 +637,31 @@ def _wegenetz(gr, pid, F, IP, PO, s, endpunkte):
     return netz
 
 
-def _leiterdaten(draehte, wege_mm, belegt, texte, stat):
-    """Wire number (typed beside the wire), cable, cross-section and colour as data of the QElectroTech wires."""
+def _leiternamen(draehte, netz, texte_je_netz):
+    """Wire names: EPLAN's own connection designation (31011), else its potential name (33000), as stored; a text
+    typed beside the wire only where EPLAN stores neither for the net.
+    draehte: (sheet, end, end, connection record); netz: end -> net; texte_je_netz: net -> typed numbers.
+    -> {net: name}, {wire index: name} where the wires of one net have different stored names, {net: typed name},
+    {net: different typed names}"""
+    gespeichert = collections.defaultdict(dict)
+    for i, (_, a, _, r) in enumerate(draehte):
+        name = r.get("31011 Verbindungsbezeichnung") or r.get("33000 Potenzialname")
+        if name:
+            gespeichert[netz(a)][i] = name
+    namen, einzeln = {}, {}
+    for n, je_draht in gespeichert.items():
+        if len(set(je_draht.values())) == 1:
+            namen[n] = next(iter(je_draht.values()))
+        else:
+            einzeln.update(je_draht)
+    offen = {n: sorted(set(t)) for n, t in texte_je_netz.items() if n not in gespeichert}
+    getippt = {n: t[0] for n, t in offen.items() if len(t) == 1}
+    return namen, einzeln, getippt, {n: t for n, t in offen.items() if len(t) > 1}
+
+
+def _leiterdaten(draehte, pfeilpaare, wege_mm, belegt, texte, stat):
+    """Wire name, cable, cross-section and colour as data of the QElectroTech wires. The name belongs to the whole
+    net (also across linked page arrows), the others to the single wire."""
     eltern = {}
 
     def f(x):
@@ -648,35 +671,76 @@ def _leiterdaten(draehte, wege_mm, belegt, texte, stat):
         return x
     for _, a, z, _ in draehte:
         eltern[f(a)] = f(z)
+    for _, q, _, z in pfeilpaare:
+        eltern[f((q, 0))] = f((z, 0))
     netz_text = collections.defaultdict(list)
     for t in texte:
         if t.get("art") == "seite":
             netz_text[t["folio"]].append(t)
-    nummern, bericht = {}, []
+    texte_je_netz, folios, bericht = collections.defaultdict(list), collections.defaultdict(set), []
     for folio, wege_ in wege_mm.items():
         w = {i: (f(draehte[i][1]), p) for i, p in wege_.items() if p}
         n, konflikte, frei = W.nummern_zuordnen(netz_text.get(folio, []), w,
                                                 lambda s_, h: G.breite_px(s_, G.schrift_px(h)) / K)
-        nummern.update(n)
-        stat["nummer_konflikte"] += len(konflikte)
+        for netz, t in [(k, [v]) for k, v in n.items()] + konflikte:
+            texte_je_netz[netz] += t
+            folios[netz].add(folio + 1)
         stat["nummer_texte_frei"] += len(frei)
-        bericht += [f"folio {folio + 1}: one wire with different numbers beside it: {', '.join(k)}" for _, k in konflikte]
         if frei:
             bericht.append(f"folio {folio + 1}: numbers without a clear wire: {', '.join(sorted(set(frei)))}")
-    for blatt, a, z, r in draehte:
+    namen, einzeln, getippt, konflikte = _leiternamen(draehte, f, texte_je_netz)
+
+    def wo(netz):
+        return "folio " + ", ".join(map(str, sorted(folios[netz])))
+    for netz, t in sorted(konflikte.items(), key=lambda k: (sorted(folios[k[0]]), k[1])):
+        bericht.append(f"{wo(netz)}: one wire with different numbers beside it: {', '.join(t)}")
+    je_ort = collections.defaultdict(set)
+    for netz, t in getippt.items():
+        je_ort[wo(netz)].add(t)
+    bericht += [f"{o}: wire names taken from the text beside the wire, please check: {', '.join(sorted(t))}"
+                for o, t in sorted(je_ort.items())]
+    je_ort = collections.defaultdict(lambda: collections.defaultdict(set))
+    for netz in namen.keys() & texte_je_netz.keys():
+        andere = set(texte_je_netz[netz]) - {namen[netz]}
+        if andere:
+            je_ort[wo(netz)][namen[netz]] |= andere
+            stat["nummer_neben_name"] += 1
+    bericht += [f"{o}: named as in EPLAN, with another text beside the wire: " +
+                "; ".join(f"{n} ({', '.join(sorted(t))})" for n, t in sorted(w.items()))
+                for o, w in sorted(je_ort.items())]
+    if einzeln:
+        bericht.append("one net with different names in EPLAN, kept on each wire: " +
+                       ", ".join(sorted(set(einzeln.values()))))
+    stat["nummer_konflikte"] += len(konflikte)
+    stat["leiter_num_eplan"] += len(namen)
+    stat["leiter_num_text"] += len(getippt)
+
+    def setze(draht, eigenschaft, wert, **bereich):
+        """Name the wire by an end that carries only this one; False when both ends are shared."""
+        blatt, a, z, _ = draht
         ende = a if belegt[a] == 1 else z if belegt[z] == 1 else None
-        kab = (r.get("Verbindungs-BMK (eaf6, Bedeutung unbelegt)") or "").strip("-")
-        werte = {"num": nummern.get(f(a)), "cable": kab, "conductor_section": r.get("31002 Querschnitt/Durchmesser"),
+        if ende is not None:
+            blatt.ops.append({"op": "set_conductor", "folio": blatt.folio, "element": ende[0].ref,
+                              "terminal": ende[0].an(ende[1]).uuid, "property": eigenschaft, "value": wert, **bereich})
+        return ende is not None
+    offen = {**getippt, **namen}
+    for draht in draehte:                                  # once per net, by the first wire that can be named
+        netz = f(draht[1])
+        if netz in offen and setze(draht, "num", offen[netz]):
+            del offen[netz]
+    stat["leiter_num"] += len(namen) + len(getippt) - len(offen)
+    stat["leiterdaten_nicht_gesetzt"] += len(offen)
+    if offen:
+        bericht.append("names not set, no wire of the net has an end of its own: " +
+                       ", ".join(sorted(set(offen.values()))))
+    for i, draht in enumerate(draehte):
+        r = draht[3]
+        werte = {"num": einzeln.get(i), "cable": (r.get("Verbindungs-BMK (eaf6, Bedeutung unbelegt)") or "").strip("-"),
+                 "conductor_section": r.get("31002 Querschnitt/Durchmesser"),
                  "conductor_color": r.get("31004 Verbindungsfarbe/-nummer")}
         for k, v in werte.items():
-            if not v:
-                continue
-            if ende is None:
-                stat["leiterdaten_nicht_gesetzt"] += 1
-                continue
-            blatt.ops.append({"op": "set_conductor", "folio": blatt.folio, "element": ende[0].ref,
-                              "terminal": ende[0].an(ende[1]).uuid, "property": k, "value": v, "scope": "wire"})
-            stat["leiter_" + k] += 1
+            if v:
+                stat["leiter_" + k if setze(draht, k, v, scope="wire") else "leiterdaten_nicht_gesetzt"] += 1
     BERICHT["leiterdaten_hinweise"] = bericht
 
 
@@ -2676,7 +2740,7 @@ def umsetzen(archiv, ziel_qet, arbeit, plannr=None, nur_seiten=None, entpackt=No
         lb_.ops.append({"op": "set_conductor", "folio": lb_.folio, "element": ende_[0].ref,
                         "terminal": ende_[0].an(ende_[1]).uuid, "property": "color", "value": lf_})
 
-    _leiterdaten(draehte, wege_mm, belegt_, texte_protokoll, stat)
+    _leiterdaten(draehte, plan.pfeilpaare()[0], wege_mm, belegt_, texte_protokoll, stat)
     _fortschritt(92, "tables")
     # reports from EPLAN as table sheets
     n = 900
