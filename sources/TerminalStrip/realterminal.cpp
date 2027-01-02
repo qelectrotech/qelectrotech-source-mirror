@@ -188,7 +188,8 @@ namespace
 					});
 				if (!duplicate) {
 					cores.append({cable->uuid(), cable->designation(), wire,
-								  properties.m_cable_slot, false, edge});
+								  properties.m_cable_slot, false, edge,
+								  cable->type()});
 				}
 			}
 		}
@@ -1087,7 +1088,7 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::connectionsOf(
 	if (cores.isEmpty() && hasData()) {
 		if (const auto *screen = shieldCable())
 			return {{screen->uuid(), screen->designation(), {}, -1, true,
-					 shieldEdge(screen->uuid())}};
+					 shieldEdge(screen->uuid()), screen->type()}};
 		const auto info = terminalData().m_informations;
 		const auto name = info.value(cableInfoKey()).toString();
 		if (!name.isEmpty()) {
@@ -1114,7 +1115,7 @@ QVector<TerminalStripDrawer::CableConnection> RealTerminal::connectionsOf(
 		}
 		if (!already)
 			cores.append({shield_uuid, screen->designation(), {}, -1, true,
-						  shieldEdge(shield_uuid)});
+						  shieldEdge(shield_uuid), screen->type()});
 	}
 	return cores;
 }

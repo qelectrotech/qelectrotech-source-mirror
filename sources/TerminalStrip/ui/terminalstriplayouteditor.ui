@@ -554,6 +554,16 @@
         </property>
        </widget>
       </item>
+      <item row="10" column="6">
+       <widget class="QCheckBox" name="m_cable_type_cb">
+        <property name="toolTip">
+         <string>Write the type of each cable beside its name, at the other side of the line. A cable too short for its type is drawn longer.</string>
+        </property>
+        <property name="text">
+         <string>Cable type</string>
+        </property>
+       </widget>
+      </item>
       <item row="11" column="2">
        <widget class="QLabel" name="label_draw_style">
         <property name="text">

@@ -49,6 +49,9 @@ namespace TerminalStripDrawer
 			///shield of a cable and have wires of its own at once
 		bool shield{false};
 		Edge edge{Edge::Automatic};
+			///What the cable is, e.g. "NYM-J 3x1,5": empty for a cable
+			///without a type, and for a name typed in by hand
+		QString type{};
 
 		QString key() const
 		{

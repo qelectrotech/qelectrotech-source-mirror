@@ -85,6 +85,15 @@ namespace TerminalStripDrawer
 				return m_wire;
 			}
 
+			QVector<CableConnection> cableConnections() const override
+			{
+				auto cables = AbstractRealTerminalInterface::cableConnections();
+				for (auto &cable : cables) {
+					cable.type = QStringLiteral("NYM-J 3x1,5");
+				}
+				return cables;
+			}
+
 			bool isShield() const override {
 				return m_shield;
 			}

@@ -61,6 +61,7 @@ namespace TerminalStripDrawer
 			qreal x{0};          ///< x of the middle of the terminal, in the strip coordinates
 			qreal bottom{0};     ///< outward coordinate of the terminal edge
 			QString cable;       ///< name of the cable (hose)
+			QString type;        ///< type of the cable, "NYM-J 3x1,5"
 			QString wire;        ///< color / number of the wire
 			bool shield{false};  ///< true if the terminal is the shield of the cable
 				///true when a shield is drawn for this cable: the strip
@@ -118,7 +119,8 @@ namespace TerminalStripDrawer
 								   qreal minimum_box_depth = 0);
 			//The boxes under the strip which can stand out at its ends:
 			//those of the cores, and all of them in a project which uses
-			//the sides of its terminals. Empty otherwise.
+			//the sides of its terminals. And the types of the cables, when
+			//they are written. Empty otherwise.
 		QRectF coreTargetBoxBounds(const QVector<CableCell> &cells,
 								   const TerminalStripLayoutPattern &pattern,
 								   qreal minimum_box_depth = 0);
