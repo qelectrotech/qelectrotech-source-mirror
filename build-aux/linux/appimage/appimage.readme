@@ -59,7 +59,7 @@ QT_FROM          aqt    : official Qt binaries installed with aqtinstall
                           (default, recommended)
                  system : Ubuntu's Qt 6.4.2. QET master does not compile
                           with it any more: only for older branches.
-QT_VERSION       Qt version installed by aqt (default 6.11.2).
+QT_VERSION       Qt version installed by aqt (default 6.11.3).
 QT_AQT_MODULES   Extra Qt modules: qtpdf (PDF page import), qtimageformats.
 QET_VERSION      QET branch or tag to package (default master).
 QET_WITH_KF      1 : build with KCoreAddons/KWidgetsAddons (default).
