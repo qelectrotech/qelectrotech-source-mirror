@@ -12,6 +12,7 @@
 #include <QFileInfo>
 #ifdef QET_HAS_SCRIPTING
 #include <QJSEngine>
+#include <QJsonDocument>
 #include <QSemaphore>
 #endif
 
