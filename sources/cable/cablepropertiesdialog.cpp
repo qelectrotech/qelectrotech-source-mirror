@@ -42,6 +42,7 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
+#include <QRegularExpressionValidator>
 #include <QScreen>
 #include <QScrollArea>
 #include <QUndoStack>
@@ -123,7 +124,8 @@ CablePropertiesDialog::CablePropertiesDialog(Cable *cable,
 	m_core_table->verticalHeader()->hide();
 	m_core_table->setSelectionMode(QAbstractItemView::NoSelection);
 	m_core_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
-	m_core_table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
+	m_core_table->horizontalHeader()->setSectionResizeMode(
+				3, QHeaderView::Stretch);
 	m_core_table->setToolTip(tr("Choose the wire of a core: the core that was "
 								"on it takes this core's place. A free core "
 								"can be marked as a spare: drawing a cable "
@@ -339,7 +341,8 @@ void CablePropertiesDialog::apply()
 		//takes no focus does not end that typing
 	const QStringList sections = shownSections();
 	for (int i = 0; i < m_core_table->rowCount(); ++i) {
-		auto *section = qobject_cast<QComboBox *>(m_core_table->cellWidget(i, 2));
+		auto *section = qobject_cast<QComboBox *>(
+					m_core_table->cellWidget(i, 2));
 		if (section && section->currentText().trimmed() != sections.value(i))
 			setCoreSection(i, section->currentText());
 	}
@@ -513,6 +516,10 @@ void CablePropertiesDialog::fillCoreTable()
 			//Written into the field of the cable, which says it for all
 			//the cores (Cable::joinedSections()), and read back from it
 		QComboBox *section = CablePropertiesWidget::newSectionBox(m_core_table);
+			//A size in mm² and nothing else can be typed here
+		section->lineEdit()->setValidator(new QRegularExpressionValidator(
+			QRegularExpression(QStringLiteral(
+				"^\\s*\\d*[.,]?\\d*\\s*(?:mm²|mm2)?\\s*$")), section));
 		connect(section, &QComboBox::activated, this, [this, i, section]() {
 			setCoreSection(i, section->currentText());
 		});
@@ -591,7 +598,8 @@ void CablePropertiesDialog::fillCoreSections()
 	const bool can_set = canSetCoreSection(sections);
 	for (int i = 0; i < m_core_table->rowCount(); ++i)
 	{
-		auto *section = qobject_cast<QComboBox *>(m_core_table->cellWidget(i, 2));
+		auto *section = qobject_cast<QComboBox *>(
+					m_core_table->cellWidget(i, 2));
 		if (!section) continue;
 		const QString text = sections.value(i);
 		if (section->currentText() != text)
@@ -619,7 +627,8 @@ void CablePropertiesDialog::setCoreSection(int core, const QString &text)
 {
 	QStringList sections = shownSections();
 	if (core < 0 || core >= sections.size()) return;
-	if (text.trimmed() == sections.at(core) || !canSetCoreSection(sections)) return;
+	if (text.trimmed() == sections.at(core)) return;
+	if (!canSetCoreSection(sections)) return;
 
 	const QString section = Cable::plainSection(text);
 	if (!section.isEmpty() || text.trimmed().isEmpty())

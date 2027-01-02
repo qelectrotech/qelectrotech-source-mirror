@@ -343,8 +343,8 @@ class Cable : public QObject
 			*/
 		static QString joinedSections(const QStringList &sections);
 			/**
-				@return @p text as the section of one core: "0.75" and
-				"3G0.75" give "0.75 mm²"; empty when it is none
+				@return @p text as the section of one core: "0.75" gives
+				"0.75 mm²"; empty when it is no size in mm²
 			*/
 		static QString plainSection(const QString &text);
 			///The usual sections of a core, in mm², smallest first

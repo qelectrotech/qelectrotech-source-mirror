@@ -138,7 +138,8 @@ CablePropertiesWidget::CablePropertiesWidget(QWidget *parent) :
 	sections->setToolTip(
 		tr("The cross-section of every core, for example 1.5 mm². The wires "
 		   "which are cores of this cable take it as theirs. When the cores "
-		   "differ, set each one in the table of cores of the cable."));
+		   "differ, double-click the line of the cable and set each one in "
+		   "the table of cores."));
 	grid->addWidget(new QLabel(tr("Cross-section, all cores"), this), row, 0,
 					Qt::AlignRight | Qt::AlignVCenter);
 	grid->addWidget(sections, row++, 2);

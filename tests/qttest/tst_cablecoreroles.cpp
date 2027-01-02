@@ -691,8 +691,13 @@ class tst_cablecoreroles : public QObject
 			QCOMPARE(Cable::mixedSections(Cable::joinedSections(sections), 3), sections);
 
 		QCOMPARE(Cable::plainSection(QStringLiteral("0,75")), QStringLiteral("0,75 mm²"));
-		QCOMPARE(Cable::plainSection(QStringLiteral("4G1.5 mm2")), QStringLiteral("1.5 mm²"));
-		for (const char *none : {"", "0", "grey", "18 AWG", "1.5 mm² grey", "2x0.75 + 1x1"})
+		QCOMPARE(Cable::plainSection(QStringLiteral("1.5mm2")), QStringLiteral("1.5 mm²"));
+			// One size written two ways is one size
+		QCOMPARE(Cable::joinedSections({QStringLiteral("0,75 mm²"), a}), QStringLiteral("0,75 mm²"));
+		QCOMPARE(Cable::joinedSections({QStringLiteral("1 mm²"), QStringLiteral("1.0 mm²"), b}),
+				 QStringLiteral("2x1 mm² + 1x0.22 mm²"));
+		for (const char *none : {"", "0", "grey", "18 AWG", "1.5 mm² grey", "2x0.75 + 1x1",
+								 "7x0.2 mm²", "4G1.5"})
 			QCOMPARE(Cable::plainSection(QString::fromUtf8(none)), QString());
 		for (const QString &usual : Cable::usualSections())
 			QCOMPARE(Cable::plainSection(usual), usual);
@@ -754,7 +759,7 @@ class tst_cablecoreroles : public QObject
 		type(4, QStringLiteral("0.22 mm²"));
 		QCOMPARE(field->text(), typed);
 			// Text a list cannot hold is not lost by setting one core
-		for (const QString &other : {QStringLiteral("1.5 mm² Cu"),
+		for (const QString &other : {QStringLiteral("1.5 mm² Cu"), QStringLiteral("7x0.2 mm²"),
 									 QStringLiteral("2x0.75 + 6x0.22")}) {
 			field->setText(other);
 			QVERIFY(!cell(0)->isEnabled());
@@ -765,6 +770,15 @@ class tst_cablecoreroles : public QObject
 		}
 		field->setText(typed);
 		QVERIFY(cell(0)->isEnabled());
+			// Only a size can be typed in a row
+		cell(3)->setFocus();
+		cell(3)->lineEdit()->clear();
+		QTest::keyClicks(cell(3)->lineEdit(), QStringLiteral("18 AWG"));
+		QCOMPARE(cell(3)->currentText(), QStringLiteral("18 "));
+		cell(3)->lineEdit()->clear();
+		QTest::keyClicks(cell(3)->lineEdit(), QStringLiteral("0,22"));
+		emit cell(3)->lineEdit()->editingFinished();
+		QCOMPARE(field->text(), typed);
 			// The wheel scrolls the form, it changes no size
 		for (QComboBox *box : {cell(0), qobject_cast<QComboBox *>(field->parentWidget())}) {
 			QVERIFY(box);

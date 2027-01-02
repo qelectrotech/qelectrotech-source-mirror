@@ -24,6 +24,20 @@
 #include <algorithm>
 
 namespace {
+
+/// The number "0,75 mm²" or "0.75" starts with, 0 when there is none
+double sizeOf(const QString &section)
+{
+	static const QRegularExpression size_rx(
+		QStringLiteral("^\\s*(\\d*[.,]?\\d+)\\s*(?:mm²|mm2)?\\s*$"),
+		QRegularExpression::CaseInsensitiveOption);
+	return size_rx.match(section).captured(1)
+			.replace(QLatin1Char(','), QLatin1Char('.')).toDouble();
+}
+
+}
+
+namespace {
 	/**
 		@brief The name an alignment is written under in the file, an
 		empty string when the alignment is the plain default (the text
@@ -314,8 +328,7 @@ QStringList Cable::mixedSections(const QString &cross_section, int core_count)
 		QString section = match.captured(3);
 		if (!section.at(0).isDigit()) section.prepend(QLatin1Char('0'));
 			//0 stands for a core whose section was not given
-		if (QString(section).replace(QLatin1Char(','), QLatin1Char('.')).toDouble() <= 0)
-			section.clear();
+		if (sizeOf(section) <= 0) section.clear();
 		for (int i = 0; i < count; ++i)
 		{
 			sections << section;
@@ -339,15 +352,21 @@ QStringList Cable::mixedSections(const QString &cross_section, int core_count)
 
 QString Cable::joinedSections(const QStringList &sections)
 {
-	if (sections.isEmpty()) return QString();
-	if (sections.count(sections.first()) == sections.size())
-		return sections.first();
+		//"0,75 mm²", "0.75 mm²" and "0.750" are one size: the first
+		//spelling met is kept for the cores next to it
+	const auto same = [](const QString &a, const QString &b) {
+		const double size = sizeOf(a);
+		return a == b || (size > 0 && qFuzzyCompare(size, sizeOf(b)));
+	};
 
 	QStringList groups;
 	for (int i = 0; i < sections.size();)
 	{
 		int end = i + 1;
-		while (end < sections.size() && sections.at(end) == sections.at(i)) ++end;
+		while (end < sections.size() && same(sections.at(end), sections.at(i)))
+			++end;
+		if (i == 0 && end == sections.size()) return sections.first();
+
 		const QString section = plainSection(sections.at(i));
 		groups << QStringLiteral("%1x%2").arg(end - i)
 				  .arg(section.isEmpty() ? QStringLiteral("0") : section);
@@ -358,17 +377,14 @@ QString Cable::joinedSections(const QStringList &sections)
 
 QString Cable::plainSection(const QString &text)
 {
-	static const QRegularExpression section_rx(QStringLiteral(
-		"^\\s*(?:\\d{1,4}\\s*[xX×gG]\\s*){0,2}(\\d*[.,]?\\d+)"
-		"\\s*(?:mm²|mm2)?\\s*$"),
+	static const QRegularExpression section_rx(
+		QStringLiteral("^\\s*(\\d*[.,]?\\d+)\\s*(?:mm²|mm2)?\\s*$"),
 		QRegularExpression::CaseInsensitiveOption);
 	const QRegularExpressionMatch match = section_rx.match(text);
-	if (!match.hasMatch()) return QString();
+	if (!match.hasMatch() || sizeOf(match.captured(1)) <= 0) return QString();
 
 	QString section = match.captured(1);
 	if (!section.at(0).isDigit()) section.prepend(QLatin1Char('0'));
-	if (QString(section).replace(QLatin1Char(','), QLatin1Char('.')).toDouble() <= 0)
-		return QString();
 	return section + QStringLiteral(" mm²");
 }
 
