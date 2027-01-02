@@ -25,8 +25,8 @@
 #include <diagram.h>
 #include <qetgraphicsitem/conductor.h>
 #include <qetproject.h>
+#include <utils/qetutils.h>
 
-#include <QCollator>
 #include <QDomDocument>
 #include <QHash>
 #include <QSet>
@@ -185,11 +185,9 @@ QList<CablePart *> CableCopy::read(Diagram *diagram, const QDomElement &root,
 		named.fromXml(element);
 		elements.append({named.designation(), element});
 	}
-	QCollator order;
-	order.setNumericMode(true);
 	std::stable_sort(elements.begin(), elements.end(),
-					 [&order](const auto &a, const auto &b) {
-		return order.compare(a.first, b.first) < 0;
+					 [](const auto &a, const auto &b) {
+		return QETUtils::naturalLessThan(a.first, b.first);
 	});
 	for (const auto &entry : std::as_const(elements))
 	{

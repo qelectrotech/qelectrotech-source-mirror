@@ -488,6 +488,23 @@ R"(<definition type="element" link_type="%1" width="20" height="40" hotspot_x="1
 			QCOMPARE(labels(copy->elements()), QStringList({"K10", "X1:02"}));
 		}
 
+			/// 9 before 10, also on a computer without a language set
+		void nineComesBeforeTen()
+		{
+			const QLocale language;
+			const auto back = qScopeGuard([&language]() {QLocale::setDefault(language);});
+			QLocale::setDefault(QLocale::c());
+			Diagram *source = m_project->folios().first();
+			symbol(source, QStringLiteral("terminal"), QStringLiteral("X1:9"), {100, 100});
+			symbol(source, QStringLiteral("terminal"), QStringLiteral("X1:10"), {200, 100});
+			const Diagram *copy = duplicated(source);
+			QVERIFY(copy);
+			QMap<qreal, QString> labels;
+			for (Element *element : copy->elements())
+				labels.insert(element->x(), element->actualLabel());
+			QCOMPARE(labels.values(), QStringList({"X1:11", "X1:12"}));
+		}
+
 			/// On the same folio the formula gives the label there is already
 		void formulaOfTheSamePlaceIsCounted()
 		{

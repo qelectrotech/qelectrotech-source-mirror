@@ -30,8 +30,8 @@
 #include "qetinformation.h"
 #include "qetproject.h"
 #include "utils/qetsettings.h"
+#include "utils/qetutils.h"
 
-#include <QCollator>
 #include <QHash>
 #include <QRegularExpression>
 #include <QSet>
@@ -176,10 +176,8 @@ void CopiedIds::renumber(Diagram *folio, QList<Element *> copies,
 	numberWires(folio, wires);
 	if (copies.isEmpty()) return;
 
-	QCollator collator;
-	collator.setNumericMode(true);
-	std::sort(copies.begin(), copies.end(), [&collator](Element *a, Element *b) {
-		return collator.compare(labelOf(a), labelOf(b)) < 0;
+	std::sort(copies.begin(), copies.end(), [](Element *a, Element *b) {
+		return QETUtils::naturalLessThan(labelOf(a), labelOf(b));
 	});
 	QSet<QUuid> own;
 	for (const Element *copy : std::as_const(copies)) own << copy->uuid();

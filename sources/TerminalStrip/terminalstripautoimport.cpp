@@ -39,7 +39,6 @@
 #include "terminalstrip.h"
 
 #include <QApplication>
-#include <QCollator>
 #include <QHash>
 #include <QMap>
 #include <QSet>
@@ -217,14 +216,11 @@ namespace
 			//The order they come in at the end of a strip
 		std::sort(elements_.begin(), elements_.end(),
 				  [](TerminalElement *a_, TerminalElement *b_) {
-			static const QCollator collator_ = []() {
-				QCollator c_;
-				c_.setNumericMode(true);
-				return c_;
-			}();
-			const int order_ = collator_.compare(a_->realTerminal()->label(),
-												 b_->realTerminal()->label());
-			return order_ ? order_ < 0 : a_->uuid() < b_->uuid();
+			const auto label_a_ = a_->realTerminal()->label();
+			const auto label_b_ = b_->realTerminal()->label();
+			if (QETUtils::naturalLessThan(label_a_, label_b_)) return true;
+			if (QETUtils::naturalLessThan(label_b_, label_a_)) return false;
+			return a_->uuid() < b_->uuid();
 		});
 
 		auto project_ = elements_.first()->diagram()->project();

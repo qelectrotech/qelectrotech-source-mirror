@@ -199,6 +199,26 @@ class tst_terminallabelstrip : public QObject
 			QCOMPARE(strips(d.project).first(), QStringLiteral("X1| 9"));
 		}
 
+			/// Several in one step go in by number, also on a computer
+			/// without a language set
+		void nineComesBeforeTen()
+		{
+			const QLocale language;
+			const auto back = qScopeGuard([&language]() {QLocale::setDefault(language);});
+			QLocale::setDefault(QLocale::c());
+			Drawing d;
+			QMap<QPointer<Element>, QPair<DiagramContext, DiagramContext>> changes;
+			const QStringList labels{"X2:10", "X2:9", "X2:11"};
+			for (int i = 0 ; i < 3 ; ++i) {
+				const DiagramContext before = d.terminals.at(i)->elementInformations();
+				DiagramContext after = before;
+				after.addValue(QStringLiteral("label"), labels.at(i));
+				changes.insert(d.terminals.at(i), qMakePair(before, after));
+			}
+			d.project.undoStack()->push(new ChangeElementInformationCommand(changes));
+			QCOMPARE(strips(d.project).last(), QStringLiteral("X2| X2:9 X2:10 X2:11"));
+		}
+
 			/// The properties panel changes the label at every letter
 		void typedLetterByLetter()
 		{

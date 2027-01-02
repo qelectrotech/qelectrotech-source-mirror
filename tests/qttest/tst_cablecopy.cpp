@@ -45,6 +45,7 @@
 #include <QDomDocument>
 #include <QGraphicsSceneMouseEvent>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QtTest>
 
 /**
@@ -493,9 +494,13 @@ class tst_cablecopy : public QObject
 	}
 
 		///Copies are numbered in the order of the cables copied from,
-		///whatever order the lines stand in on the sheet
+		///whatever order the lines stand in on the sheet, and also on a
+		///computer without a language set
 	void copiesKeepTheOrderOfTheirCables()
 	{
+		const QLocale language;
+		const auto restore = qScopeGuard([&language]() {QLocale::setDefault(language);});
+		QLocale::setDefault(QLocale::c());
 		QETProject *project = m_diagram->project();
 		const QString key = QETProject::cableAutoNumRuleName();
 		project->addCableAutoNum(key, SelectAutonumW::standardCableRule());
