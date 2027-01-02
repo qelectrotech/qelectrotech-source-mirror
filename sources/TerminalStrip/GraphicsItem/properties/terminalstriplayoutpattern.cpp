@@ -326,7 +326,8 @@ void TerminalStripLayoutPattern::fromXml(const QDomElement &layout_element)
 	m_cable_wire_length = realFromXml(layout_element, QStringLiteral("cable_wire_length"), m_cable_wire_length);
 	m_cable_length = realFromXml(layout_element, QStringLiteral("cable_length"), m_cable_length);
 	m_cable_end_length = realFromXml(layout_element, QStringLiteral("cable_end_length"), m_cable_end_length);
-	m_cable_type_shown = layout_element.attribute(QStringLiteral("cable_type_shown")).toInt() != 0;
+	m_cable_type_shown = layout_element.attribute(
+				QStringLiteral("cable_type_shown")).toInt() != 0;
 
 	m_bridge_point_d = realFromXml(layout_element, QStringLiteral("bridge_point_d"), m_bridge_point_d);
 	for (auto i = 0; i < m_bridge_point_y_offset.size(); ++i) {

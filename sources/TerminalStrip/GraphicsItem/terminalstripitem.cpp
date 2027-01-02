@@ -503,8 +503,15 @@ void TerminalStripItem::connectStrip(TerminalStrip *strip)
 			for (auto *cable : project->cables()) {
 				watchCable(cable);
 			}
-			m_strip_connections << connect(project, &QETProject::cableAdded,
-										   this, &TerminalStripItem::watchCable);
+			m_strip_connections
+				<< connect(project, &QETProject::cableAdded,
+						   this, &TerminalStripItem::watchCable)
+					//Drawn, undone and redone: the cable comes and goes
+					//without having changed
+				<< connect(project, &QETProject::cableAdded,
+						   this, &TerminalStripItem::cableChanged)
+				<< connect(project, &QETProject::cableRemoved,
+						   this, &TerminalStripItem::cableChanged);
 		}
 	}
 }
@@ -523,6 +530,11 @@ void TerminalStripItem::watchCable(Cable *cable)
 	}
 }
 
+/**
+ * @brief TerminalStripItem::cableChanged
+ * A cable of the project changed, came or went: redraw this plan when it
+ * shows the types of the cables
+ */
 void TerminalStripItem::cableChanged()
 {
 	auto *project = m_strip ? m_strip->project() : nullptr;

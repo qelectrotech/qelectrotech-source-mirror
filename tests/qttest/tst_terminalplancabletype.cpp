@@ -27,7 +27,9 @@
 #include "TerminalStrip/realterminal.h"
 #include "TerminalStrip/terminalstrip.h"
 #include "TerminalStrip/ui/ConfigPage/terminalstripprojectconfigpage.h"
+#include "cable/addcablecommand.h"
 #include "cable/cable.h"
+#include "cable/cablepart.h"
 #include "diagram.h"
 #include "project/projectpropertieshandler.h"
 #include "qetgraphicsitem/conductor.h"
@@ -37,17 +39,21 @@
 
 #include <QCheckBox>
 #include <QDomDocument>
+#include <QGraphicsView>
 #include <QPaintEngine>
 #include <QPainter>
 #include <QSignalSpy>
+#include <QUndoStack>
+
+#include <functional>
 
 using TerminalStripDrawer::Helpers::CableCell;
 using DrawStyle = TerminalStripLayoutPattern::DrawStyle;
 
 namespace
 {
-		//A painter which draws nothing and keeps the texts it is given,
-		//each with the place it takes
+		//A painter which draws nothing and keeps the texts and the lines it
+		//is given, each with the place it takes
 	class Recorder : public QPaintEngine
 	{
 		public:
@@ -65,8 +71,17 @@ namespace
 					QRectF{at.x(), at.y() - item.ascent(), item.width(),
 						   item.ascent() + item.descent()})});
 			}
+			void drawLines(const QLineF *drawn, int count) override {
+				for (int i = 0 ; i < count ; ++i)
+					lines << transform.map(drawn[i]);
+			}
+			void drawEllipse(const QRectF &rect) override {
+				rings << transform.mapRect(rect);
+			}
 			QTransform transform;
 			QList<QPair<QString, QRectF>> texts;
+			QList<QLineF> lines;
+			QList<QRectF> rings;
 	};
 
 	class Recording : public QPaintDevice
@@ -92,6 +107,20 @@ namespace
 					default: return QPaintDevice::metric(metric);
 				}
 			}
+	};
+
+		//A plan which counts how often it is drawn
+	class CountedPlan : public TerminalStripItem
+	{
+		public:
+			using TerminalStripItem::TerminalStripItem;
+			void paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
+					   QWidget *widget) override
+			{
+				++drawn;
+				TerminalStripItem::paint(painter, option, widget);
+			}
+			int drawn{0};
 	};
 
 	const QString cable_type = QStringLiteral("NYM-J 3x1,5");
@@ -269,6 +298,118 @@ private slots:
 		}
 	}
 
+		//However close the cables are and wherever they end, no line of any
+		//cable runs through a type, nor the ring of a shield
+	void noLineThroughAType_data()
+	{
+		QTest::addColumn<qreal>("distance");
+		QTest::addColumn<qreal>("lower");
+		QTest::addColumn<int>("length");
+		for (const qreal distance : {10, 14, 20, 24, 40})
+			for (const qreal lower : {-30, 0, 30})
+				for (const int length : {10, 60, 130})
+					QTest::addRow("%g apart, %g lower, %d long",
+								  distance, lower, length)
+						<< distance << lower << length;
+	}
+	void noLineThroughAType()
+	{
+		QFETCH(qreal, distance);
+		QFETCH(qreal, lower);
+		QFETCH(int, length);
+		TerminalStripLayoutPattern layout;
+		layout.m_cable_type_shown = true;
+		layout.m_cable_length = length;
+			//One wire, then three and their shield, then one which is shielded
+		QVector<CableCell> cells{cell(100, QStringLiteral("W1"), cable_type)};
+		auto core = cell(0, QStringLiteral("W2"), QStringLiteral("LiYCY 3x1"));
+		core.bottom += lower;
+		for (int i = 1 ; i <= 4 ; ++i) {
+			core.x = 100 + i * distance;
+			core.shield = i == 4;
+			cells << core;
+		}
+		cells << cell(100 + 5 * distance, QStringLiteral("W3"), cable_type);
+		cells.last().shielded = true;
+		cells << cell(100 + 6 * distance, QStringLiteral("W4"), QString());
+
+		for (const bool above : {false, true}) {
+			for (const qreal wires_depth : {0, 300}) {
+				Recording device;
+				QPainter painter(&device);
+				painter.setFont(layout.font());
+				TerminalStripDrawer::Helpers::drawCables(
+					&painter, cells, layout, above, wires_depth);
+				painter.end();
+				const auto &drawn = device.m_engine;
+				QCOMPARE(drawn.rings.size(), 2);
+				int types = 0;
+				for (const auto &type : drawn.texts) {
+					if (type.first.startsWith(QLatin1Char('W'))) continue;
+					++types;
+						//The smallest writing is still a little higher than
+						//the room in the closest cables
+					const QRectF place = type.second.adjusted(0, 0, -0.5, 0);
+					for (const auto &line : drawn.lines)
+						QVERIFY2(!place.intersects(QRectF{line.p1(), line.p2()}
+									.normalized().adjusted(-.1, -.1, .1, .1)),
+								 qPrintable(type.first));
+					for (const auto &ring : drawn.rings)
+						QVERIFY2(!place.intersects(ring), qPrintable(type.first));
+					for (const auto &text : drawn.texts)
+						QVERIFY2(&text == &type || !place.intersects(text.second),
+								 qPrintable(type.first + text.first));
+						//Past the writing of the wires at this side
+					QVERIFY((above ? -place.bottom() : place.top()) > wires_depth);
+				}
+				QCOMPARE(types, 3);
+			}
+		}
+	}
+
+		//A cable above the strip starts at the top of its terminal, which is
+		//under the top of the strip for a low one: not longer because of it,
+		//nor because of a terminal without a cable
+	void notLongerAboveTheStrip()
+	{
+		TerminalStripLayoutPattern layout;
+		layout.m_cable_length = 10;
+		layout.m_cable_type_shown = true;
+		auto one = cell(100, QStringLiteral("W1"), cable_type);
+		const auto depth = [&](const QVector<CableCell> &cells) {
+			return TerminalStripDrawer::Helpers::cableBoxesExtraDepth(cells, layout);
+		};
+		const qreal below = depth({one});
+		QVERIFY(below > 0);
+		one.bottom = -30;
+		QCOMPARE(depth({one}), below);
+		QCOMPARE(depth({CableCell{}, one}), below);
+	}
+
+		//No wire length, no cable: nor any room for its type
+	void noRoomWithoutCables()
+	{
+		handler().defaultLayout()->m_cable_wire_length = 0;
+		for (const bool above : {false, true}) {
+			auto data = strip()->data();
+			data.setCableAbove(m_cable->uuid().toString(), above);
+			strip()->setData(data);
+			for (const auto style : {DrawStyle::Schematic,
+									 DrawStyle::RealisticPushIn,
+									 DrawStyle::RealisticScrew}) {
+				showTypes(false);
+				const QRectF without = drawer(style).boundingRect();
+				showTypes(true);
+				QCOMPARE(drawer(style).boundingRect(), without);
+			}
+		}
+		TerminalStripLayoutPattern layout;
+		layout.m_cable_type_shown = true;
+		layout.m_cable_wire_length = 0;
+		QVERIFY(TerminalStripDrawer::Helpers::coreTargetBoxBounds(
+			{cell(100, QStringLiteral("W1"), cable_type)}, layout).isNull());
+	}
+
 	void savedAndLoaded()
 	{
 		const auto written = [this] {
@@ -308,24 +449,56 @@ private slots:
 		QVERIFY(box && box->isChecked());
 	}
 
-		//The plan on a folio grows with the type typed in later on
+		//A plan on an open folio is drawn again when the type of a cable
+		//changes, and when a drawn cable is undone and redone
 	void thePlanFollowsTheCable()
 	{
-		showTypes(true);
-		auto *item = new TerminalStripItem(strip());
-		m_project->diagrams().first()->addItem(item);
-		const QRectF before = item->boundingRect();
-			//The scene finds it at its new end, so it was told of the change
-		const auto found = [item](qreal y) {
-			return item->scene()->items(item->mapToScene(
-						QPointF{item->boundingRect().center().x(), y}),
-						Qt::IntersectsItemBoundingRect).contains(item);
+			//A folio of its own: nothing else there has it drawn again
+		auto *folio = m_project->addNewDiagram();
+		auto *plan = new CountedPlan(strip());
+		folio->addItem(plan);
+		QGraphicsView view(folio);
+		view.resize(800, 600);
+		view.show();
+		view.centerOn(plan);
+		QVERIFY(QTest::qWaitForWindowExposed(&view));
+		QTRY_VERIFY(plan->drawn > 0);
+
+		const auto drawnAgain = [plan](const std::function<void()> &change) {
+			QTest::qWait(50);
+			plan->drawn = 0;
+			change();
+			return QTest::qWaitFor([plan] { return plan->drawn > 0; }, 1000);
 		};
-		QVERIFY(found(before.bottom() - 2));
-		m_cable->setType(QString(60, QLatin1Char('M')));
-		const QRectF after = item->boundingRect();
-		QVERIFY(after.height() > before.height() + 300);
-		QVERIFY(found(after.bottom() - 2));
+		const auto retype = [this] {
+			m_cable->setType(QString(60, QLatin1Char('M')));
+		};
+			//Without the types it stays as it was
+		m_cable->setType(QString());
+		QVERIFY(!drawnAgain([this] { m_cable->setType(cable_type); }));
+
+		showTypes(true);
+		const QRectF before = plan->boundingRect();
+		QVERIFY(drawnAgain(retype));
+		QVERIFY(plan->boundingRect().height() > before.height() + 300);
+
+			//The cable as the tool leaves it on the folio
+		auto *diagram = m_project->diagrams().first();
+		CablePartData data;
+		data.uuid = QUuid::createUuid();
+		data.diagram = diagram->uuid();
+		data.p2 = QPointF{100, 0};
+		m_cable->addPart(data);
+		auto *line = new CablePart(data);
+		line->setCable(m_cable);
+		diagram->addItem(line);
+		auto &undo = diagram->undoStack();
+		undo.push(new AddCableCommand(m_cable, line, diagram, true));
+		const QRectF with_cable = plan->boundingRect();
+		QVERIFY(drawnAgain([&undo] { undo.undo(); }));
+		QVERIFY(plan->boundingRect().height() < with_cable.height());
+		QVERIFY(drawnAgain([&undo] { undo.redo(); }));
+		QCOMPARE(plan->boundingRect(), with_cable);
 	}
 };
 

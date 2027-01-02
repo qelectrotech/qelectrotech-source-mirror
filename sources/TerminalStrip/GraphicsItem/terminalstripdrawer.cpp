@@ -27,6 +27,7 @@
 #include <QHash>
 
 #include <algorithm>
+#include <limits>
 
 namespace TerminalStripDrawer {
 
@@ -357,13 +358,66 @@ QFont boxFont(const QFont &font, const QVector<QString> &lines, qreal room)
 /**
  * @brief cableType
  * @return the type to write along the cable of @a cell, empty when there is
- * none or when @a pattern does not show it
+ * none, when @a pattern does not show it or when it draws no cable at all
  */
 QString cableType(const CableCell &cell,
 				  const TerminalStripLayoutPattern &pattern)
 {
-	return pattern.m_cable_type_shown && !cell.cable.isEmpty()
-			? cell.type : QString();
+	return pattern.m_cable_type_shown && pattern.m_cable_wire_length > 0
+			&& !cell.cable.isEmpty() ? cell.type : QString();
+}
+
+/**
+	Where the lines of one cable stand, for the types written between them
+*/
+struct CableLines
+{
+	qsizetype first{0};      ///<First terminal of the cable, in the cells
+	qreal x{0};              ///<The cable
+	qreal max_bottom{0};     ///<The lowest of its terminals
+	bool ring{false};        ///<A shield is drawn around its end
+	QVector<qreal> shields;  ///<The lines of the shield, down to that ring
+};
+
+/**
+ * @brief cableLines
+ * @return the lines of every cable of @a cells: the same groups, and the
+ * same middle, as drawCables() makes
+ */
+QVector<CableLines> cableLines(const QVector<CableCell> &cells)
+{
+	QVector<CableLines> cables;
+	qsizetype first{0};
+	while (first < cells.size())
+	{
+		if (cells.at(first).cable.isEmpty()) {
+			++first;
+			continue;
+		}
+		CableLines cable;
+		cable.first = first;
+		cable.max_bottom = cells.at(first).bottom;
+		const QString key{cells.at(first).key()};
+		QVector<qreal> wires;
+		auto next{first};
+		for (; next < cells.size() && cells.at(next).key() == key ; ++next)
+		{
+			const auto &cell{cells.at(next)};
+			cable.max_bottom = qMax(cable.max_bottom, cell.bottom);
+			cable.ring = cable.ring || cell.shielded;
+			(cell.shield ? cable.shields : wires) << cell.x;
+		}
+			//A cable with only a shield is drawn like a cable with one wire
+		if (wires.isEmpty()) {
+			wires.swap(cable.shields);
+			cable.ring = false;
+		}
+		cable.ring = cable.ring || !cable.shields.isEmpty();
+		cable.x = (wires.first() + wires.last()) / 2;
+		cables << cable;
+		first = next;
+	}
+	return cables;
 }
 
 /**
@@ -375,60 +429,55 @@ QString cableType(const CableCell &cell,
  * all the cables of @a cells so that they look the same
  */
 bool typesPastNames(const QVector<CableCell> &cells,
+					const QVector<CableLines> &cables,
 					const TerminalStripLayoutPattern &pattern,
 					const QFontMetricsF &metrics)
 {
-	if (!pattern.m_cable_type_shown) {
-		return false;
-	}
 	const qreal room{2 * (metrics.height() + 2)};
-	bool typed{false};      //The cable before this one has a type
-	qreal previous_x{0};    //and its line stands there
-	qsizetype first{0};
-	while (first < cells.size())
-	{
-		if (cells.at(first).cable.isEmpty()) {
-			++first;
-			continue;
-		}
-			//The same groups, and the same middle, as the drawing makes:
-			//the shield of a cable does not count unless it is all there is
-		const QString key{cells.at(first).key()};
-		qreal min_x{cells.at(first).x}, max_x{min_x};
-		bool wired{false};
-		auto next{first};
-		for (; next < cells.size() && cells.at(next).key() == key ; ++next)
-		{
-			const auto &cell{cells.at(next)};
-			if (cell.shield && wired) {
-				continue;
-			}
-			if (!cell.shield && !wired) {
-				min_x = cell.x;
-				wired = true;
-			}
-			max_x = cell.x;
-		}
-		const qreal cable_x{(min_x + max_x) / 2};
-		if (typed && cable_x - previous_x < room) {
+	for (auto i = 1 ; i < cables.size() ; ++i) {
+		const auto &previous{cables.at(i - 1)};
+		if (cables.at(i).x - previous.x < room
+			&& !cableType(cells.at(previous.first), pattern).isEmpty()) {
 			return true;
 		}
-		typed = !cableType(cells.at(first), pattern).isEmpty();
-		previous_x = cable_x;
-		first = next;
 	}
 	return false;
 }
+
+/**
+ * @brief typesStart
+ * @return the depth from which nothing but the cables and the lines of
+ * their shields is beside them: past the wires which join in each of
+ * @a cables, and past the writing of the wires of the strip which leave it
+ * at the same side and reach @a wires_depth
+ */
+qreal typesStart(const QVector<CableLines> &cables,
+				 const TerminalStripLayoutPattern &pattern, qreal wires_depth)
+{
+		//Above the strip the depth of a low terminal is negative
+	qreal start{cables.first().max_bottom};
+	for (const auto &cable : cables) {
+		start = qMax(start, cable.max_bottom);
+	}
+	start += pattern.m_cable_wire_length;
+	return wires_depth > 0 ? qMax(start, wires_depth) : start;
+}
+
+	///How deep the cables reach at least when nothing asks for more than
+	///the settings say
+constexpr qreal no_names_end{std::numeric_limits<qreal>::lowest()};
+	///The room of the ring of a shield at the end of a cable
+constexpr qreal ring_room{18};
 
 /**
  * @brief cableNamesEnd
  * How deep the cables of @a cells reach at least when their names stand
  * past the wires on the same side, which reach @a wires_depth, or when
  * their types are written: the type is never longer than the cable. One
- * depth for all of them, so that their ends stand in a row. 0 when neither
- * is the case: nothing in a project which does not use the sides of its
- * terminals and does not show the types. The same for every cell: worked
- * out once for all of them.
+ * depth for all of them, so that their ends stand in a row. no_names_end
+ * when neither is the case: nothing in a project which does not use the
+ * sides of its terminals and does not show the types. The same for every
+ * cell: worked out once for all of them.
  */
 qreal cableNamesEnd(const QVector<CableCell> &cells,
 					const TerminalStripLayoutPattern &pattern,
@@ -441,30 +490,28 @@ qreal cableNamesEnd(const QVector<CableCell> &cells,
 								 [&pattern](const auto &cell) {
 				return !cableType(cell, pattern).isEmpty(); })};
 	if (!past_wires && !types) {
-		return 0;
+		return no_names_end;
 	}
 	const QFontMetricsF metrics{font};
-	qreal name{0}, type{0}, shield{0}, edge{0};
+	qreal name{0}, type{0}, shield{0};
 	for (const auto &cell : cells) {
 		name = qMax(name, metrics.horizontalAdvance(cell.cable));
 		if (types) {
 			type = qMax(type, metrics.horizontalAdvance(
 							cableType(cell, pattern)));
-			edge = qMax(edge, cell.bottom);
 		}
 			//The ellipse of a shield stands between the name and the end
 		if (cell.shield || cell.shielded) {
-			shield = 18;
+			shield = ring_room;
 		}
 	}
-		//Where the names start, and how long the writing is from there
-	qreal start{past_wires ? wires_depth : 0};
-	if (types) {
-		start = qMax(start, edge + pattern.m_cable_wire_length);
+	if (!types) {
+		return wires_depth + name + 4 + shield;
 	}
-	const qreal writing{typesPastNames(cells, pattern, metrics)
+	const auto cables{cableLines(cells)};
+	const qreal writing{typesPastNames(cells, cables, pattern, metrics)
 						? name + 4 + type : qMax(name, type)};
-	return start + writing + 4 + shield;
+	return typesStart(cables, pattern, wires_depth) + writing + 4 + shield;
 }
 
 /**
@@ -476,9 +523,61 @@ qreal cableNamesEnd(const QVector<CableCell> &cells,
 qreal longerCable(qreal names_end, const TerminalStripLayoutPattern &pattern,
 				  qreal edge)
 {
-	return names_end <= 0 ? 0
-		: qMax<qreal>(0, names_end - (edge + pattern.m_cable_wire_length
-									  + qMax<qreal>(0, pattern.m_cable_length)));
+	return qMax<qreal>(0, names_end
+					   - (edge + pattern.m_cable_wire_length
+						  + qMax<qreal>(0, pattern.m_cable_length)));
+}
+
+/**
+	Where the types of the cables are written
+*/
+struct TypePlaces
+{
+	bool past_names{false};  ///<Past the names instead of beside them
+	qreal top{0};            ///<No type is written out of these two depths:
+	qreal bottom{0};         ///<there the wires, rings and boxes stand
+	QHash<int, qreal> room;  ///<From a cable, by its first cell, to the
+							 ///next line at its right; none when it is free
+};
+
+/**
+ * @brief typePlaces
+ * @param names_end : cableNamesEnd(), which leaves the room for it
+ * @param wires_depth : how deep the wires on the same side reach
+ */
+TypePlaces typePlaces(const QVector<CableCell> &cells,
+					  const TerminalStripLayoutPattern &pattern,
+					  const QFontMetricsF &metrics,
+					  qreal names_end, qreal wires_depth)
+{
+	TypePlaces places;
+	const auto cables{cableLines(cells)};
+	if (!pattern.m_cable_type_shown || cables.isEmpty()) {
+		return places;
+	}
+	places.past_names = typesPastNames(cells, cables, pattern, metrics);
+	places.top = typesStart(cables, pattern, wires_depth);
+	places.bottom = std::numeric_limits<qreal>::max();
+	QVector<qreal> lines;
+	for (const auto &cable : cables)
+	{
+		const qreal end{cable.max_bottom + pattern.m_cable_wire_length
+						+ qMax<qreal>(0, pattern.m_cable_length)
+						+ longerCable(names_end, pattern, cable.max_bottom)};
+		places.bottom = qMin(places.bottom,
+							 cable.ring ? end - ring_room : end);
+		lines << cable.x << cable.shields;
+	}
+	for (const auto &cable : cables) {
+		for (const qreal line : std::as_const(lines)) {
+			if (line > cable.x) {
+				const int first{static_cast<int>(cable.first)};
+				places.room.insert(first, qMin(line - cable.x,
+					places.room.value(first, line - cable.x)));
+			}
+		}
+	}
+	return places;
 }
 
 /**
@@ -642,7 +741,8 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 	const qreal end_length{qMax<qreal>(0, pattern.m_cable_end_length)};
 	const QFontMetricsF font_metrics{painter->font()};
 	const qreal text_height{font_metrics.height()};
-	const bool past_names{typesPastNames(cells, pattern, font_metrics)};
+	const auto type_places{typePlaces(cells, pattern, font_metrics, names_end,
+									  minimum_box_depth)};
 	const auto y = [above](qreal depth) { return above ? -depth : depth; };
 	const auto draw_line = [painter, &y](qreal x1, qreal y1,
 									   qreal x2, qreal y2) {
@@ -866,8 +966,9 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 		const qreal middle{(name_top + name_bottom) / 2};
 		painter->save();
 		painter->translate(cable_x - 2,
-						   y(past_names ? name_top + 2 + name_width / 2
-										: middle) + name_width / 2);
+						   y(type_places.past_names
+							 ? name_top + 2 + name_width / 2 : middle)
+						   + name_width / 2);
 		painter->rotate(270);
 		painter->drawText(QRectF{0, -text_height,
 								name_width + 2, text_height},
@@ -876,17 +977,31 @@ void drawCables(QPainter *painter, const QVector<CableCell> &cells,
 		painter->restore();
 
 			//And its type, at the right of the cable: beside the name, or
-			//past it when the next cable is too close
+			//past it when the next cable is too close. Written smaller
+			//when a line stands closer still, so that it never runs
+			//through it
 		const QString type{cableType(cells.at(first), pattern)};
 		if (!type.isEmpty())
 		{
-			const qreal type_width{font_metrics.horizontalAdvance(type)};
+			QFont type_font{painter->font()};
+			const auto room{type_places.room.constFind(first)};
+			if (room != type_places.room.cend()
+				&& text_height > *room - 3) {
+					//boxFont() leaves 4 for the border of a box
+				type_font = boxFont(type_font, {type}, *room - 3 + 4);
+			}
+			const QFontMetricsF type_metrics{type_font};
+			const qreal type_width{type_metrics.horizontalAdvance(type)};
+			const qreal highest{type_places.top + 2 + type_width / 2};
+			const qreal lowest{type_places.bottom - 2 - type_width / 2};
 			painter->save();
+			painter->setFont(type_font);
 			painter->translate(cable_x + 2,
-							   y(past_names ? name_bottom - 2 - type_width / 2
-											: middle) + type_width / 2);
+				y(type_places.past_names ? lowest
+					: qMax(highest, qMin(middle, lowest))) + type_width / 2);
 			painter->rotate(270);
-			painter->drawText(QRectF{0, 0, type_width + 2, text_height},
+			painter->drawText(QRectF{0, 0, type_width + 2,
+									 type_metrics.height()},
 							  Qt::AlignLeft | Qt::AlignVCenter, type);
 			painter->restore();
 		}
@@ -2185,9 +2300,10 @@ QRectF Helpers::coreTargetBoxBounds(const QVector<CableCell> &cells,
 	QRectF bounds;
 		//The type of the last cable, at the right of its line
 	const qreal type_room{QFontMetricsF{pattern.font()}.height() + 4};
-	for (const auto &cell : cells) {
+	for (const auto &cable : ::TerminalStripDrawer::cableLines(cells)) {
+		const auto &cell{cells.at(cable.first)};
 		if (!::TerminalStripDrawer::cableType(cell, pattern).isEmpty()) {
-			bounds = bounds.united(QRectF{cell.x, cell.bottom, type_room, 1});
+			bounds = bounds.united(QRectF{cable.x, cell.bottom, type_room, 1});
 		}
 	}
 	const bool sides = std::any_of(cells.cbegin(), cells.cend(),
