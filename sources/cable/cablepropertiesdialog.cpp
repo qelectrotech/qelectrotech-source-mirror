@@ -42,6 +42,7 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
+#include <QRegularExpression>
 #include <QRegularExpressionValidator>
 #include <QScreen>
 #include <QScrollArea>
@@ -631,10 +632,14 @@ void CablePropertiesDialog::setCoreSection(int core, const QString &text)
 	if (text.trimmed() == sections.at(core)) return;
 	if (!canSetCoreSection(sections)) return;
 
+		//0 is a core without a size, as it is in a list
+	static const QRegularExpression none_rx(
+				QStringLiteral("^\\s*(?:0+(?:[.,]0*)?)?\\s*$"));
 	const QString section = Cable::plainSection(text);
-	if (!section.isEmpty() || text.trimmed().isEmpty())
+	if (!section.isEmpty() || none_rx.match(text).hasMatch())
 	{
-			//A list holds sizes only, all written the same way
+			//A list holds sizes only, all written the same way: this
+			//field is in mm², so "0.75" becomes "0.75 mm²", on purpose
 		for (QString &other : sections) other = Cable::plainSection(other);
 		sections[core] = section;
 		m_fields->setCrossSection(Cable::joinedSections(sections));

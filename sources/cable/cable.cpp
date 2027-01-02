@@ -294,7 +294,11 @@ void Cable::setCrossSection(const QString &cross_section)
 	@param core
 	@return the cross-section of this core, which its wire shows as its
 	own: its share of a list such as "2x0.75 + 6x0.22", else the
-	cross-section of the cable as it was typed
+	cross-section of the cable as it was typed.
+
+	There is no setting for this: cables and their cross-section are in
+	no release yet (the last one, 0.100, has neither), so no released
+	version wrote a project whose wires show such a list whole.
 */
 QString Cable::sectionOfCore(int core) const
 {

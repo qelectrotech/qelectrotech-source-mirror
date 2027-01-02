@@ -756,6 +756,9 @@ class tst_cablecoreroles : public QObject
 		type(2, QStringLiteral("grey"));
 		QCOMPARE(field->text(), typed);
 		QCOMPARE(cell(2)->currentText(), QStringLiteral("0.22 mm²"));
+		type(4, QStringLiteral("0"));
+		QCOMPARE(cell(4)->currentText(), QString());
+		type(4, QStringLiteral("0.22"));
 		type(4, QString());
 		QCOMPARE(shown(), QStringLiteral("0.75 mm²|0.75 mm²|0.22 mm²|0.22 mm²|"));
 		type(4, QStringLiteral("0.22 mm²"));
