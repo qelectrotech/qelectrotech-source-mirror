@@ -322,8 +322,13 @@ private slots:
 		m_project->setPotentialTypes(types(PotentialTypes::Mode::PerWire, true));
 		m_project->setNextPotentialType(QStringLiteral("N"));
 		button.updateState();
-		button.setEnabled(true);
+		QVERIFY(button.isEnabled());
 		QCOMPARE(line(), QColor(0, 0, 255));
+
+			//None while the button is greyed out, the type still chosen
+		button.setEnabled(false);
+		QCOMPARE(button.text(), QStringLiteral("N"));
+		QVERIFY(line() != QColor(0, 0, 255));
 
 		m_project->setNextPotentialType(QString());
 		button.updateState();
